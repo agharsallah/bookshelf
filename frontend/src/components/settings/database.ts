@@ -92,7 +92,9 @@ export function syncLine(status: DatabaseStatus): string {
         ? `${route}: ${sync.step} (${sync.tables_done + 1} of ${sync.tables_total} tables)`
         : `${route}: ${sync.step}…`;
     case 'done':
-      return `Synced ${route}: ${plural(sync.rows, 'row')} copied.`;
+      return sync.mode === 'append'
+        ? `Synced ${route}: ${plural(sync.rows, 'new row')} added.`
+        : `Synced ${route}: ${plural(sync.rows, 'row')} copied.`;
     case 'failed':
       return `The sync ${route} failed: ${sync.error ?? 'unknown error'}. ${named(status, sync.dest)} was left as it was.`;
     default:

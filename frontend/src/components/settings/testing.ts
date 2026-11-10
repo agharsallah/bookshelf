@@ -41,6 +41,7 @@ export const idleSync: SyncProgress = {
   state: 'idle',
   source: null,
   dest: null,
+  mode: null,
   step: '',
   table: null,
   tables_done: 0,

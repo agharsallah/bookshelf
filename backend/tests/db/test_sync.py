@@ -1,4 +1,4 @@
-"""Copying one database over another: an exact mirror, all or nothing."""
+"""Copying one database into another: a mirror or an append, all or nothing."""
 
 from datetime import UTC, datetime
 
@@ -142,3 +142,59 @@ def test_a_failed_backup_says_why_and_leaves_no_file(tmp_path):
 
     assert str(failure.value)
     assert not (tmp_path / "x.dump").exists()
+
+
+# -- append ---------------------------------------------------------------------------------
+
+
+def test_append_adds_what_is_missing_and_keeps_what_is_there(session, main_db, peer):
+    seed_cycle(session)
+    sync.copy_all(main_db, peer)
+    peer.execute("update documents set title = 'Edited on the peer'")
+    insert_document(peer, "only-there", "Only on the peer")
+    make_document(session, title="New on main")
+
+    added = sync.append_missing(main_db, peer)
+
+    assert added["documents"] == 1 and added["notes"] == 0 and added["artifacts"] == 0
+    titles = sorted(row[0] for row in peer.execute("select title from documents"))
+    assert titles == ["Edited on the peer", "New on main", "Only on the peer"]
+
+
+def test_append_loads_cycles_into_an_empty_destination(session, main_db, peer):
+    seed_cycle(session)
+    sync.copy_all(main_db, peer)  # both empty here: peer starts clean
+    peer.execute("truncate documents cascade")
+
+    added = sync.append_missing(main_db, peer)
+
+    assert added["notes"] == 1 and added["artifacts"] == 2
+    assert sync._foreign_keys(peer) == sync._foreign_keys(main_db)
+
+
+def test_append_twice_adds_nothing_the_second_time(session, main_db, peer):
+    seed_cycle(session)
+    document = make_document(session)
+    minute = datetime(2026, 10, 1, 9, 0, tzinfo=UTC)
+    session.add(ActivityMinute(minute=minute, surface=Surface.READ,
+                               document_id=document.id, seconds=60))  # fmt: skip
+    session.commit()
+    sync.append_missing(main_db, peer)
+
+    again = sync.append_missing(main_db, peer)
+
+    assert sum(again.values()) == 0
+    assert count(peer, "activity_minutes") == 1  # matched by its unique key, not its id
+
+
+def test_append_refuses_rows_pointing_at_a_document_made_on_both_sides(session, main_db, peer):
+    sync.copy_all(main_db, peer)
+    insert_document(peer, "same", "Peer copy")
+    document = make_document(session)
+    main_db.execute("update documents set slug = 'same' where id = %s", (document.id,))
+    make_artifact(session, document)
+
+    with pytest.raises(ValueError, match="different ids"):
+        sync.append_missing(main_db, peer)
+
+    assert count(peer, "artifacts") == 0  # nothing written

@@ -1672,13 +1672,17 @@ runners (running jobs go back to their own queue), swaps the engine (`db.session
 so code must not keep an engine reference), writes the choice to `.database-target` (kept
 across restarts; no file means the main database, and tests ignore it) and restarts the
 runners. A standalone `app.jobs.worker` picks up the choice only when it starts.
-`POST /database/sync` mirrors one database over the other on a background thread (the page
+`POST /database/sync` copies one database into the other on a background thread (the page
 polls `GET /database`): optional `pg_dump` backup of the destination into
-`.backups/database/`, then one transaction that truncates every library table, streams
-each one with binary `COPY` from a repeatable-read snapshot of the source, makes foreign
-keys deferrable for the copy (so `notes` ↔ `artifacts` loads in any order) and moves the
-identity sequences forward. It is a mirror, not a merge, so it fails as a whole or not at
-all. It refuses when the schemas differ, or while jobs are running on either side. Both
+`.backups/database/`, then one transaction that streams each library table with binary
+`COPY` from a repeatable-read snapshot of the source, makes foreign keys deferrable for
+the copy (so `notes` ↔ `artifacts` loads in any order) and moves the identity sequences
+forward. `mode=append` (the default) stages each table in a temp table and inserts it with
+`on conflict do nothing`, so the destination keeps every row it has (matched by UUID
+primary key or unique key; identity ids are renumbered by the destination) and gains only
+the ones it lacks; a row pointing at something both sides created under different ids
+makes the whole append fail. `mode=mirror` truncates every table first, ending as an exact
+copy. Either fails as a whole or not at all. It refuses when the schemas differ, or while jobs are running on either side. Both
 databases are migrated first (`app.db.migrate`), except a Supabase one, which applies its own. `workers` and `_local_migrations` are
 not copied. Qdrant and the files on disk are shared, so they are not copied either.
 A sync, a switch, a snapshot and a restore hold one lock between them

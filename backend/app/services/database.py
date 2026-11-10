@@ -31,6 +31,7 @@ from app.schemas.database import (
     DatabaseCounts,
     DatabaseStatus,
     DatabaseTargetPublic,
+    SyncMode,
     SyncProgress,
 )
 from app.services.exclusive import Exclusive
@@ -179,7 +180,9 @@ class DatabaseService:
 
     # -- syncing ------------------------------------------------------------------------
 
-    def start_sync(self, source: DatabaseTarget, *, backup: bool) -> SyncProgress:
+    def start_sync(
+        self, source: DatabaseTarget, *, backup: bool, mode: SyncMode = "append"
+    ) -> SyncProgress:
         """Check that `source` can be copied over the other database, then copy it on a
         thread. Raises `ConflictError` (nothing started) when it cannot."""
         self._require_two()
@@ -187,8 +190,8 @@ class DatabaseService:
         self.exclusive.claim("A sync")
         with self._lock:
             self._progress = SyncProgress(
-                state="running", source=source, dest=dest, step="Checking both databases",
-                started_at=_now(),
+                state="running", source=source, dest=dest, mode=mode,
+                step="Checking both databases", started_at=_now(),
             )  # fmt: skip
         try:
             self._require_same_schema(self._prepare(*DatabaseTarget))
@@ -201,7 +204,7 @@ class DatabaseService:
             self.exclusive.release()
             raise
         self._thread = threading.Thread(
-            target=self._sync, args=(source, dest, backup), name="database-sync", daemon=True
+            target=self._sync, args=(source, dest, backup, mode), name="database-sync", daemon=True
         )
         self._thread.start()
         with self._lock:
@@ -228,7 +231,9 @@ class DatabaseService:
         with self._lock:
             self._progress = self._progress.model_copy(update=changes)
 
-    def _sync(self, source: DatabaseTarget, dest: DatabaseTarget, backup: bool) -> None:
+    def _sync(
+        self, source: DatabaseTarget, dest: DatabaseTarget, backup: bool, mode: SyncMode
+    ) -> None:
         dest_name = label(self.settings, dest)
         runners = self._runners() if dest is db_session.active_target() else None
         stopped = False
@@ -243,20 +248,22 @@ class DatabaseService:
                 stopped = True
 
             def on_table(table: str, index: int, total: int) -> None:
-                self._update(step=f"Copying {table}", table=table, tables_done=index,
+                verb = "Adding missing rows to" if mode == "append" else "Copying"
+                self._update(step=f"{verb} {table}", table=table, tables_done=index,
                              tables_total=total)  # fmt: skip
 
             with (
                 sync.connect(self.url(source), autocommit=True) as src,
                 sync.connect(self.url(dest), autocommit=True) as dst,
             ):
-                copied = sync.copy_all(src, dst, on_table)
+                run = sync.append_missing if mode == "append" else sync.copy_all
+                copied = run(src, dst, on_table)
             self._update(
                 state="done", step="Done", table=None, tables_done=len(copied),
                 rows=sum(copied.values()), finished_at=_now(),
             )  # fmt: skip
             logger.info("Database synced", extra={"source": source.value, "dest": dest.value,
-                        "rows": sum(copied.values())})  # fmt: skip
+                        "mode": mode, "rows": sum(copied.values())})  # fmt: skip
         except Exception as exc:  # reported on the page; the destination is left as it was
             logger.exception("Database sync failed")
             self._update(state="failed", step="Failed", error=_reason(exc), finished_at=_now())

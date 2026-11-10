@@ -1,8 +1,13 @@
 """Copy every row of one database into another of the same schema (Settings → Database).
 
-A sync is a mirror, not a merge: the destination's rows are replaced by the source's, in
-one transaction, so it either ends as an exact copy or is left as it was. The source is
-read in one repeatable-read snapshot, so a write landing mid-copy cannot tear it.
+Two modes, both in one transaction (all or nothing), reading the source in one
+repeatable-read snapshot so a write landing mid-copy cannot tear it:
+
+- append (`append_missing`): rows the destination lacks are added, the ones it has are
+  left exactly as they are. Rows are matched by primary key (UUIDs) and unique keys, so
+  the same row is never added twice.
+- mirror (`copy_all`): the destination's rows are replaced by the source's, ending as an
+  exact copy; whatever was only on the destination is gone.
 
 Foreign keys are made deferrable for the length of that transaction (and put back before
 it commits), so tables load in any order, cycles included (`notes` ↔ `artifacts`); every
@@ -16,7 +21,8 @@ import logging
 import os
 import shutil
 import subprocess
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -151,6 +157,30 @@ def _alter_keys(conn: psycopg.Connection, keys: list[tuple[str, str]], mode: str
 Fill = Callable[[str, Columns, psycopg.Copy], None]  # writes one table's rows into a COPY
 
 
+@contextmanager
+def _deferred_keys(dest: psycopg.Connection) -> Iterator[None]:
+    """One write transaction on `dest` with every foreign key checked at its end, so tables
+    load in any order (cycles included). The keys are put back before it commits."""
+    with dest.transaction():
+        dest.execute("set local statement_timeout = 0")  # a big table may outlast it
+        dest.execute("set local idle_in_transaction_session_timeout = 0")
+        keys = _foreign_keys(dest)
+        _alter_keys(dest, keys, "deferrable initially deferred")
+        dest.execute("set constraints all deferred")
+        yield
+        dest.execute("set constraints all immediate")  # every foreign key checked, here
+        _alter_keys(dest, keys, "not deferrable")
+
+
+def _move_sequences(dest: psycopg.Connection) -> None:
+    """Move every identity sequence past the largest id now in its table."""
+    for seq, table_name, col in _sequences(dest):
+        setval = sql.SQL("select setval({}, coalesce((select max({}) from {}), 0) + 1, false)")
+        dest.execute(
+            setval.format(sql.Literal(seq), sql.Identifier(col), sql.Identifier(table_name))
+        )
+
+
 def replace_rows(
     dest: psycopg.Connection,
     names: Mapping[str, Columns],
@@ -165,12 +195,7 @@ def replace_rows(
     `dest` must be in autocommit mode; `names` must match its schema (`schema_diff`).
     """
     copied: dict[str, int] = {}
-    with dest.transaction():
-        dest.execute("set local statement_timeout = 0")  # a big table may outlast it
-        dest.execute("set local idle_in_transaction_session_timeout = 0")
-        keys = _foreign_keys(dest)
-        _alter_keys(dest, keys, "deferrable initially deferred")
-        dest.execute("set constraints all deferred")
+    with _deferred_keys(dest):
         dest.execute(
             sql.SQL("truncate {}").format(sql.SQL(", ").join(map(sql.Identifier, sorted(names))))
         )
@@ -185,14 +210,76 @@ def replace_rows(
                 ) as into:
                     fill(name, names[name], into)
                 copied[name] = write.rowcount  # set once the copy is finished, until close
-        dest.execute("set constraints all immediate")  # every foreign key checked, here
-        _alter_keys(dest, keys, "not deferrable")
-        for seq, table_name, col in _sequences(dest):
-            setval = sql.SQL("select setval({}, coalesce((select max({}) from {}), 0) + 1, false)")
-            dest.execute(
-                setval.format(sql.Literal(seq), sql.Identifier(col), sql.Identifier(table_name))
-            )
+        _move_sequences(dest)
     return copied
+
+
+def _identity_columns(conn: psycopg.Connection) -> set[tuple[str, str]]:
+    """(table, column) of every identity column: the destination numbers its own."""
+    rows = conn.execute(
+        """
+        select c.relname, a.attname
+        from pg_attribute a join pg_class c on c.oid = a.attrelid
+        where c.relnamespace = 'public'::regnamespace and a.attidentity <> ''
+        """
+    ).fetchall()
+    return {(table, col) for table, col in rows}
+
+
+def add_missing_rows(
+    dest: psycopg.Connection,
+    names: Mapping[str, Columns],
+    fill: Fill,
+    on_table: OnTable | None = None,
+) -> dict[str, int]:
+    """Add the rows of each table of `names` that `dest` does not have yet, in one
+    transaction (all or nothing); rows already there are left untouched. Returns the rows
+    added per table.
+
+    Each table's rows land in a temporary table first and are inserted from there with
+    `on conflict do nothing`, so a row matching an existing primary or unique key is
+    skipped. Identity columns (numbered per database) are left to `dest` to number, the
+    table's unique key then telling whether the row is already there.
+
+    Raises `ValueError` when a skipped row is still referenced by an added one: the same
+    thing (say, a document) was created separately on both sides under different ids.
+    """
+    added: dict[str, int] = {}
+    identity = _identity_columns(dest)
+    try:
+        with _deferred_keys(dest):
+            for index, name in enumerate(sorted(names)):
+                if on_table is not None:
+                    on_table(name, index, len(names))
+                staged = sql.Identifier(f"_incoming_{name}")
+                table = sql.Identifier(name)
+                dest.execute(
+                    sql.SQL("create temp table {} (like {}) on commit drop").format(staged, table)
+                )
+                every = sql.SQL(", ").join(sql.Identifier(col) for col, _ in names[name])
+                with (
+                    dest.cursor() as write,
+                    write.copy(
+                        sql.SQL("copy {} ({}) from stdin (format binary)").format(staged, every)
+                    ) as into,
+                ):
+                    fill(name, names[name], into)
+                kept = sql.SQL(", ").join(
+                    sql.Identifier(col) for col, _ in names[name] if (name, col) not in identity
+                )
+                inserted = dest.execute(
+                    sql.SQL("insert into {} ({}) select {} from {} on conflict do nothing").format(
+                        table, kept, kept, staged
+                    )
+                )
+                added[name] = inserted.rowcount
+            _move_sequences(dest)
+    except psycopg.errors.ForeignKeyViolation as exc:
+        raise ValueError(
+            "Some rows could not be added: they point at a row that exists on both sides "
+            f"under different ids, so nothing was written ({exc.diag.message_primary})."
+        ) from exc
+    return added
 
 
 def copy_out(conn: psycopg.Connection, name: str, columns: Columns, copy_format: str) -> str:
@@ -202,6 +289,34 @@ def copy_out(conn: psycopg.Connection, name: str, columns: Columns, copy_format:
         cols, sql.Identifier(name), sql.SQL(copy_format)
     )
     return query.as_string(conn)
+
+
+@contextmanager
+def _snapshot(source: psycopg.Connection) -> Iterator[None]:
+    """One read-only repeatable-read transaction on `source`. It ends after the destination
+    commits, and a read-only commit has nothing left to fail on."""
+    with source.transaction():
+        source.execute("set transaction isolation level repeatable read, read only")
+        source.execute("set local statement_timeout = 0")
+        source.execute("set local idle_in_transaction_session_timeout = 0")
+        yield
+
+
+def _same_schema(source: psycopg.Connection, dest: psycopg.Connection) -> dict[str, Columns]:
+    names = tables(source)
+    problems = schema_diff(names, tables(dest))
+    if problems:
+        raise ValueError("The two databases have different schemas: " + "; ".join(problems))
+    return names
+
+
+def _reader(source: psycopg.Connection) -> Fill:
+    def fill(name: str, columns: Columns, into: psycopg.Copy) -> None:
+        with source.cursor() as read, read.copy(copy_out(source, name, columns, "binary")) as out:
+            for chunk in out:
+                into.write(chunk)
+
+    return fill
 
 
 def copy_all(
@@ -214,23 +329,25 @@ def copy_all(
     Both connections must be in autocommit mode (each runs its own transaction here).
     Raises `ValueError` when the schemas differ, before anything is written.
     """
-    names = tables(source)
-    problems = schema_diff(names, tables(dest))
-    if problems:
-        raise ValueError("The two databases have different schemas: " + "; ".join(problems))
+    names = _same_schema(source, dest)
+    with _snapshot(source):
+        return replace_rows(dest, names, _reader(source), on_table)
 
-    def fill(name: str, columns: Columns, into: psycopg.Copy) -> None:
-        with source.cursor() as read, read.copy(copy_out(source, name, columns, "binary")) as out:
-            for chunk in out:
-                into.write(chunk)
 
-    # The source is read in one read-only snapshot; it ends after the destination commits,
-    # and a read-only commit has nothing left to fail on.
-    with source.transaction():
-        source.execute("set transaction isolation level repeatable read, read only")
-        source.execute("set local statement_timeout = 0")
-        source.execute("set local idle_in_transaction_session_timeout = 0")
-        return replace_rows(dest, names, fill, on_table)
+def append_missing(
+    source: psycopg.Connection,
+    dest: psycopg.Connection,
+    on_table: OnTable | None = None,
+) -> dict[str, int]:
+    """Add `source`'s rows that `dest` lacks, leaving `dest`'s own rows as they are.
+    Returns the rows added per table (see `add_missing_rows`).
+
+    Both connections must be in autocommit mode. Raises `ValueError` when the schemas
+    differ, before anything is written.
+    """
+    names = _same_schema(source, dest)
+    with _snapshot(source):
+        return add_missing_rows(dest, names, _reader(source), on_table)
 
 
 # -- backups ------------------------------------------------------------------------------

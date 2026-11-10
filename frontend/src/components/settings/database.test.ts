@@ -78,8 +78,11 @@ describe('the sync in words', () => {
     expect(syncLine(running)).toBe('This computer → Supabase: Copying nodes (12 of 26 tables)');
     const checking = dbStatus({ sync: { ...idleSync, ...route, state: 'running', step: 'Backing up Supabase' } });
     expect(syncLine(checking)).toBe('This computer → Supabase: Backing up Supabase…');
-    expect(syncLine(dbStatus({ sync: { ...idleSync, ...route, state: 'done', rows: 4213 } }))).toBe(
+    expect(syncLine(dbStatus({ sync: { ...idleSync, ...route, mode: 'mirror', state: 'done', rows: 4213 } }))).toBe(
       'Synced This computer → Supabase: 4,213 rows copied.',
+    );
+    expect(syncLine(dbStatus({ sync: { ...idleSync, ...route, mode: 'append', state: 'done', rows: 1 } }))).toBe(
+      'Synced This computer → Supabase: 1 new row added.',
     );
     expect(syncLine(dbStatus({ sync: { ...idleSync, ...route, state: 'failed', error: 'timeout' } }))).toBe(
       'The sync This computer → Supabase failed: timeout. Supabase was left as it was.',

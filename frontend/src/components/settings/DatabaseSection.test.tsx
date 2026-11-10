@@ -45,10 +45,10 @@ describe('<DatabaseSection>', () => {
     expect(radio(/Supabase/).getAttribute('aria-checked')).toBe('true');
   });
 
-  it('confirms, then uploads with a backup and follows the sync to the end', async () => {
+  it('confirms, then adds what is missing with a backup and follows the sync to the end', async () => {
     const running = (tables_done: number): DatabaseStatus =>
-      dbStatus({ sync: { ...idleSync, state: 'running', source: 'local', dest: 'remote', step: 'Copying nodes', tables_done, tables_total: 4 } });
-    const answers = [dbStatus(), running(2), dbStatus({ sync: { ...idleSync, state: 'done', source: 'local', dest: 'remote', rows: 120 } })];
+      dbStatus({ sync: { ...idleSync, state: 'running', source: 'local', dest: 'remote', mode: 'append', step: 'Adding missing rows to nodes', tables_done, tables_total: 4 } });
+    const answers = [dbStatus(), running(2), dbStatus({ sync: { ...idleSync, state: 'done', source: 'local', dest: 'remote', mode: 'append', rows: 120 } })];
     const { api, calls } = fakeApi({
       'GET database': () => answers.shift() ?? dbStatus(),
       'POST database/sync': () => running(0).sync,
@@ -57,13 +57,30 @@ describe('<DatabaseSection>', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: /Upload to Supabase/ }));
     const dialog = screen.getByRole('dialog', { hidden: true });
-    expect(within(dialog).getByRole('heading', { hidden: true }).textContent).toBe('Replace Supabase’s library with This computer’s?');
-    expect((within(dialog).getByRole('checkbox', { hidden: true }) as HTMLInputElement).checked).toBe(true);
+    expect(within(dialog).getByRole('heading', { hidden: true }).textContent).toBe('Add This computer’s new work to Supabase?');
+    expect((within(dialog).getByRole('checkbox', { name: /Replace everything/, hidden: true }) as HTMLInputElement).checked).toBe(false);
+    expect((within(dialog).getByRole('checkbox', { name: /Back up/, hidden: true }) as HTMLInputElement).checked).toBe(true);
     await userEvent.click(within(dialog).getByRole('button', { name: 'Upload to Supabase', hidden: true }));
 
-    expect(await screen.findByText(/Synced This computer → Supabase: 120 rows copied\./)).toBeTruthy();
-    expect(calls.find((c) => c.method === 'POST')).toEqual({ method: 'POST', path: 'database/sync', body: { source: 'local', backup: true } });
+    expect(await screen.findByText(/Synced This computer → Supabase: 120 new rows added\./)).toBeTruthy();
+    expect(calls.find((c) => c.method === 'POST')).toEqual({ method: 'POST', path: 'database/sync', body: { source: 'local', mode: 'append', backup: true } });
     expect(calls.filter((c) => c.method === 'GET').length).toBe(3); // first look, one poll mid-copy, the end
+  });
+
+  it('replaces everything only when asked to', async () => {
+    const { api, calls } = fakeApi({
+      'GET database': () => dbStatus(),
+      'POST database/sync': () => ({ ...idleSync, state: 'running', source: 'local', dest: 'remote', mode: 'mirror' }),
+    });
+    render(<DatabaseSection api={api} />);
+
+    await userEvent.click(await screen.findByRole('button', { name: /Upload to Supabase/ }));
+    const dialog = screen.getByRole('dialog', { hidden: true });
+    await userEvent.click(within(dialog).getByRole('checkbox', { name: /Replace everything/, hidden: true }));
+    expect(within(dialog).getByRole('heading', { hidden: true }).textContent).toBe('Replace Supabase’s library with This computer’s?');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Upload to Supabase', hidden: true }));
+
+    expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ source: 'local', mode: 'mirror', backup: true });
   });
 
   it('warns in the confirmation when the side being replaced is newer', async () => {
@@ -74,6 +91,8 @@ describe('<DatabaseSection>', () => {
     await userEvent.click(await screen.findByRole('button', { name: /Upload to Supabase/ }));
 
     const dialog = screen.getByRole('dialog', { hidden: true });
+    expect(within(dialog).queryByRole('alert', { hidden: true })).toBeNull(); // adding loses nothing
+    await userEvent.click(within(dialog).getByRole('checkbox', { name: /Replace everything/, hidden: true }));
     expect(within(dialog).getByRole('alert', { hidden: true }).textContent).toMatch(/Supabase changed more recently/);
   });
 

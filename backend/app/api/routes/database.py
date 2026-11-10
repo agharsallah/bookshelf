@@ -60,11 +60,13 @@ def switch(body: SwitchRequest, service: ServiceDep) -> DatabaseStatus:
     response_model=SyncProgress,
     status_code=status.HTTP_202_ACCEPTED,
     dependencies=[Depends(require_api_key)],
-    summary="Copy one database over the other",
-    description="Replaces every row of the other database with `source`'s, in one "
-    "transaction (all or nothing), after a `pg_dump` backup of it when `backup` is true. "
+    summary="Copy one database into the other",
+    description="`mode=append` (default) adds the rows of `source` the other database lacks "
+    "and leaves its own rows untouched; `mode=mirror` replaces every row of it with "
+    "`source`'s. Either runs in one transaction (all or nothing), after a `pg_dump` backup "
+    "of the destination when `backup` is true. "
     "Runs in the background: poll `GET /database`. `409` when it cannot start (see switch, "
     "plus jobs running on either side).",
 )
 def start_sync(body: SyncRequest, service: ServiceDep) -> SyncProgress:
-    return service.start_sync(body.source, backup=body.backup)
+    return service.start_sync(body.source, backup=body.backup, mode=body.mode)

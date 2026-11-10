@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from app.db.targets import DatabaseTarget
 
 SyncState = Literal["idle", "running", "done", "failed"]
+SyncMode = Literal["append", "mirror"]
 
 
 class DatabaseCounts(BaseModel):
@@ -38,6 +39,7 @@ class SyncProgress(BaseModel):
     state: SyncState = "idle"
     source: DatabaseTarget | None = None
     dest: DatabaseTarget | None = None
+    mode: SyncMode | None = None
     step: str = ""
     table: str | None = None
     tables_done: int = 0
@@ -66,7 +68,9 @@ class SwitchRequest(BaseModel):
 
 
 class SyncRequest(BaseModel):
-    """Copy `source` over the other database. `backup` dumps the other one first."""
+    """Copy `source` into the other database. `append` (the default) only adds the rows
+    the other one lacks; `mirror` replaces all of its rows. `backup` dumps it first."""
 
     source: DatabaseTarget
+    mode: SyncMode = "append"
     backup: bool = True

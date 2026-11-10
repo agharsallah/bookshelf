@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { browserApi, type ApiClient } from '../../lib/api/client';
-import type { DatabaseStatus, DatabaseTarget, DatabaseTargetPublic, SyncProgress } from '../../lib/api/types/database';
+import type { DatabaseStatus, DatabaseTarget, DatabaseTargetPublic, SyncMode, SyncProgress } from '../../lib/api/types/database';
 import { Problem, problemOf, type ProblemInfo } from '../common/Problem';
 import { Section } from './Controls';
 import {
@@ -127,13 +127,13 @@ export function DatabaseSection({ api = browserApi, pollMs = 1000 }: DatabaseSec
     }
   };
 
-  const sync = async (backup: boolean) => {
+  const sync = async (backup: boolean, mode: SyncMode) => {
     if (!confirming || !status) return;
     setBusy('sync');
     setProblem(null);
     setNotice('');
     try {
-      const progress = await api.post<SyncProgress>('database/sync', { source: confirming, backup });
+      const progress = await api.post<SyncProgress>('database/sync', { source: confirming, mode, backup });
       setStatus({ ...status, sync: progress });
       setConfirming(null);
     } catch (error) {
@@ -229,7 +229,7 @@ export function DatabaseSection({ api = browserApi, pollMs = 1000 }: DatabaseSec
           </p>
           {problem ? <Problem inline title={problem.title} problem={problem.info} /> : null}
 
-          <SyncDialog status={status} source={confirming} busy={busy === 'sync'} onConfirm={(backup) => void sync(backup)} onClose={() => setConfirming(null)} />
+          <SyncDialog status={status} source={confirming} busy={busy === 'sync'} onConfirm={(backup, mode) => void sync(backup, mode)} onClose={() => setConfirming(null)} />
         </>
       )}
     </Section>

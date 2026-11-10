@@ -143,6 +143,37 @@ def test_a_sync_copies_in_the_background_and_reports_progress(service, session, 
     assert service.status().sync.state == "done"
 
 
+def test_an_append_sync_keeps_what_only_the_destination_has(service, session, peer):
+    make_document(session, title="Thinking in Systems")
+    peer.execute(
+        "insert into documents (kind, slug, title, sha256, source_path) "
+        "values ('pdf', 'kept', 'Kept', md5('a') || md5('b'), 'library/kept.pdf')"
+    )
+
+    started = service.start_sync(REMOTE, backup=False)
+    finished = service.wait(timeout=30)
+
+    assert started.mode == "append"
+    assert finished.state == "done", finished.error
+    titles = sorted(row[0] for row in peer.execute("select title from documents"))
+    assert titles == ["Kept", "Thinking in Systems"]
+
+
+def test_a_mirror_sync_replaces_what_only_the_destination_has(service, session, peer):
+    make_document(session, title="Thinking in Systems")
+    peer.execute(
+        "insert into documents (kind, slug, title, sha256, source_path) "
+        "values ('pdf', 'gone', 'Gone', md5('a') || md5('b'), 'library/gone.pdf')"
+    )
+
+    service.start_sync(REMOTE, backup=False, mode="mirror")
+    assert service.wait(timeout=30).state == "done"
+
+    assert [row[0] for row in peer.execute("select title from documents")] == [
+        "Thinking in Systems"
+    ]
+
+
 def test_a_sync_into_the_active_database_pauses_the_runners(service, runners, session):
     make_document(session)
     service.switch(LOCAL)
@@ -188,7 +219,7 @@ def test_a_failed_sync_says_why(service, monkeypatch):
     def lost(*args, **kwargs):
         raise RuntimeError("server closed the connection unexpectedly")
 
-    monkeypatch.setattr("app.db.sync.copy_all", lost)
+    monkeypatch.setattr("app.db.sync.append_missing", lost)
 
     service.start_sync(REMOTE, backup=False)
     done = service.wait(timeout=30)

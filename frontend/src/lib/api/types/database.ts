@@ -26,10 +26,14 @@ export interface DatabaseTargetPublic {
 
 export type SyncState = 'idle' | 'running' | 'done' | 'failed';
 
+/** `append` adds only the rows the destination lacks; `mirror` replaces all of them. */
+export type SyncMode = 'append' | 'mirror';
+
 export interface SyncProgress {
   state: SyncState;
   source: DatabaseTarget | null;
   dest: DatabaseTarget | null;
+  mode: SyncMode | null;
   step: string;
   table: string | null;
   tables_done: number;
