@@ -27,6 +27,7 @@ import { filterJobs, filtersToSearch, hasFilters, type JobFilters } from './filt
 import { countStates } from './model';
 import { PipelineFilters } from './PipelineFilters';
 import { ShowMore, useShowMore } from './ShowMore';
+import { bookLists } from './steering';
 import { Bumped, Swatch } from './StateBar';
 import { useNow } from './useNow';
 import styles from './Pipeline.module.css';
@@ -67,7 +68,7 @@ export function PipelineView({ jobs: seed, documents: initialDocuments, queue: i
   const latest = streamed ?? initialQueue;
   const queue = changed && changed.over === latest ? changed.queue : latest;
   const onQueue = (next: QueueStatus) => setChanged({ over: latest, queue: next });
-  const firstBooks = useQueueUpdate(api, onQueue);
+  const bookSteering = useQueueUpdate(api, onQueue);
   const [documents, setDocuments] = useState(initialDocuments);
   const [filters, setFilters] = useState<JobFilters>(initialFilters);
   const all = useMemo(() => sortedJobs(byId), [byId]);
@@ -135,8 +136,9 @@ export function PipelineView({ jobs: seed, documents: initialDocuments, queue: i
           documents={documents}
           jobs={all}
           matching={hasFilters(filters) ? shown : null}
-          first={queue?.first_documents ?? null}
-          onFirst={queue ? (ids) => void firstBooks.send({ first_documents: ids }) : undefined}
+          books={bookLists(queue)}
+          onSteer={queue ? (update) => void bookSteering.send(update) : undefined}
+          steering={bookSteering.sending}
         />
 
         <section aria-labelledby="kinds-title" className={styles.kinds}>

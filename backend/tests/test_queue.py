@@ -82,6 +82,20 @@ def test_claim_skips_rows_locked_by_another_worker(session: Session):
     assert queue.claim(session) is None
 
 
+def test_claim_stamps_the_lock_with_the_claim_time_not_the_transaction_start(session: Session):
+    """A claim that waited on the claim lock must not stamp the job with the moment its
+    transaction began: past `STALE_AFTER`, the next claim would take the job again."""
+    queue.enqueue(session, JobSpec(kind=JobKind.EXPORT))
+    began = session.execute(text("select now()")).scalar_one()  # the transaction is open
+    session.execute(text("select pg_sleep(0.05)"))  # stands in for the wait on the lock
+
+    claimed = queue.claim(session)
+
+    assert claimed is not None and claimed.locked_at is not None
+    assert claimed.locked_at > began
+    assert claimed.started_at is not None and claimed.started_at > began
+
+
 def test_failure_requeues_with_backoff_then_fails(session: Session):
     queue.enqueue(session, JobSpec(kind=JobKind.EXPORT))
     job = queue.claim(session)

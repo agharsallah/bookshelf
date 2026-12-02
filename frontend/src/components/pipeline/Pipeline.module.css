@@ -296,6 +296,18 @@
   cursor: pointer;
 }
 
+.bookControls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.firstToggle:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
 .firstToggle[aria-pressed='true'] {
   border-color: var(--accent);
   color: var(--accent);

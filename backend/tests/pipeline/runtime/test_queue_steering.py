@@ -150,3 +150,60 @@ def test_the_api_sets_the_first_books_and_refuses_unknown_ones(
     assert status.json()["first_documents"] == [str(wanted.id)]
     assert unknown.status_code == 422
     assert cleared.json()["first_documents"] == []
+
+
+def test_a_held_book_waits_last_in_line_until_a_person_runs_one_now(session: Session):
+    shelf, held = add_document(session, slug="shelf"), add_document(session, slug="held")
+    waiting = enqueue(session, JobKind.DESCRIBE_FIGURE, "held figure", doc=held, priority=40)
+    other = enqueue(session, JobKind.SUMMARIZE, "other summary", doc=shelf, priority=60)
+    steer(session, held_documents=(held.id,))
+
+    assert queue.positions(session) == {other.id: 1, waiting.id: 2}
+    assert queue.claim(session) == other
+    assert queue.claim(session) is None
+
+    queue.run_now(session, waiting.id)
+    assert queue.claim(session) == waiting
+
+
+def test_a_focus_runs_only_its_books_and_never_holds_work_a_person_started(session: Session):
+    shelf, wanted = add_document(session, slug="shelf"), add_document(session, slug="wanted")
+    enqueue(session, JobKind.DESCRIBE_FIGURE, "other book", doc=shelf, priority=40)
+    enqueue(session, JobKind.PAPER_WATCH, "no book", priority=100)
+    enqueue(session, JobKind.SUMMARIZE, "focused", doc=wanted, priority=60)
+    enqueue(session, JobKind.GRADE_RECALL, "recall elsewhere", doc=shelf, priority=50)
+    steer(session, focus_documents=(wanted.id,))
+
+    assert sorted(a or "" for a in claimed_anchors(session)) == ["focused", "recall elsewhere"]
+
+    steer(session)  # the focus lifted: everything runs again
+    assert sorted(a or "" for a in claimed_anchors(session)) == ["no book", "other book"]
+
+
+def test_the_api_keeps_a_book_from_being_both_held_and_focused(
+    session: Session, client: TestClient
+):
+    a, b = add_document(session, slug="a"), add_document(session, slug="b")
+
+    client.patch(URL, json={"held_documents": [str(a.id), str(b.id)]}, headers=AUTH)
+    focused = client.patch(URL, json={"focus_documents": [str(a.id)]}, headers=AUTH).json()
+    held = client.patch(URL, json={"held_documents": [str(a.id)]}, headers=AUTH).json()
+    both = client.patch(
+        URL, json={"held_documents": [str(b.id)], "focus_documents": [str(b.id)]}, headers=AUTH
+    )
+    unknown = client.patch(URL, json={"focus_documents": [str(uuid.uuid4())]}, headers=AUTH)
+
+    assert (focused["focus_documents"], focused["held_documents"]) == ([str(a.id)], [str(b.id)])
+    assert (held["focus_documents"], held["held_documents"]) == ([], [str(a.id)])
+    assert both.status_code == 422
+    assert unknown.status_code == 422
+    assert unknown.json()["error"]["details"][0]["field"] == "focus_documents"
+
+
+def test_deleting_a_focused_book_lifts_its_focus(session: Session, client: TestClient):
+    gone = add_document(session, slug="gone")
+    client.patch(URL, json={"focus_documents": [str(gone.id)]}, headers=AUTH)
+
+    assert client.delete(f"/api/v1/documents/{gone.slug}", headers=AUTH).status_code == 204
+
+    assert client.get(URL).json()["focus_documents"] == []

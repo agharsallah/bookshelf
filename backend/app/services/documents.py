@@ -21,7 +21,7 @@ from app.models.document import not_archived
 from app.models.enums import DocumentStatus, Genre, JobKind, JobState, NodeKind, Review
 from app.pipeline import catalogue
 from app.pipeline.hashing import input_hash
-from app.services import library
+from app.services import app_settings, library
 from app.services.blurbs import blurbs
 from app.services.errors import InvalidInputError
 from app.services.jobs import enqueue_or_live
@@ -217,6 +217,7 @@ def delete_document(session: Session, document: Document, *, remove_original: bo
     session.delete(document)
     session.flush()  # the cascade is gone before the graph is re-synced without it
     graph.refresh_document(session, document_id)  # commits the delete with the withdrawal
+    app_settings.forget_document(session, document_id)  # never focus on a book that is gone
     enqueue_or_live(session, purge_job(document_id))
     audio_store.remove_document(settings.audio_dir, document_id)  # its narrations
     prune_document_media(settings.media_dir, slug, referenced=())  # its crops and cover

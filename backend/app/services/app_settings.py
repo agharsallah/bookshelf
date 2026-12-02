@@ -133,13 +133,17 @@ class QueueControls:
     across every worker (`None`: as many as the workers have slots). `paused_reason`: why
     the queue paused itself (a usage limit), `None` when a person paused it; a resume
     clears it. `kinds`: a kind's mode, `first`, `hold` or `skip` (`app.jobs.queue`);
-    kinds left out run as usual. `first_documents`: books whose jobs go first."""
+    kinds left out run as usual. `first_documents`: books whose jobs go first.
+    `held_documents`: books whose jobs wait. `focus_documents`: when set, the only books
+    whose jobs run. A book is never both held and focused (`PATCH /jobs/queue`)."""
 
     paused: bool = False
     max_running: int | None = None
     paused_reason: str | None = None
     kinds: Mapping[JobKind, KindMode] = field(default_factory=dict)
     first_documents: tuple[uuid.UUID, ...] = ()
+    held_documents: tuple[uuid.UUID, ...] = ()
+    focus_documents: tuple[uuid.UUID, ...] = ()
 
 
 def _kind_modes(stored: object) -> dict[JobKind, KindMode]:
@@ -173,6 +177,8 @@ def queue_controls(session: Session) -> QueueControls:
         paused_reason=reason if paused and isinstance(reason, str) else None,
         kinds=_kind_modes(stored.get("kinds")),
         first_documents=_document_ids(stored.get("first_documents")),
+        held_documents=_document_ids(stored.get("held_documents")),
+        focus_documents=_document_ids(stored.get("focus_documents")),
     )
 
 
@@ -185,12 +191,26 @@ def set_queue_controls(session: Session, controls: QueueControls) -> QueueContro
             "paused": controls.paused,
             "max_running": controls.max_running,
             "paused_reason": reason,
-            # `claim()` reads these two in SQL: kind values as keys, ids as strings.
+            # `claim()` reads these in SQL: kind values as keys, ids as strings.
             "kinds": {kind.value: mode for kind, mode in controls.kinds.items()},
             "first_documents": [str(d) for d in controls.first_documents],
+            "held_documents": [str(d) for d in controls.held_documents],
+            "focus_documents": [str(d) for d in controls.focus_documents],
         },
     )
     return controls
+
+
+def forget_document(session: Session, document_id: uuid.UUID) -> None:
+    """Drop a deleted book from the queue's book lists. Left in the focus, a book that no
+    longer exists would keep every other book waiting. Commits when anything changed."""
+    current = queue_controls(session)
+    lists = {
+        name: tuple(d for d in getattr(current, name) if d != document_id)
+        for name in ("first_documents", "held_documents", "focus_documents")
+    }
+    if any(len(ids) != len(getattr(current, name)) for name, ids in lists.items()):
+        set_queue_controls(session, replace(current, **lists))
 
 
 def pause_queue(session: Session, reason: str) -> None:

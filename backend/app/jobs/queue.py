@@ -18,7 +18,9 @@ it in SQL, like the rest): a kind set to `first` and the jobs of a book in
 `first_documents` go before other queued work (both: before either alone); a kind on
 `hold` waits in the queue, claimed by nobody; a kind set to `skip` is dropped as it comes
 up, like a cancel (the worker does it, `TURNED_OFF`), so its stage barriers release. A
-job sent to run now ignores all three.
+book in `held_documents` waits whole, and while `focus_documents` is set only those books
+run (`BOOK_WAITS`; work a person starts, such as grading a recall, is never held). A job
+sent to run now ignores all of it.
 The cap leaves out `own_slot_kinds()`, which run on a single slot of their own.
 """
 
@@ -34,10 +36,12 @@ from sqlmodel.sql.expression import SelectOfScalar
 
 from app.core.config import get_settings
 from app.jobs.steering import (
+    BOOK_WAITS,
     FIRST_ORDER,
     KIND_MODE,
     RUN_NOW_PRIORITY,
     TURNED_OFF,
+    book_exempt_kinds,
     own_slot_kinds,
 )
 from app.models import Job
@@ -115,12 +119,16 @@ def claim(session: Session, kinds: list[JobKind] | None = None) -> Job | None:
     for an archived document (`app.services.archive`): its work waits for a restore.
     """
     kind_filter = "and kind = any(:kinds)" if kinds else ""
+    # `clock_timestamp()`, never `now()`: `now()` is when the transaction began, and a claim
+    # can wait minutes on the advisory lock. Stamped with that start time, a job would look
+    # stale the moment it is claimed and the next claim would run it a second time.
     session.execute(text("select pg_advisory_xact_lock(:key)"), {"key": _CLAIM_LOCK})
     row = session.execute(
         text(
             f"""
-            update jobs set state = 'running', locked_at = now(),
-                            started_at = coalesce(started_at, now()), attempts = attempts + 1
+            update jobs set state = 'running', locked_at = clock_timestamp(),
+                            started_at = coalesce(started_at, clock_timestamp()),
+                            attempts = attempts + 1
             where id = (
               select id from jobs j
               where ((state = 'queued' and run_after <= now()
@@ -131,7 +139,7 @@ def claim(session: Session, kinds: list[JobKind] | None = None) -> Job | None:
                                         and coalesce(r.anchor, '') = coalesce(j.anchor, '')
                                         and coalesce(r.input_hash, '')
                                             = coalesce(j.input_hash, '')))
-                     or (state = 'running' and locked_at < now() - :stale))
+                     or (state = 'running' and locked_at < clock_timestamp() - :stale))
                 {kind_filter}
                 and not exists (select 1 from documents d
                                 where d.id = j.document_id and d.archived_at is not null)
@@ -139,9 +147,10 @@ def claim(session: Session, kinds: list[JobKind] | None = None) -> Job | None:
                      or not coalesce((select (data -> 'queue' ->> 'paused')::boolean
                                       from app_settings where id = 1), false))
                 and (priority <= :run_now or {KIND_MODE} <> 'hold')
+                and (priority <= :run_now or not {BOOK_WAITS})
                 and (kind = any(:uncapped) or {KIND_MODE} = 'skip'
                      or (select count(*) from jobs c
-                         where c.state = 'running' and c.locked_at >= now() - :stale
+                         where c.state = 'running' and c.locked_at >= clock_timestamp() - :stale
                            and not c.kind = any(:uncapped))
                         < coalesce((select (data -> 'queue' ->> 'max_running')::int
                                     from app_settings where id = 1), 2147483647))
@@ -157,6 +166,7 @@ def claim(session: Session, kinds: list[JobKind] | None = None) -> Job | None:
             "stale": STALE_AFTER,
             "run_now": RUN_NOW_PRIORITY,
             "uncapped": [k.value for k in own_slot_kinds(get_settings())],
+            "book_exempt": book_exempt_kinds(get_settings()),
         },
     ).first()
     session.commit()
@@ -306,18 +316,20 @@ def hold(session: Session, job: Job, error: str) -> None:
 
 def positions(session: Session) -> dict[uuid.UUID, int]:
     """Each queued job's place in line (1 = next), in `claim()`'s order: runnable jobs
-    first, then held ones (a kind on `hold`), then jobs still waiting out a retry backoff."""
+    first, then held ones (a kind on `hold`, a held book, a book outside the focus), then
+    jobs still waiting out a retry backoff."""
     rows = session.execute(
         text(
             f"""
             select id, row_number() over (
-              order by run_after > now(), ({KIND_MODE} = 'hold' and priority > :run_now),
+              order by run_after > now(),
+                       (({KIND_MODE} = 'hold' or {BOOK_WAITS}) and priority > :run_now),
                        {FIRST_ORDER}, created_at
             ) as place
             from jobs j where state = 'queued'
             """  # noqa: S608  (constant fragments, values are bound)
         ),
-        {"run_now": RUN_NOW_PRIORITY},
+        {"run_now": RUN_NOW_PRIORITY, "book_exempt": book_exempt_kinds(get_settings())},
     ).all()
     return {row[0]: int(row[1]) for row in rows}
 

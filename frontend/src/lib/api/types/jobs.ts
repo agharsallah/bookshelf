@@ -143,6 +143,10 @@ export interface QueueStatus {
   kinds?: Partial<Record<JobKind, KindMode>>;
   /** Books whose jobs go before other queued work. */
   first_documents?: string[];
+  /** Books whose jobs wait in the queue until released. */
+  held_documents?: string[];
+  /** When not empty, the only books whose jobs run: every other book waits. */
+  focus_documents?: string[];
   /** Kinds that may be skipped: their stage moves on without them. */
   skippable_kinds?: JobKind[];
   /** Queued jobs per kind, all of them (the page loads only the latest jobs). */
@@ -158,13 +162,16 @@ export type KindMode = (typeof KIND_MODES)[number];
 
 /**
  * `PATCH /jobs/queue`: fields left out keep their value; `max_running: null` lifts the cap.
- * `kinds` merges (`null` runs a kind as usual again); `first_documents` replaces.
+ * `kinds` merges (`null` runs a kind as usual again); the book lists replace. Holding a
+ * book takes it out of the focus, and focusing one releases it.
  */
 export interface QueueControlsUpdate {
   paused?: boolean;
   max_running?: number | null;
   kinds?: Partial<Record<JobKind, KindMode | null>>;
   first_documents?: string[];
+  held_documents?: string[];
+  focus_documents?: string[];
 }
 
 /**

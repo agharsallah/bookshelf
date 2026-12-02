@@ -3,7 +3,8 @@
  * shows each active choice as a chip that undoes it in one click, so the panel needs
  * opening only to change something. Open, kinds with queued work (or already steered) sit
  * as tiles under their stage, each run as usual, first, on hold, or (for the enrich kinds
- * whose stage moves on without them) skipped as it comes up. Books can be put first. A
+ * whose stage moves on without them) skipped as it comes up. Books can be put first; the
+ * focus and held books (set from the Documents rows) show as chips here too. A
  * job sent to run now ignores all of it; workers follow a change on their next pick.
  */
 import type { ApiClient } from '../../lib/api/client';
@@ -70,6 +71,8 @@ export function QueueSteering({ queue, documents, api, onChanged }: QueueSteerin
           </section>
           <p className={styles.note}>
             First goes before other queued work; a first kind of a first book goes before either. Hold keeps jobs waiting, and their books’ later stages wait too.
+            Focus a book from its row in Documents to run only it: every other book waits (they move to Waiting) until the focus is lifted; recall grading,
+            exports and builds still run.
             Skip drops them like Cancel. Run now on a job ignores all of this. To set a kind before anything of it is queued, see{' '}
             <a href={QUEUE_SETTINGS_HREF}>Settings → Job kinds</a>.
           </p>

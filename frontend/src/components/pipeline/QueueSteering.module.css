@@ -128,6 +128,13 @@
   color: var(--accent);
 }
 
+.chip[data-tone='focus'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
 .chip[data-tone='hold'] {
   border-color: var(--tone-caution);
   color: var(--tone-caution);

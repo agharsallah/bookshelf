@@ -40,8 +40,8 @@
   min-height: var(--toolbar);
   padding-block: var(--space-2);
   border-block-end: 1px solid var(--rule);
-  background: color-mix(in oklab, var(--paper) 94%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--paper);
+  transform: translateZ(0);
   transition:
     translate var(--dur-3) var(--ease-out),
     opacity var(--dur-3) var(--ease-out);

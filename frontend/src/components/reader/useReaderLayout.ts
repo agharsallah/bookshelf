@@ -52,6 +52,8 @@ export function useFullscreen(): { active: boolean; supported: boolean; toggle: 
 const HIDE_AFTER = 160;
 /** Pointer this close to the top brings it back. */
 const REVEAL_ZONE = 72;
+/** Ignore scroll movement smaller than this, so momentum wobble doesn't toggle the toolbar. */
+const SCROLL_DEADBAND = 24;
 
 /**
  * True while the toolbar should be tucked away: `enabled` (focus mode), nothing
@@ -66,7 +68,7 @@ export function useAutoHide(enabled: boolean, pinned: boolean): boolean {
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
-      if (Math.abs(y - last) < 8) return;
+      if (Math.abs(y - last) < SCROLL_DEADBAND) return;
       setHidden(y > last && y > HIDE_AFTER);
       last = y;
     };

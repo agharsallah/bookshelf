@@ -88,6 +88,43 @@ describe('<PipelineView> on a long queue', () => {
     expect(await within(region(/^Documents/)).findByRole('button', { name: 'Stop putting Attention Is All You Need first in the queue' })).toBeTruthy();
   });
 
+  it('focuses on one book: the others move to Waiting, and the focus lifts from its chip', async () => {
+    const queue = { workers: [], queued: 2, running: 0, unclaimed_kinds: [], paused: false, max_running: null, slots: 2, focus_documents: [] as string[] };
+    const { api, calls } = fakeApi({ 'PATCH jobs/queue': (call) => ({ ...queue, ...(call.body as object) }) });
+    const jobs = [job({ id: 'a', state: 'queued', queue_position: 1 }), job({ id: 'b', document_id: 'd2', state: 'queued', queue_position: 2 })];
+    render(<PipelineView jobs={jobs} documents={[attention, ddia]} queue={queue} api={api} live={false} />);
+    const docs = region(/^Documents/);
+
+    await userEvent.click(within(docs).getByRole('button', { name: 'Focus on Attention Is All You Need: only focused books run' }));
+
+    expect(calls.map((c) => c.body)).toEqual([{ focus_documents: ['d1'] }]);
+    expect(await within(docs).findByRole('button', { name: 'Active 1' })).toBeTruthy();
+    expect(within(docs).queryByText('Designing Data-Intensive Applications')).toBeNull();
+    await userEvent.click(within(docs).getByRole('button', { name: 'Waiting 1' }));
+    expect(within(docs).getByText('Designing Data-Intensive Applications')).toBeTruthy();
+    expect(within(docs).getByText('waits for the focus')).toBeTruthy();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Undo: Focus: Attention Is All You Need' }));
+    expect(calls.at(-1)?.body).toEqual({ focus_documents: [] });
+    expect(await within(docs).findByRole('button', { name: 'Active 2' })).toBeTruthy();
+    expect(within(docs).queryByRole('button', { name: /^Waiting/ })).toBeNull();
+  });
+
+  it('holds one book from its row and releases it from the Waiting tab', async () => {
+    const queue = { workers: [], queued: 2, running: 0, unclaimed_kinds: [], paused: false, max_running: null, slots: 2, held_documents: [] as string[] };
+    const { api, calls } = fakeApi({ 'PATCH jobs/queue': (call) => ({ ...queue, ...(call.body as object) }) });
+    const jobs = [job({ id: 'a', state: 'queued', queue_position: 1 }), job({ id: 'b', document_id: 'd2', state: 'queued', queue_position: 2 })];
+    render(<PipelineView jobs={jobs} documents={[attention, ddia]} queue={queue} api={api} live={false} />);
+    const docs = region(/^Documents/);
+
+    await userEvent.click(within(docs).getByRole('button', { name: 'Hold Designing Data-Intensive Applications: its jobs wait' }));
+    await userEvent.click(await within(docs).findByRole('button', { name: 'Waiting 1' }));
+    await userEvent.click(within(docs).getByRole('button', { name: 'Release Designing Data-Intensive Applications: let its jobs run' }));
+
+    expect(calls.map((c) => c.body)).toEqual([{ held_documents: ['d2'] }, { held_documents: [] }]);
+    expect(await within(docs).findByRole('button', { name: 'Active 2' })).toBeTruthy();
+  });
+
   it('opens with the filters the address asks for', () => {
     render(<PipelineView jobs={[job({ id: 'a' }), job({ id: 'b', state: 'failed' })]} documents={[attention]} initialFilters={{ state: 'failed' }} api={fakeApi().api} live={false} />);
     expect(screen.getByText('Nothing finished yet.')).toBeTruthy();

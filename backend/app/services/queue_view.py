@@ -73,6 +73,8 @@ def queue_status(session: Session) -> QueueStatus:
         slots=sum(w.concurrency for w in workers if set(w.kinds) - uncapped),
         kinds=dict(controls.kinds),
         first_documents=list(controls.first_documents),
+        held_documents=list(controls.held_documents),
+        focus_documents=list(controls.focus_documents),
         skippable_kinds=sorted(ON_FAILURE),
         queued_kinds=queued_kinds,
     )

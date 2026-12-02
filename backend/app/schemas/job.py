@@ -191,6 +191,10 @@ class QueueStatus(BaseModel):
     kinds: dict[JobKind, KindMode] = {}
     # Books whose jobs go before other queued work.
     first_documents: list[uuid.UUID] = []
+    # Books whose jobs wait in the queue until released.
+    held_documents: list[uuid.UUID] = []
+    # When not empty, the only books whose jobs run; every other book waits.
+    focus_documents: list[uuid.UUID] = []
     # Kinds that may be set to `skip`: their stage moves on without them (the enrich
     # elements). Skipping anything else would leave its book stuck before the next stage.
     skippable_kinds: list[JobKind] = []
@@ -213,3 +217,13 @@ class QueueControlsUpdate(BaseModel):
         list[uuid.UUID] | None,
         Field(description="Replaces the books whose jobs go first (`[]`: none)."),
     ] = None
+    held_documents: Annotated[
+        list[uuid.UUID] | None,
+        Field(description="Replaces the books whose jobs wait (`[]`: none). A book held "
+                          "here leaves the focus."),
+    ] = None  # fmt: skip
+    focus_documents: Annotated[
+        list[uuid.UUID] | None,
+        Field(description="Replaces the focus: only these books' jobs run (`[]`: every "
+                          "book runs). A focused book is no longer held."),
+    ] = None  # fmt: skip

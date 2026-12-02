@@ -3,6 +3,7 @@
 import uuid
 from collections.abc import Mapping
 from dataclasses import replace
+from typing import Any
 
 from fastapi import APIRouter, Depends, Query, status
 from sqlmodel import col, select
@@ -80,13 +81,17 @@ def get_queue(session: SessionDep) -> QueueStatus:
         "book's later stages wait too), `skip` drops it as it comes up like a cancel (only "
         "`skippable_kinds`: their stage moves on without them), `null` runs it as usual "
         "again. `first_documents` lists books whose jobs go first; a first kind of a first "
-        "book goes before either. A job sent to run now ignores all of it. Fields left "
+        "book goes before either. `held_documents` lists books whose jobs wait; "
+        "`focus_documents`, when not empty, lists the only books whose jobs run. Holding "
+        "a book takes it out of the focus and focusing one releases it. Work a person "
+        "starts (recall grading, exports, build plans, narration, builds) is never held. "
+        "A job sent to run now ignores all of it. Fields left "
         "out keep their value; workers obey a change on their next claim, with no restart."
     ),
 )
 def update_queue(body: QueueControlsUpdate, session: SessionDep) -> QueueStatus:
     changes = body.model_dump(include=body.model_fields_set)
-    for key in ("paused", "kinds", "first_documents"):  # `null` means "leave it"
+    for key in ("paused", "kinds", *_BOOK_LISTS):  # `null` means "leave it"
         if key in changes and changes[key] is None:
             changes.pop(key)
     if "paused" in changes:  # a person's pause or resume replaces the queue's own reason
@@ -94,8 +99,10 @@ def update_queue(body: QueueControlsUpdate, session: SessionDep) -> QueueStatus:
     current = app_settings.queue_controls(session)
     if "kinds" in changes:
         changes["kinds"] = _merged_kinds(current.kinds, changes["kinds"])
-    if "first_documents" in changes:
-        changes["first_documents"] = _known_documents(session, changes["first_documents"])
+    for key in _BOOK_LISTS:
+        if key in changes:
+            changes[key] = _known_documents(session, changes[key], field=key)
+    _held_or_focused(current, changes)
     app_settings.set_queue_controls(session, replace(current, **changes))
     return queue_status(session)
 
@@ -116,12 +123,31 @@ def _merged_kinds(
     return {kind: mode for kind, mode in merged.items() if mode is not None}
 
 
-def _known_documents(session: SessionDep, ids: list[uuid.UUID]) -> tuple[uuid.UUID, ...]:
+_BOOK_LISTS = ("first_documents", "held_documents", "focus_documents")
+
+
+def _held_or_focused(current: app_settings.QueueControls, changes: dict[str, Any]) -> None:
+    """A book is held or focused, never both: the list given wins over the stored other."""
+    held, focus = changes.get("held_documents"), changes.get("focus_documents")
+    if held is not None and focus is not None:
+        if set(held) & set(focus):
+            raise InvalidInputError(
+                "A book cannot be both held and focused.", field="held_documents"
+            )
+    elif held is not None:
+        changes["focus_documents"] = tuple(d for d in current.focus_documents if d not in held)
+    elif focus is not None:
+        changes["held_documents"] = tuple(d for d in current.held_documents if d not in focus)
+
+
+def _known_documents(
+    session: SessionDep, ids: list[uuid.UUID], *, field: str
+) -> tuple[uuid.UUID, ...]:
     unique = tuple(dict.fromkeys(ids))
     found = set(session.exec(select(Document.id).where(col(Document.id).in_(unique))))
     if missing := [str(d) for d in unique if d not in found]:
         raise InvalidInputError(
-            f"No document has the id {missing[0]}.", field="first_documents", missing=missing
+            f"No document has the id {missing[0]}.", field=field, missing=missing
         )
     return unique
 
