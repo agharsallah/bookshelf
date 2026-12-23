@@ -107,6 +107,10 @@ curl -X PATCH "$API/jobs/queue" -H "X-API-Key: $KEY" -H 'Content-Type: applicati
 
 **Run one held job anyway.** Page: **Run now** on its row. API: `POST /jobs/{id}/run-now`.
 
+**Cancel many queued jobs at once.** Page: filter by kind, document, state or text, then
+**Cancel all N** under Queued. It asks first, then cancels every matching queued job the
+page has loaded (`DELETE /jobs/{id}` each); running jobs finish. The books move on without them.
+
 **See what is steered.** `GET /jobs/queue` answers `kinds`, `first_documents`,
 `skippable_kinds`, and `queued_kinds` (queued jobs per kind, all of them). On the page,
 **Priorities** stays closed; each active choice shows beside it as a chip ("Embed first",

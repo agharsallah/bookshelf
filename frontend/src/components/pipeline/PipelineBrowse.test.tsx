@@ -131,6 +131,54 @@ describe('<PipelineView> on a long queue', () => {
   });
 });
 
+describe('<PipelineView> cancelling every queued job that matches the filters', () => {
+  const cancelled = (id: string) => job({ id, kind: 'summarize', state: 'skipped', error: 'cancelled by user' });
+
+  it('asks first, then cancels them all, also those off the page, and nothing else', async () => {
+    const { api, calls } = fakeApi({ 'DELETE jobs/*': (call) => cancelled(call.path.replace('jobs/', '')) });
+    const others = [job({ id: 'embed', kind: 'embed', state: 'queued' }), job({ id: 'busy', kind: 'summarize', state: 'running' })];
+    render(<PipelineView jobs={[...queuedJobs(25), ...others]} documents={[attention]} initialFilters={{ kind: 'summarize' }} api={api} live={false} />);
+    const queued = region(/^Queued/);
+
+    await userEvent.click(within(queued).getByRole('button', { name: 'Cancel all 25' }));
+    expect(calls).toEqual([]);
+    await userEvent.click(within(queued).getByRole('button', { name: 'Yes, cancel 25' }));
+
+    expect(await within(queued).findByText('25 cancelled.')).toBeTruthy();
+    expect(calls.map((c) => `${c.method} ${c.path}`).sort()).toEqual(queuedJobs(25).map((j) => `DELETE jobs/${j.id}`).sort());
+    expect(within(queued).getByText('Nothing is waiting.')).toBeTruthy();
+  });
+
+  it('says which jobs it could not cancel and why', async () => {
+    const { api } = fakeApi({
+      'DELETE jobs/q0': () => cancelled('q0'),
+      'DELETE jobs/q1': () => {
+        throw new Error('Only a queued job can be cancelled; this one is running.');
+      },
+    });
+    render(<PipelineView jobs={queuedJobs(2)} documents={[attention]} initialFilters={{ state: 'queued' }} api={api} live={false} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel all 2' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, cancel 2' }));
+
+    expect(await screen.findByText('1 cancelled. 1 not cancelled: Only a queued job can be cancelled; this one is running.')).toBeTruthy();
+  });
+
+  it('is offered only while a filter is set, and changing the filter takes the question back', async () => {
+    const { api, calls } = fakeApi();
+    render(<PipelineView jobs={queuedJobs(3)} documents={[attention]} api={api} live={false} />);
+    expect(screen.queryByRole('button', { name: /^Cancel all/ })).toBeNull();
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Kind' }), 'summarize');
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel all 3' }));
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'State' }), 'queued');
+
+    expect(screen.queryByRole('button', { name: 'Yes, cancel 3' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Cancel all 3' })).toBeTruthy();
+    expect(calls).toEqual([]);
+  });
+});
+
 describe('<PipelineView> with a kind turned off', () => {
   it('greys its queued jobs and links to that kind in Settings, unless a person sent one to run now', () => {
     const queue = { workers: [], queued: 2, running: 0, unclaimed_kinds: [], paused: false, max_running: null, slots: 2, kinds: { summarize: 'hold' as const } };

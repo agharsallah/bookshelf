@@ -7,11 +7,13 @@ export interface ConfirmButtonProps {
   /** The question shown once armed: "Stop the build now?". */
   question: string;
   confirmLabel: string;
+  /** The way back once armed; say more than "Cancel" when the action itself cancels. */
+  dismissLabel?: string;
   busy?: boolean;
   onConfirm: () => void;
 }
 
-export function ConfirmButton({ label, question, confirmLabel, busy = false, onConfirm }: ConfirmButtonProps) {
+export function ConfirmButton({ label, question, confirmLabel, dismissLabel = 'Cancel', busy = false, onConfirm }: ConfirmButtonProps) {
   const [armed, setArmed] = useState(false);
   if (!armed) {
     return (
@@ -35,7 +37,7 @@ export function ConfirmButton({ label, question, confirmLabel, busy = false, onC
         {confirmLabel}
       </button>
       <button type="button" className="btn btn-quiet" onClick={() => setArmed(false)}>
-        Cancel
+        {dismissLabel}
       </button>
     </span>
   );

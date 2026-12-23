@@ -2,7 +2,7 @@
  * The pipeline, live (§7): jobs from `GET /jobs` seeded server-side, then kept current by
  * `/jobs/stream` through the shared `useJobStream` hook. Tallies by state (which filter),
  * per-document stage bars and jobs by kind, running work with elapsed time (queued jobs
- * can be sent to run now or cancelled), failures grouped by cause with "Retry all",
+ * can be sent to run now or cancelled, all that match the filters at once), failures grouped by cause with "Retry all",
  * documents the run ceiling paused, with Resume, and queue controls: pause/resume all,
  * and a running cap. Long lists come a page at a time, filters (text included) live in
  * the URL, and every job opens onto its log.
@@ -14,6 +14,7 @@ import { useJobStream } from '../../lib/hooks/useJobStream';
 import { sortedJobs } from '../../lib/jobs/stream';
 import { PausedNotice } from '../common/PausedNotice';
 import type { DocumentLabel } from '../review/api';
+import { CancelMatching } from './CancelMatching';
 import { DocumentsPanel } from './DocumentsPanel';
 import { groupFailures } from './failures';
 import { FailureGroups } from './FailureGroups';
@@ -169,6 +170,7 @@ export function PipelineView({ jobs: seed, documents: initialDocuments, queue: i
           {queued.length ? <span className={styles.subCount}>in the order they start</span> : null}
         </h2>
         {queued.length === 0 ? <p className={styles.muted}>Nothing is waiting.</p> : null}
+        <CancelMatching jobs={queued} scope={filtersToSearch(filters).toString()} api={api} onChanged={track} />
         <ul className={styles.jobs}>
           {queued.slice(0, queuedPage.limit).map((job) => (
             <RunningRow key={job.id} job={job} title={title(job)} now={now} queue={queue} api={api} onChanged={track} />
