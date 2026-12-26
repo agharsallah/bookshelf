@@ -68,7 +68,8 @@ start() {
   fi
   wait_ready
   local log
-  if ! log="$(cd "$ROOT/backend" && BOOKSHELF_DATABASE_URL="$(url)" uv run python -m app.db.migrate 2>&1)"; then
+  # PGHOST empty, not unset: backend/.env may set it, and it would win over the URL.
+  if ! log="$(cd "$ROOT/backend" && PGHOST="" BOOKSHELF_DATABASE_URL="$(url)" uv run python -m app.db.migrate 2>&1)"; then
     echo "$log" >&2
     exit 1
   fi
