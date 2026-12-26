@@ -1,0 +1,77 @@
+/**
+ * What a paper says, part by part, with the sentences from the paper that back each part.
+ * Without an overview, its abstract. All of it is text from outside: never rendered as HTML.
+ */
+import type { DiscoveryPaper, OverviewPart, PaperOverview } from '../../lib/api/types/discover';
+import { plural } from '../../lib/discover/format';
+import styles from './Discover.module.css';
+
+const PARTS: readonly { key: OverviewPart | 'for_whom'; label: string }[] = [
+  { key: 'problem', label: 'Problem' },
+  { key: 'idea', label: 'Idea' },
+  { key: 'key_result', label: 'Key result' },
+  { key: 'limits', label: 'Limits' },
+  { key: 'for_whom', label: 'Who should read it' },
+];
+const PART_LABEL = new Map<string, string>(PARTS.map((p) => [p.key, p.label]));
+
+function OverviewBody({ overview }: { overview: PaperOverview }) {
+  return (
+    <div className={styles.overview}>
+      <dl className={styles.parts}>
+        {PARTS.filter((p) => overview[p.key]).map((p) => (
+          <div key={p.key} data-part={p.key}>
+            <dt>{p.label}</dt>
+            <dd>{overview[p.key]}</dd>
+          </div>
+        ))}
+      </dl>
+      {overview.terms.length > 0 ? (
+        <details className={styles.more}>
+          <summary>{plural(overview.terms.length, 'term')} explained</summary>
+          <dl className={styles.terms}>
+            {overview.terms.map((t) => (
+              <div key={t.term}>
+                <dt>{t.term}</dt>
+                <dd>{t.meaning}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      ) : null}
+      {overview.quotes.length > 0 ? (
+        <details className={styles.more}>
+          <summary>{plural(overview.quotes.length, 'quote')} from the paper</summary>
+          <ul className={styles.quotes}>
+            {overview.quotes.map((q, i) => (
+              <li key={i}>
+                <blockquote>{q.text}</blockquote>
+                <span>Supports: {(PART_LABEL.get(q.supports) ?? q.supports).toLowerCase()}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+      {overview.basis === 'abstract' ? <p className={styles.basis}>Written from the abstract only: the full text could not be read.</p> : null}
+    </div>
+  );
+}
+
+/** The point first. `folded` keeps long lists short: the rest waits behind a line that opens it. */
+export function Overview({ paper, folded = false }: { paper: Pick<DiscoveryPaper, 'overview' | 'abstract'>; folded?: boolean }) {
+  const { overview, abstract } = paper;
+  if (!overview && !abstract) return null;
+  return (
+    <>
+      {overview?.takeaway ? <p className={styles.takeaway}>{overview.takeaway}</p> : null}
+      {overview && !folded ? (
+        <OverviewBody overview={overview} />
+      ) : (
+        <details className={styles.more}>
+          <summary>{overview ? 'Overview' : 'Abstract'}</summary>
+          {overview ? <OverviewBody overview={overview} /> : <p className={styles.abstract}>{abstract}</p>}
+        </details>
+      )}
+    </>
+  );
+}

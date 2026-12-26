@@ -1,0 +1,77 @@
+/* What a paper changes for you, set apart from what it says of itself. */
+
+.look {
+  justify-self: start;
+}
+
+.look[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.connections {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: 46rem;
+  margin-block: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-m);
+  background: var(--accent-wash);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+}
+
+.connections h4 {
+  font-family: var(--font-ui);
+  font-size: var(--text-ui);
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+.connections ul {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.connections li,
+.try {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.known {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.known strong {
+  color: var(--ink);
+}
+
+.connections li[data-relation='contradicts'] .known strong {
+  color: var(--tone-important);
+}
+
+.text,
+.connections blockquote {
+  overflow-wrap: anywhere;
+  font-family: var(--font-read);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.connections blockquote {
+  margin: var(--space-2) 0 0;
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--rule-strong);
+}
+
+.connections summary {
+  inline-size: fit-content;
+  color: var(--accent);
+  cursor: pointer;
+}

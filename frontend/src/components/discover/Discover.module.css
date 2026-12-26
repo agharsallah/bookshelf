@@ -1,0 +1,271 @@
+/* Discover: what the paper cards add to the reading queue's look (papers/next/Next.module.css),
+   and the panel that says how a run is doing. */
+
+/* Reached from a theme or another list: clear of the sticky masthead. */
+.anchor {
+  scroll-margin-block-start: 5rem;
+}
+
+.card:not([data-numbered]) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.title {
+  overflow-wrap: anywhere;
+}
+
+.marks,
+.facts,
+.why,
+.quotes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.marks > li {
+  padding: 0.1rem var(--space-2);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-s);
+}
+
+.marks > li[data-tone='new'] {
+  border-color: transparent;
+  background: var(--marker-soft);
+}
+
+.marks > li[data-tone='proven'] {
+  border-color: transparent;
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.marks > li[data-tone='outside'] {
+  border-style: dashed;
+}
+
+/* Why it was picked: one reason a line, before anything the paper says of itself. */
+.why {
+  display: grid;
+  gap: var(--space-1);
+  max-inline-size: var(--measure);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--marker);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+}
+
+.overview {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: 46rem;
+  margin-block: var(--space-2);
+}
+
+/* The labels line up, so the same question can be read down the page. */
+.parts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.parts > div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+}
+
+.parts dt {
+  padding-block-start: 0.2rem;
+  color: var(--ink-3);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+}
+
+.parts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-read);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.parts > [data-part='key_result'] dd {
+  font-weight: 600;
+}
+
+/* The one sentence to keep, before the details. */
+.takeaway {
+  max-inline-size: 46rem;
+  overflow-wrap: anywhere;
+  font-family: var(--font-read);
+  font-size: var(--text-md);
+  line-height: 1.4;
+}
+
+.terms {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+}
+
+.terms dt {
+  font-weight: 600;
+}
+
+.terms dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-read);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.more {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+}
+
+.more > summary {
+  inline-size: fit-content;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quotes {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-start: var(--space-3);
+}
+
+.quotes blockquote {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-read);
+  font-size: 1rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.quotes span,
+.basis {
+  color: var(--ink-3);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+}
+
+.abstract {
+  max-inline-size: 46rem;
+  margin-block-start: var(--space-2);
+  overflow-wrap: anywhere;
+  font-family: var(--font-read);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.facts,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.writing {
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+}
+
+.writing:empty,
+.links:empty {
+  display: none;
+}
+
+.toggle[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.action[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.55;
+}
+
+/* ── A run ── */
+.run {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.run:not([data-phase='idle']) {
+  flex: 1 1 100%;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+  background: var(--paper-raised);
+}
+
+.run .runStatus:empty {
+  display: none;
+}
+
+.run[data-phase='live'] {
+  display: block;
+}
+
+.runStatus {
+  display: grid;
+  flex: 1 1 18rem;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  font-family: var(--font-ui);
+}
+
+.runTitle {
+  font-weight: 650;
+}
+
+.runNote {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.runError {
+  overflow-wrap: anywhere;
+  color: var(--tone-important);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 44rem) {
+  .card:not([data-numbered]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card:not([data-numbered]) > * {
+    grid-column: 1;
+  }
+
+  .parts > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
