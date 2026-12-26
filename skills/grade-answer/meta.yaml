@@ -1,0 +1,12 @@
+name: grade-answer
+version: 1
+description: Grade the reader's answer to a digest's question (knew, partly, missed), with feedback and the one idea to learn next, which steers the following digests.
+tier: distil
+job_kind: null          # utility skill: run by the grade_answer job (app/discovery/application/quiz.py)
+artifact_type: null     # the grade lands in discovery_answers
+scope: document
+selector: digest_answer  # built by app/discovery/application/quiz.py, not a registered selector
+vision: false
+genre: paper
+gates:
+  grounding_min: 0      # grades against the expected answer it is given

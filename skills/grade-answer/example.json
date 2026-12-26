@@ -1,0 +1,8 @@
+{
+  "verdict": "partly",
+  "feedback": "Yes, the agent carries on as if the error had not happened. The fix is simpler than a second model: show it the last error again before each step.",
+  "gap": {
+    "concept": "tool errors in agent loops",
+    "text": "You know that errors get lost, but not that putting the error back in the agent's view is enough to help."
+  }
+}
