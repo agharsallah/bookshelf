@@ -1,0 +1,12 @@
+name: overview-paper
+version: 3
+description: Say in plain words what one paper is about — problem, idea, key result, limits, who it is for, and what helps keep it (a takeaway, the terms, a self-check) — from its full text or its abstract, with two to four verbatim quotes that Python checks against the text.
+tier: distil
+job_kind: null          # utility skill: run by the discovery_write job (app/discovery/application/write.py)
+artifact_type: null     # the overview lands in discovery_papers.overview
+scope: document
+selector: paper_text    # built by app/discovery/application/write.py, not a registered selector
+vision: false
+genre: paper
+gates:
+  grounding_min: 0      # not on the shelf yet, so no anchors: the quotes are the grounding

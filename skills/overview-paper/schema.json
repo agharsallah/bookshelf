@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bookshelf.local/skills/overview-paper/schema.json",
+  "title": "overview-paper output",
+  "description": "What one paper says, in plain words. Python looks for every quote in the text, drops those it cannot find, and adds `basis`.",
+  "type": "object",
+  "required": [
+    "problem",
+    "idea",
+    "key_result",
+    "limits",
+    "for_whom",
+    "quotes",
+    "takeaway",
+    "terms",
+    "check"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "problem": {
+      "$ref": "#/$defs/part"
+    },
+    "idea": {
+      "$ref": "#/$defs/part"
+    },
+    "key_result": {
+      "$ref": "#/$defs/part"
+    },
+    "limits": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "for_whom": {
+      "$ref": "#/$defs/part"
+    },
+    "quotes": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": [
+          "text",
+          "supports"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "supports": {
+            "enum": [
+              "problem",
+              "idea",
+              "key_result",
+              "limits"
+            ]
+          }
+        }
+      }
+    },
+    "takeaway": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "terms": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "term",
+          "meaning"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "term": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "meaning": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": [
+        "question",
+        "answer"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 700
+        }
+      }
+    }
+  },
+  "$defs": {
+    "part": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 900
+    }
+  }
+}

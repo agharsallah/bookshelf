@@ -1,0 +1,36 @@
+{
+  "problem": "Coding agents often fail on tasks that look within their reach, and it is not clear where the runs go wrong.",
+  "idea": "The authors replay failed runs to find the step where each was lost. Often a tool returned an error and the agent carried on as if it had not. Their fix is small: show the agent its last error again before every step.",
+  "key_result": "61% of 1,200 failed runs were lost after an error the agent never mentioned again. Showing the error again raised the solve rate on SWE-bench Lite from 31% to 38%.",
+  "limits": "The authors say they only study Python repositories. Worth noticing: the gain is shown on one benchmark, and the text does not say how much it varies between runs.",
+  "for_whom": "People who build or run coding agents, who can try the fix in an afternoon.",
+  "quotes": [
+    {
+      "text": "In 61% of them the first fatal step follows a tool error that the agent never mentions again.",
+      "supports": "problem"
+    },
+    {
+      "text": "Re-showing the last error before each step raises the solve rate on SWE-bench Lite from 31% to 38%.",
+      "supports": "key_result"
+    },
+    {
+      "text": "We only study Python repositories.",
+      "supports": "limits"
+    }
+  ],
+  "takeaway": "Coding agents often fail because they ignore an error a tool gave them; showing it again helps.",
+  "terms": [
+    {
+      "term": "First fatal step",
+      "meaning": "The first move in a failed run after which the agent no longer recovers."
+    },
+    {
+      "term": "SWE-bench Lite",
+      "meaning": "A test set of real bug reports from open-source projects that an agent has to fix."
+    }
+  ],
+  "check": {
+    "question": "A coding agent's tool returns an error and the run later fails. What often went wrong in between, and what small change helps?",
+    "answer": "The agent carried on without ever mentioning the error again. Showing it the last error before each step let it solve more tasks."
+  }
+}
