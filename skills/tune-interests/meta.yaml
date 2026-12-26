@@ -1,0 +1,12 @@
+name: tune-interests
+version: 1
+description: Propose a few small changes to the reader's Discover interests (topics, boosted and blocked keywords, followed authors) from the papers they saved, dismissed, asked for more like or put on the shelf. A proposal only; the reader accepts or drops it.
+tier: distil
+job_kind: null          # utility skill: run by the tune_interests job (app/discovery/application/tune.py)
+artifact_type: null     # the proposal lands in discovery_profiles.proposal
+scope: document
+selector: interest_feedback # built by app/discovery/application/tune.py, not a registered selector
+vision: false
+genre: paper
+gates:
+  grounding_min: 0      # a settings change, no cites; each change says which feedback suggests it

@@ -1,0 +1,19 @@
+{
+  "interests": {
+    "topics": [
+      {
+        "name": "LLM agents",
+        "description": "Agents that plan and use tools; how and why their runs fail."
+      }
+    ],
+    "boost_keywords": [],
+    "block_keywords": [],
+    "authors": []
+  },
+  "changes": [
+    {
+      "change": "The topic LLM agents now mentions how and why runs fail.",
+      "because": "You asked for more like Read Your Errors and took Where Tool Calls Go Wrong for a deep read; both study failures."
+    }
+  ]
+}

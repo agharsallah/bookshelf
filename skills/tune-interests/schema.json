@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bookshelf.local/skills/tune-interests/schema.json",
+  "title": "tune-interests output",
+  "description": "The four lists a proposal may change, in full, and each change with the feedback behind it. Python keeps every other setting and validates the whole (app.discovery.domain.interests).",
+  "type": "object",
+  "required": ["interests", "changes"],
+  "additionalProperties": false,
+  "properties": {
+    "interests": {
+      "type": "object",
+      "required": ["topics", "boost_keywords", "block_keywords", "authors"],
+      "additionalProperties": false,
+      "properties": {
+        "topics": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": ["name", "description"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "$ref": "#/$defs/word" },
+              "description": { "type": "string", "maxLength": 500 }
+            }
+          }
+        },
+        "boost_keywords": { "type": "array", "maxItems": 40, "items": { "$ref": "#/$defs/word" } },
+        "block_keywords": { "type": "array", "maxItems": 40, "items": { "$ref": "#/$defs/word" } },
+        "authors": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/word" } }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["change", "because"],
+        "additionalProperties": false,
+        "properties": {
+          "change": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "because": { "type": "string", "minLength": 1, "maxLength": 500 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "word": { "type": "string", "minLength": 1, "maxLength": 80 }
+  }
+}
