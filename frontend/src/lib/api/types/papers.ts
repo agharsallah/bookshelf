@@ -24,7 +24,7 @@ export type PaperVerdict = (typeof PAPER_VERDICTS)[number];
 export const CANDIDATE_STATUSES = ['suggested', 'queued', 'dismissed', 'ingested'] as const;
 export type CandidateStatus = (typeof CANDIDATE_STATUSES)[number];
 
-export const CANDIDATE_SOURCES = ['reference', 'cited_by', 'related', 'similar', 'watch'] as const;
+export const CANDIDATE_SOURCES = ['reference', 'cited_by', 'related', 'similar', 'watch', 'discovery'] as const;
 export type CandidateSource = (typeof CANDIDATE_SOURCES)[number];
 
 export const SECTION_ROLES = [

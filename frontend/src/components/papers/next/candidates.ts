@@ -19,6 +19,7 @@ export const SOURCE_LABELS: Record<CandidateSource, { name: string; hint: string
   related: { name: 'Related', hint: 'OpenAlex lists it as related to a paper on your shelf.' },
   similar: { name: 'Similar', hint: 'Its abstract reads like papers you rated 4 stars or more.' },
   watch: { name: 'Watch', hint: 'New: it cites a paper you watch (rated 4 stars or more).' },
+  discovery: { name: 'Discover', hint: 'You chose it from a Discover digest.' },
 };
 
 export const STATUS_LABELS: Record<CandidateStatus, string> = {

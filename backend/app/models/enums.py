@@ -384,6 +384,7 @@ class CandidateSource(StrEnum):
     RELATED = "related"  # OpenAlex related_works
     SIMILAR = "similar"  # abstract-embedding neighbour of a paper you rated >= 4
     WATCH = "watch"  # new work citing a watched paper
+    DISCOVERY = "discovery"  # picked from a Discover digest (docs/DISCOVERY.md)
 
 
 # Paper vocabularies without a DB column: they live in `nodes.meta` or in skill outputs

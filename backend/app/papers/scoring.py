@@ -6,7 +6,8 @@ only explains the top N, and the UI explains any candidate from `score_parts`.
     score = source + rating + shelf + intent + citations + recency + similarity
 
     source     = Σ_{distinct kinds k in sources} w_kind[k]
-                 (reference 1.0 · watch 0.9 · cited_by 0.8 · similar 0.6 · related 0.5)
+                 (reference 1.0 · watch 0.9 · cited_by 0.8 · discovery 0.7 · similar 0.6
+                  · related 0.5)
     rating     = w_rating · (max stars among rated source papers - 3) / 2      ∈ [-w, +w]
                  (0 when no source paper is rated)
     shelf      = w_shelf · log2(1 + shelf papers citing it)
@@ -45,7 +46,14 @@ class Weights:
 
     kinds: Mapping[str, float] = field(
         default_factory=lambda: _frozen(
-            {"reference": 1.0, "watch": 0.9, "cited_by": 0.8, "similar": 0.6, "related": 0.5}
+            {
+                "reference": 1.0,
+                "watch": 0.9,
+                "cited_by": 0.8,
+                "discovery": 0.7,
+                "similar": 0.6,
+                "related": 0.5,
+            }
         )
     )
     intents: Mapping[str, float] = field(

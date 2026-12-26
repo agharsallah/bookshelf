@@ -88,7 +88,7 @@ create table reading_candidates (             -- papers to read next, off or on 
   openalex_id text unique, doi text, arxiv_id text,
   title text not null, authors text[] not null default '{}', year int, venue text,
   abstract text, pdf_url text, cited_by_count int,
-  sources jsonb not null default '[]',        -- [{kind: reference|cited_by|related|similar|watch, document_id}]
+  sources jsonb not null default '[]',        -- [{kind: reference|cited_by|related|similar|watch|discovery, document_id}]
   score real not null default 0, score_parts jsonb not null default '{}',
   reason text, reason_cites text[] not null default '{}',  -- '<document_id>#<anchor>'
   status text not null default 'suggested',   -- suggested|queued|dismissed|ingested
