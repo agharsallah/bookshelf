@@ -1674,7 +1674,7 @@ waiting are left alone. `pills.auto_generate` (default on) lets a pills feed run
 
 **Database** (`/database`, `app/db/targets.py`, `app/db/sync.py`, `services/database.py`).
 Two databases can be configured: `BOOKSHELF_DATABASE_URL` (the main one: Supabase, or any Postgres server) and
-`BOOKSHELF_LOCAL_DATABASE_URL` (the `scripts/pg-local.sh` cluster by default; `scripts/dev-backend.sh`
+`BOOKSHELF_LOCAL_DATABASE_URL` (blank by default: only the main one is used; `scripts/dev-backend.sh`
 points it at a Podman Postgres 17, `scripts/pg-podman.sh`, started and stopped with the API). Settings shows both
 side by side and is the switch between them: `PUT /database/active` stops the API's
 runners (running jobs go back to their own queue), swaps the engine (`db.session.get_engine`,

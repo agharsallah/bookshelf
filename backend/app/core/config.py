@@ -53,9 +53,10 @@ class Settings(BaseSettings):
     # --- Persistence ----------------------------------------------------
     # Postgres only (JSONB, arrays, FTS, SKIP LOCKED). Default: `scripts/pg-local.sh`.
     # `database_url` is the main database (Supabase in a real setup). `local_database_url` is
-    # the cluster on this computer; when they differ, Settings → Database switches which one
-    # the app reads and writes (`app/db/targets.py`, kept in `database_target_file`) and syncs
-    # one into the other (`app/db/sync.py`).
+    # a second one on this computer, blank for none; when it is set and differs,
+    # Settings → Database switches which one the app reads and writes
+    # (`app/db/targets.py`, kept in `database_target_file`) and syncs one into the
+    # other (`app/db/sync.py`).
     database_url: str = "postgresql+psycopg://bookshelf@127.0.0.1:54329/bookshelf"
     # A Postgres server of your own (a VM, say) by libpq's variables, unprefixed: when `PGHOST`
     # is set they make `database_url` (`_database_url_from_pg`), ahead of BOOKSHELF_DATABASE_URL.
@@ -65,7 +66,7 @@ class Settings(BaseSettings):
     pguser: str | None = Field(default=None, validation_alias="PGUSER")
     pgpassword: str | None = Field(default=None, validation_alias="PGPASSWORD", repr=False)
     pgsslmode: str | None = Field(default=None, validation_alias="PGSSLMODE")
-    local_database_url: str = "postgresql+psycopg://bookshelf@127.0.0.1:54329/bookshelf"
+    local_database_url: str = ""
     database_target_file: Path = REPO_ROOT / ".database-target"
     database_backups_dir: Path = REPO_ROOT / ".backups" / "database"  # before a sync overwrites
     # Snapshots (`app/db/snapshot.py`): the last one made here, and a restore's working files
