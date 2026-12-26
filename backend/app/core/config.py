@@ -111,6 +111,11 @@ class Settings(BaseSettings):
     dense_model: str = "BAAI/bge-small-en-v1.5"
     sparse_model: str = "Qdrant/bm25"
     rerank_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
+    # Threads per model; unset: one per core, best on a computer of your own. On a busy shared
+    # server they wait for each other, and 2 are faster.
+    onnx_threads: Annotated[int, Field(ge=1)] | None = None
+    # How much of each candidate the reranker reads (about 4 characters a token, 512 at most).
+    rerank_chars: Annotated[int, Field(ge=200)] = 2000
 
     # --- Model runtime (D18) ---------------------------------------------
     # `claude`: the logged-in Claude Code CLI. `cursor`: the logged-in Cursor CLI

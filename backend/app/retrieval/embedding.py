@@ -79,6 +79,7 @@ class FastEmbedEmbedder:
         self.dense_model = dense_model or settings.dense_model
         self.sparse_model = sparse_model or settings.sparse_model
         self.rerank_model = rerank_model or settings.rerank_model
+        self._threads = settings.onnx_threads
         self._lock = threading.Lock()
         self._dense: TextEmbedding | None = None
         self._sparse: dict[float, SparseTextEmbedding] = {}
@@ -99,7 +100,7 @@ class FastEmbedEmbedder:
             if self._dense is None:
                 from fastembed import TextEmbedding
 
-                self._dense = TextEmbedding(self.dense_model)
+                self._dense = TextEmbedding(self.dense_model, threads=self._threads)
             return self._dense
 
     def _sparse_model(self, avg_len: float) -> "SparseTextEmbedding":
@@ -115,7 +116,7 @@ class FastEmbedEmbedder:
             if self._reranker is None:
                 from fastembed.rerank.cross_encoder import TextCrossEncoder
 
-                self._reranker = TextCrossEncoder(self.rerank_model)
+                self._reranker = TextCrossEncoder(self.rerank_model, threads=self._threads)
             return self._reranker
 
     def dense(self, texts: Sequence[str]) -> list[list[float]]:

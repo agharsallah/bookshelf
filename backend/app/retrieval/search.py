@@ -47,7 +47,6 @@ from app.services.render_markdown import body_blocks
 
 logger = logging.getLogger(__name__)
 
-RERANK_CHARS = 1500
 # Addressed hits: the artifact a reader most likely wants first.
 _TYPE_ORDER = [
     ArtifactType.CHAPTER_DISTILLATION,
@@ -172,7 +171,8 @@ def _vector(
     else:  # nothing distilled (yet): search the blocks directly
         evidence, _ = hybrid.block_groups(client, vectors, filters, groups=groups)
     candidates = distillations + evidence
-    scores = embedder.rerank(request.query, [c.text[:RERANK_CHARS] for c in candidates])
+    chars = get_settings().rerank_chars
+    scores = embedder.rerank(request.query, [c.text[:chars] for c in candidates])
     ranked = sorted(zip(candidates, scores, strict=True), key=lambda pair: -pair[1])
     by_document: OrderedDict[str, list[SearchHit]] = OrderedDict()
     for candidate, score in ranked:
