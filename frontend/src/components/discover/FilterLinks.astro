@@ -1,0 +1,58 @@
+---
+/** One filter as a row of links, the chosen one marked. */
+interface Props {
+  label: string;
+  links: { label: string; href: string; current: boolean }[];
+}
+
+const { label, links } = Astro.props;
+---
+
+<nav class="filter" aria-label={label}>
+  <ul>
+    {
+      links.map((l) => (
+        <li>
+          <a href={l.href} aria-current={l.current ? 'true' : undefined}>
+            {l.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+  }
+
+  a {
+    display: inline-block;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-pill);
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  a:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  a[aria-current] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 600;
+  }
+</style>

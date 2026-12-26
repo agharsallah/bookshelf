@@ -1,0 +1,114 @@
+---
+/**
+ * The frame of every Discover page: the pages' own navigation, the title with one line on
+ * what the page is for, then the content.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { DISCOVER_PAGES, type DiscoverPage } from './pages';
+
+interface Props {
+  page: DiscoverPage;
+  title: string;
+  /** The tab's title when the heading alone would not say where you are. */
+  tabTitle?: string;
+  description: string;
+  lede?: string;
+}
+
+const { page, title, tabTitle = title, description, lede } = Astro.props;
+const here = Astro.url.pathname.replace(/\/+$/, '');
+---
+
+<BaseLayout title={tabTitle} description={description} width="wide">
+  <div class="discover">
+    <nav class="pages" aria-label="Discover">
+      <ul>
+        {
+          DISCOVER_PAGES.map((p) => (
+            <li>
+              <a href={p.href} aria-current={p.key === page ? (here === p.href ? 'page' : 'true') : undefined}>
+                {p.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <header class="head">
+      <h1>{title}</h1>
+      {lede && <p class="lede">{lede}</p>}
+    </header>
+    <slot />
+  </div>
+</BaseLayout>
+
+<style>
+  .discover {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .pages {
+    border-block-end: 1px solid var(--rule);
+  }
+
+  ul {
+    display: flex;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+
+  a {
+    display: inline-block;
+    padding: var(--space-2) 0;
+    border-block-end: 2px solid transparent;
+    color: var(--ink-2);
+    font-family: var(--font-ui);
+    font-size: var(--text-ui);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  a:hover {
+    color: var(--ink);
+  }
+
+  /* Inside a scrolling row an outer ring would be cut off. */
+  a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  a[aria-current] {
+    border-block-end-color: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .head {
+    display: grid;
+    gap: var(--space-2);
+    max-inline-size: 46rem;
+  }
+
+  h1 {
+    font-size: var(--text-xl);
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .lede {
+    color: var(--ink-2);
+    font-family: var(--font-read);
+  }
+
+  @media (max-width: 40rem) {
+    h1 {
+      font-size: var(--text-lg);
+    }
+  }
+</style>

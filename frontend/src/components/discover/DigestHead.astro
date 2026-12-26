@@ -1,0 +1,191 @@
+---
+/**
+ * The front of a digest: its headline and intro, then its themes, each an index into the
+ * papers below. A digest without a written front (the skill failed) starts at its papers.
+ */
+import type { RunDetail } from '../../lib/api/types/discover';
+import { paperAnchor, type CardItem } from '../../lib/discover/card';
+import { sourceNotes } from '../../lib/discover/run';
+
+interface Props {
+  run: RunDetail;
+  items: CardItem[];
+}
+
+const { run, items } = Astro.props;
+const byId = new Map(items.map((i) => [i.paper.id, i]));
+const themes = (run.digest?.themes ?? []).map((t) => ({ ...t, papers: t.paper_ids.flatMap((id) => byId.get(id) ?? []) }));
+const notes = sourceNotes(run.source_errors);
+---
+
+<div class="front">
+  {
+    run.digest && (
+      <div class="lead">
+        <h2 class="headline">{run.digest.headline}</h2>
+        {run.digest.intro && <p class="intro">{run.digest.intro}</p>}
+      </div>
+    )
+  }
+  {
+    run.digest?.primer && (
+      <aside class="primer" aria-labelledby="primer-title">
+        <h2 id="primer-title">Good to know first: {run.digest.primer.concept}</h2>
+        <p>{run.digest.primer.text}</p>
+      </aside>
+    )
+  }
+  {
+    themes.length > 0 && (
+      <section aria-labelledby="themes-title">
+        <h2 id="themes-title" class="visually-hidden">
+          Themes
+        </h2>
+        <ul class="themes">
+          {themes.map((t) => (
+            <li>
+              <h3>{t.title}</h3>
+              <p>{t.text}</p>
+              <ol>
+                {t.papers.map((i) => (
+                  <li>
+                    <a href={`#${paperAnchor(i.paper.id)}`}>
+                      <span class="number">{i.rank}</span>
+                      <span class="name">{i.paper.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+  {notes.length > 0 && (
+    <ul class="notes" aria-label="Missing sources">
+      {notes.map((n) => (
+        <li>
+          {n.text} {n.detail}
+        </li>
+      ))}
+    </ul>
+  )}
+</div>
+
+<style>
+  .front {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .lead {
+    display: grid;
+    gap: var(--space-3);
+    max-inline-size: 52rem;
+  }
+
+  /* The digest speaks in the book's voice. */
+  .headline {
+    font-family: var(--font-read);
+    font-size: clamp(var(--text-lg), 4.2vw, 2.75rem);
+    font-weight: 480;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .intro {
+    max-inline-size: var(--measure);
+    color: var(--ink-2);
+  }
+
+  .primer {
+    display: grid;
+    gap: var(--space-2);
+    max-inline-size: 46rem;
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-m);
+    background: var(--accent-wash);
+  }
+
+  .primer h2 {
+    font-size: var(--text-ui);
+    letter-spacing: 0;
+  }
+
+  .primer p {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  ul,
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .themes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-5) var(--space-6);
+  }
+
+  .themes > li {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    padding-block-start: var(--space-3);
+    border-block-start: 2px solid var(--ink);
+  }
+
+  h3 {
+    font-size: var(--text-ui);
+    letter-spacing: 0;
+  }
+
+  .themes p {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .themes ol {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .themes a {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    gap: var(--space-1);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    line-height: var(--leading-ui);
+    text-decoration: none;
+  }
+
+  .themes a:hover .name {
+    text-decoration: underline;
+  }
+
+  .number {
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .notes {
+    display: grid;
+    gap: var(--space-1);
+    color: var(--ink-3);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+  }
+</style>

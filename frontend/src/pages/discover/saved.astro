@@ -1,0 +1,44 @@
+---
+/** The papers you saved, newest first. */
+import DiscoverShell from '../../components/discover/DiscoverShell.astro';
+import EmptyNote from '../../components/discover/EmptyNote.astro';
+import Pager from '../../components/discover/Pager.astro';
+import PaperList from '../../components/discover/PaperList';
+import { Problem } from '../../components/common/Problem';
+import { serverApi } from '../../lib/api/server';
+import { listSaved } from '../../lib/discover/api';
+import { savedItems } from '../../lib/discover/card';
+import { pageLinks, paging, parsePage, savedHref } from '../../lib/discover/filters';
+import { load } from '../../lib/documents/server';
+
+export const prerender = false;
+
+const at = parsePage(Astro.url.searchParams);
+const loaded = await load(() => listSaved(serverApi(), paging(at)));
+const page = loaded.ok ? loaded.value : null;
+---
+
+<DiscoverShell page="saved" title="Saved papers" description="Papers you saved from a digest." lede="Papers you kept for later. Saving also teaches Discover what you like.">
+  {
+    !loaded.ok ? (
+      <Problem title="Your saved papers could not be loaded." problem={loaded.problem} />
+    ) : page && page.items.length > 0 ? (
+      <section aria-labelledby="saved-title">
+        <h2 id="saved-title" class="visually-hidden">
+          Papers
+        </h2>
+        <PaperList client:load items={savedItems(page.items)} label="Saved papers, newest first" folded />
+      </section>
+    ) : (
+      page?.total === 0 && (
+        <EmptyNote title="Nothing saved yet">
+          <p>
+            Choose “Save” on a paper in <a href="/discover">today’s digest</a> or among the <a href="/discover/best">best of the last months</a>,
+            and it waits for you here.
+          </p>
+        </EmptyNote>
+      )
+    )
+  }
+  <Pager links={page && pageLinks(page.total, at, savedHref)} />
+</DiscoverShell>

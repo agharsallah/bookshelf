@@ -1,0 +1,27 @@
+---
+/** A page with nothing on it yet: what would be here, and how to get it (the slot). */
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<section class="empty" aria-labelledby="empty-title">
+  <h2 id="empty-title">{title}</h2>
+  <slot />
+</section>
+
+<style>
+  .empty {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+    max-inline-size: 40rem;
+    padding-block: var(--space-4);
+  }
+
+  h2 {
+    font-size: var(--text-md);
+  }
+</style>

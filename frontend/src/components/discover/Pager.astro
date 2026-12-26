@@ -1,0 +1,41 @@
+---
+/** Which part of a list this is, with links to the pages beside it. */
+import type { PageLinks } from '../../lib/discover/filters';
+
+interface Props {
+  links: PageLinks | null;
+}
+
+const { links } = Astro.props;
+---
+
+{
+  links && (
+    <nav class="pager" aria-label="Pages">
+      {links.previous && (
+        <a class="btn" href={links.previous} rel="prev">
+          Previous page
+        </a>
+      )}
+      <span>{links.label}</span>
+      {links.next && (
+        <a class="btn" href={links.next} rel="next">
+          Next page
+        </a>
+      )}
+    </nav>
+  )
+}
+
+<style>
+  .pager {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-4);
+    align-items: center;
+    color: var(--ink-2);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

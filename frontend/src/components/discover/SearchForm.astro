@@ -1,0 +1,57 @@
+---
+/** One search field for a Discover list; `hidden` keeps the page's other filters. */
+interface Props {
+  action: string;
+  label: string;
+  placeholder: string;
+  q: string;
+  hidden?: Record<string, string>;
+}
+
+const { action, label, placeholder, q, hidden = {} } = Astro.props;
+---
+
+<search>
+  <form action={action} method="get">
+    <label for="discover-q">{label}</label>
+    <div class="ask">
+      <input id="discover-q" type="search" name="q" value={q} placeholder={placeholder} maxlength="200" autocomplete="off" />
+      {Object.entries(hidden).map(([name, value]) => <input type="hidden" name={name} value={value} />)}
+      <button class="btn" type="submit">Search</button>
+    </div>
+  </form>
+</search>
+
+<style>
+  form {
+    display: grid;
+    gap: var(--space-1);
+    max-inline-size: 36rem;
+    font-family: var(--font-ui);
+    font-size: var(--text-ui);
+  }
+
+  label {
+    font-weight: 600;
+  }
+
+  .ask {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  input[type='search'] {
+    flex: 1;
+    min-inline-size: 0;
+    block-size: 2.5rem;
+    padding-inline: var(--space-3);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-m);
+    background: var(--paper-raised);
+    font: inherit;
+  }
+
+  input::placeholder {
+    color: var(--ink-3);
+  }
+</style>

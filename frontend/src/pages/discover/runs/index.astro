@@ -1,0 +1,128 @@
+---
+/** Every past digest, newest first, with a search over what they said and the papers in them. */
+import DiscoverShell from '../../../components/discover/DiscoverShell.astro';
+import EmptyNote from '../../../components/discover/EmptyNote.astro';
+import Pager from '../../../components/discover/Pager.astro';
+import SearchForm from '../../../components/discover/SearchForm.astro';
+import { Problem } from '../../../components/common/Problem';
+import { serverApi } from '../../../lib/api/server';
+import { listRuns } from '../../../lib/discover/api';
+import { pageLinks, paging, parseSearch, runsHref } from '../../../lib/discover/filters';
+import { longDay, runName } from '../../../lib/discover/format';
+import { runHref, runOutcome } from '../../../lib/discover/run';
+import { load } from '../../../lib/documents/server';
+
+export const prerender = false;
+
+const { q, page: at } = parseSearch(Astro.url.searchParams);
+const loaded = await load(() => listRuns(serverApi(), { ...(q ? { q } : {}), ...paging(at) }));
+const page = loaded.ok ? loaded.value : null;
+---
+
+<DiscoverShell page="runs" title="Past digests" description="Every digest so far, with its papers." lede="Every digest stays here, with its papers and how they were chosen.">
+  <SearchForm action="/discover/runs" label="Search the digests" placeholder="A paper’s title, or words from a digest" q={q} />
+  {
+    !loaded.ok ? (
+      <Problem title="The digests could not be loaded." problem={loaded.problem} />
+    ) : page && page.items.length > 0 ? (
+      <ol class="runs" aria-label={q ? `Digests with “${q}”` : 'Digests, newest first'}>
+        {page.items.map((run) => (
+          <li>
+            <p class="when">
+              <time datetime={run.run_date} title={longDay(run.run_date)}>
+                {runName(run)}
+              </time>
+              <span data-state={run.state}>{runOutcome(run)}</span>
+            </p>
+            <h2>
+              <a href={runHref(run.id)}>{run.headline ?? run.paper_titles[0] ?? 'See what happened'}</a>
+            </h2>
+            {run.paper_titles.length > 0 && (
+              <ul>
+                {run.paper_titles.map((title) => (
+                  <li>{title}</li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ol>
+    ) : (
+      page?.total === 0 &&
+      (q ? (
+        <EmptyNote title={`No digest mentions “${q}”`}>
+          <p>
+            Try fewer words, or <a href="/discover/runs">see every digest</a>.
+          </p>
+        </EmptyNote>
+      ) : (
+        <EmptyNote title="No digests yet">
+          <p>
+            The first one starts on the <a href="/discover">Discover page</a>.
+          </p>
+        </EmptyNote>
+      ))
+    )
+  }
+  <Pager links={page && pageLinks(page.total, at, (p) => runsHref(q, p))} />
+</DiscoverShell>
+
+<style>
+  .runs {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    border-block-start: 1px solid var(--rule);
+    list-style: none;
+  }
+
+  .runs > li {
+    display: grid;
+    gap: var(--space-2);
+    max-inline-size: 52rem;
+    padding-block: var(--space-4);
+  }
+
+  .runs > li + li {
+    border-block-start: 1px solid var(--rule);
+  }
+
+  .when {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    color: var(--ink-2);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+  }
+
+  .when [data-state='failed'] {
+    color: var(--tone-important);
+  }
+
+  h2 {
+    font-family: var(--font-read);
+    font-size: var(--text-md);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  h2 a {
+    color: var(--ink);
+  }
+
+  h2 a:hover {
+    color: var(--accent);
+  }
+
+  .runs ul {
+    display: grid;
+    gap: var(--space-1);
+    padding-inline-start: var(--space-4);
+    color: var(--ink-2);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    line-height: var(--leading-ui);
+    overflow-wrap: anywhere;
+  }
+</style>

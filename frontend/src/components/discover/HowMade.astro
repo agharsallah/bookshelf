@@ -1,0 +1,254 @@
+---
+/**
+ * How a digest was made: from the papers found to the ones picked, why the others were
+ * left out, the ones that came close, the sources that failed and the interests it used.
+ */
+import type { RunDetail } from '../../lib/api/types/discover';
+import { periodName } from '../../lib/discover/filters';
+import { searchRows } from '../../lib/discover/activity';
+import { externalUrl } from '../../lib/discover/format';
+import { funnel, rejections, sourceNotes } from '../../lib/discover/run';
+import { scoreText } from '../../lib/discover/score';
+
+interface Props {
+  run: RunDetail;
+}
+
+const { run } = Astro.props;
+const { interests } = run;
+const left = rejections(run.counts);
+const searches = searchRows(run.activity);
+const notes = sourceNotes(run.source_errors);
+const used = [
+  { label: 'Topics', value: interests.topics.map((t) => t.name).join(', ') },
+  { label: 'Categories', value: interests.categories.join(', ') },
+  { label: 'Keywords to prefer', value: interests.boost_keywords.join(', ') },
+  { label: 'Keywords to avoid', value: interests.block_keywords.join(', ') },
+  { label: 'Authors followed', value: interests.authors.join('; ') },
+  { label: 'Papers per digest', value: `${interests.new_per_run} new, ${interests.proven_per_run} proven from the last ${periodName(interests.proven_months)}` },
+  { label: 'Outside your topics', value: interests.wildcard ? 'One paper when it is strong' : 'None' },
+].filter((row) => row.value);
+---
+
+<section class="made" aria-labelledby="made-title">
+  <h2 id="made-title">How it was made</h2>
+
+  <dl class="funnel">
+    {
+      funnel(run.counts).map((step) => (
+        <div>
+          <dt>
+            {step.label} <span>{step.hint}</span>
+          </dt>
+          <dd>{step.count.toLocaleString('en')}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  {
+    searches.length > 0 && (
+      <details class="block">
+        <summary>
+          <h3>What it searched</h3>
+        </summary>
+        <dl class="rows counts">
+          {searches.map((s) => (
+            <div>
+              <dt>
+                {s.source}: {s.query}
+              </dt>
+              <dd>{s.result}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+    )
+  }
+
+  {
+    left.length > 0 && (
+      <div class="block">
+        <h3>Why papers were left out</h3>
+        <dl class="rows counts">
+          {left.map((r) => (
+            <div>
+              <dt>{r.reason}</dt>
+              <dd>{r.count.toLocaleString('en')}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    )
+  }
+
+  {
+    run.shortlist.length > 0 && (
+      <details class="block">
+        <summary>
+          <h3>Papers that came close ({run.shortlist.length})</h3>
+        </summary>
+        <ol class="shortlist">
+          {run.shortlist.map((item) => {
+            const url = externalUrl(item.url);
+            return (
+              <li>
+                {url ? (
+                  <a href={url} target="_blank" rel="noopener noreferrer">
+                    {item.title}
+                  </a>
+                ) : (
+                  <span>{item.title}</span>
+                )}
+                <p>
+                  {item.track === 'new' ? 'New' : 'Proven'}, {scoreText(item.score)}. {item.reason}
+                </p>
+              </li>
+            );
+          })}
+        </ol>
+      </details>
+    )
+  }
+
+  {
+    notes.length > 0 && (
+      <div class="block">
+        <h3>Sources that failed</h3>
+        <ul class="shortlist">
+          {notes.map((n) => (
+            <li>
+              {n.text}
+              <p>{n.detail}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
+  <details class="block">
+    <summary><h3>The interests it used</h3></summary>
+    <dl class="rows">
+      {
+        used.map((row) => (
+          <div>
+            <dt>{row.label}</dt>
+            <dd>{row.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </details>
+</section>
+
+<style>
+  .made {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    padding-block-start: var(--space-5);
+    font-family: var(--font-ui);
+    font-size: var(--text-ui);
+    line-height: var(--leading-ui);
+  }
+
+  h2 {
+    font-size: var(--text-md);
+  }
+
+  h3 {
+    display: inline;
+    font-size: var(--text-ui);
+  }
+
+  dl,
+  dd,
+  ol,
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .funnel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: var(--space-4);
+  }
+
+  .funnel > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+
+  .funnel dd {
+    font-size: var(--text-lg);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .funnel dt {
+    font-weight: 600;
+  }
+
+  .funnel span {
+    display: block;
+    color: var(--ink-3);
+    font-size: var(--text-sm);
+    font-weight: 400;
+  }
+
+  .block {
+    max-inline-size: 46rem;
+  }
+
+  summary {
+    inline-size: fit-content;
+    color: var(--accent);
+    cursor: pointer;
+  }
+
+  .rows,
+  .shortlist {
+    display: grid;
+    margin-block-start: var(--space-2);
+  }
+
+  .rows > div,
+  .shortlist > li {
+    padding-block: var(--space-2);
+    border-block-end: 1px solid var(--rule);
+    overflow-wrap: anywhere;
+  }
+
+  .rows > div {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: var(--space-1) var(--space-4);
+  }
+
+  .rows dt {
+    color: var(--ink-2);
+  }
+
+  .counts > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .counts dd {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shortlist p {
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+  }
+
+  @media (max-width: 30rem) {
+    .rows:not(.counts) > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,79 @@
+---
+/**
+ * Find a paper again, by its words or by what it is about. Without a search it is a notebook:
+ * the papers of your digests, newest first, each with the one sentence to keep.
+ */
+import DiscoverShell from '../../components/discover/DiscoverShell.astro';
+import EmptyNote from '../../components/discover/EmptyNote.astro';
+import FilterLinks from '../../components/discover/FilterLinks.astro';
+import Pager from '../../components/discover/Pager.astro';
+import PaperList from '../../components/discover/PaperList';
+import SearchForm from '../../components/discover/SearchForm.astro';
+import { Problem } from '../../components/common/Problem';
+import { serverApi } from '../../lib/api/server';
+import type { FindWithin } from '../../lib/api/types/discoverLearning';
+import { foundItems } from '../../lib/discover/card';
+import { findHref, pageLinks, paging, parseFind } from '../../lib/discover/filters';
+import { findPapers } from '../../lib/discover/learn';
+import { load } from '../../lib/documents/server';
+
+export const prerender = false;
+
+const filters = parseFind(Astro.url.searchParams);
+const { q, within } = filters;
+const loaded = await load(() => findPapers(serverApi(), { q, within, ...paging(filters.page) }));
+const page = loaded.ok ? loaded.value : null;
+const PLACES: { key: FindWithin; label: string }[] = [
+  { key: 'all', label: 'Every paper seen' },
+  { key: 'digests', label: 'In your digests' },
+  { key: 'saved', label: 'Saved' },
+];
+const places = PLACES.map((p) => ({ label: p.label, href: findHref({ q, within: p.key, page: 1 }), current: p.key === within }));
+const heading = q ? `Papers about “${q}”` : within === 'saved' ? 'Papers you saved' : 'Papers from your digests, newest first';
+---
+
+<DiscoverShell page="find" title="Find a paper" description="Search the papers Discover has seen." lede="Use the paper’s words, or say in your own words what it was about.">
+  <div class="filters">
+    <SearchForm action="/discover/find" label="Search the papers" placeholder="agents that ignore their own errors" q={q} hidden={within === 'all' ? {} : { within }} />
+    {q && <FilterLinks label="Where to look" links={places} />}
+  </div>
+  {
+    !loaded.ok ? (
+      <Problem title="The papers could not be searched." problem={loaded.problem} />
+    ) : page && page.items.length > 0 ? (
+      <section class="found" aria-labelledby="found-title">
+        <h2 id="found-title">{heading}</h2>
+        <PaperList client:load items={foundItems(page.items)} label={heading} folded keepDismissed />
+      </section>
+    ) : (
+      page?.total === 0 && (
+        <EmptyNote title={q ? `Nothing about “${q}”` : 'No papers yet'}>
+          <p>
+            {q ? 'Try other words, or fewer of them.' : 'Papers land here with your first digest.'}
+            {q && within !== 'all' && (
+              <>
+                {' '}
+                You can also <a href={places[0]?.href}>look in every paper seen</a>.
+              </>
+            )}
+          </p>
+        </EmptyNote>
+      )
+    )
+  }
+  <Pager links={page && pageLinks(page.total, filters.page, (p) => findHref({ ...filters, page: p }))} />
+</DiscoverShell>
+
+<style>
+  .filters,
+  .found {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  h2 {
+    font-size: var(--text-md);
+    overflow-wrap: anywhere;
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+/** One paper Discover has seen: where search results, connections and questions lead. */
+import DiscoverShell from '../../../components/discover/DiscoverShell.astro';
+import PaperList from '../../../components/discover/PaperList';
+import { Problem } from '../../../components/common/Problem';
+import { serverApi } from '../../../lib/api/server';
+import { savedItems } from '../../../lib/discover/card';
+import { getPaper } from '../../../lib/discover/learn';
+import { load } from '../../../lib/documents/server';
+
+export const prerender = false;
+
+const loaded = await load(() => getPaper(serverApi(), Astro.params.id ?? ''));
+if (!loaded.ok && loaded.problem.status === 404) Astro.response.status = 404;
+---
+
+<DiscoverShell page="find" title={loaded.ok ? 'A paper from Discover' : 'Paper not found'} tabTitle={loaded.ok ? loaded.value.title : 'Paper'} description="What a paper says and what it changes for you.">
+  {
+    loaded.ok ? (
+      <PaperList client:load items={savedItems([loaded.value])} label="Paper" keepDismissed />
+    ) : (
+      <Problem title="This paper could not be loaded." problem={loaded.problem} />
+    )
+  }
+</DiscoverShell>

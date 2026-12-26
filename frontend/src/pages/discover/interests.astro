@@ -1,0 +1,18 @@
+---
+/** What Discover looks for: every setting of the digest, and changes it suggests from your feedback. */
+import DiscoverShell from '../../components/discover/DiscoverShell.astro';
+import InterestsEditor from '../../components/discover/InterestsEditor';
+import { Problem } from '../../components/common/Problem';
+import { serverApi } from '../../lib/api/server';
+import { getInterests } from '../../lib/discover/api';
+import { liveTuneJob } from '../../lib/discover/server';
+import { load } from '../../lib/documents/server';
+
+export const prerender = false;
+
+const [loaded, tuning] = await Promise.all([load(() => getInterests(serverApi())), liveTuneJob()]);
+---
+
+<DiscoverShell page="interests" title="Your interests" description="What Discover looks for, and how many papers it brings." lede="Discover looks for papers that match these. Changes count from the next digest.">
+  {loaded.ok ? <InterestsEditor client:load initial={loaded.value} tuning={tuning} /> : <Problem title="Your interests could not be loaded." problem={loaded.problem} />}
+</DiscoverShell>

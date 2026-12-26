@@ -1,0 +1,76 @@
+---
+/**
+ * The best of the last months: well-cited papers for their age, ranked. The period and
+ * the topic are links, so the page renders on the server and can be shared.
+ */
+import DiscoverShell from '../../components/discover/DiscoverShell.astro';
+import EmptyNote from '../../components/discover/EmptyNote.astro';
+import FilterLinks from '../../components/discover/FilterLinks.astro';
+import Pager from '../../components/discover/Pager.astro';
+import PaperList from '../../components/discover/PaperList';
+import { Problem } from '../../components/common/Problem';
+import { serverApi } from '../../lib/api/server';
+import { PROVEN_MONTHS } from '../../lib/api/types/discover';
+import { getInterests, listProven } from '../../lib/discover/api';
+import { provenItems } from '../../lib/discover/card';
+import { bestHref, pageLinks, paging, parseBest, periodName } from '../../lib/discover/filters';
+import { load } from '../../lib/documents/server';
+
+export const prerender = false;
+
+const filters = parseBest(Astro.url.searchParams);
+const [loaded, topics] = await Promise.all([
+  load(() => listProven(serverApi(), { months: filters.months, ...(filters.topic ? { topic: filters.topic } : {}), ...paging(filters.page) })),
+  getInterests(serverApi())
+    .then((i) => i.interests.topics.map((t) => t.name))
+    .catch((): string[] => []),
+]);
+// A shared link may name a topic that is no longer yours: it still shows, and is marked.
+const names = filters.topic && !topics.includes(filters.topic) ? [...topics, filters.topic] : topics;
+const periods = PROVEN_MONTHS.map((m) => ({ label: `Last ${periodName(m)}`, href: bestHref({ ...filters, months: m, page: 1 }), current: m === filters.months }));
+const topicLinks = [
+  { label: 'All topics', href: bestHref({ ...filters, topic: null, page: 1 }), current: filters.topic === null },
+  ...names.map((topic) => ({ label: topic, href: bestHref({ ...filters, topic, page: 1 }), current: topic === filters.topic })),
+];
+const page = loaded.ok ? loaded.value : null;
+---
+
+<DiscoverShell
+  page="best"
+  title={`Best papers of the last ${periodName(filters.months)}`}
+  description="The most cited AI papers of the last months, ranked for your interests."
+  lede="Papers the field already cites a lot for their age, ranked with your interests in mind."
+>
+  <div class="filters">
+    <FilterLinks label="Period" links={periods} />
+    {names.length > 0 && <FilterLinks label="Topic" links={topicLinks} />}
+  </div>
+  {
+    !loaded.ok ? (
+      <Problem title="The list could not be loaded." problem={loaded.problem} />
+    ) : page && page.items.length > 0 ? (
+      <section aria-labelledby="best-title" class="list">
+        <h2 id="best-title" class="visually-hidden">
+          Papers
+        </h2>
+        <PaperList client:load items={provenItems(page.items)} label="Best papers, best first" folded />
+      </section>
+    ) : (
+      page?.total === 0 && (
+        <EmptyNote title={filters.topic ? `No papers on ${filters.topic} in this period` : 'No papers in this period yet'}>
+          <p>
+            Cited papers are collected when a digest is made. Try a longer period{filters.topic && <>, <a href={topicLinks[0]?.href}>all topics</a></>}, or <a href="/discover">get today’s papers</a> first.
+          </p>
+        </EmptyNote>
+      )
+    )
+  }
+  <Pager links={page && pageLinks(page.total, filters.page, (p) => bestHref({ ...filters, page: p }))} />
+</DiscoverShell>
+
+<style>
+  .filters {
+    display: grid;
+    gap: var(--space-3);
+  }
+</style>
