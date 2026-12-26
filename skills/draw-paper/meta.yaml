@@ -1,0 +1,12 @@
+name: draw-paper
+version: 2
+description: Turn one paper into pictures — a diagram of how its idea works, and a chart of its main result when the text gives the numbers — each with what to look at.
+tier: distil
+job_kind: null          # utility skill: run by the explain_pick job (app/discovery/application/explanations.py)
+artifact_type: null     # the explanation lands in discovery_explanations (kind `visual`)
+scope: document
+selector: paper_text    # built by app/discovery/application/explanations.py, not a registered selector
+vision: false
+genre: paper
+gates:
+  grounding_min: 0      # not on the shelf yet, so no anchors: quotes, charts and tables are checked against the text

@@ -1,0 +1,137 @@
+{
+  "title": "Where a coding agent loses the thread",
+  "blocks": [
+    {
+      "type": "diagram",
+      "direction": "TD",
+      "nodes": [
+        {
+          "id": "step",
+          "label": "Agent picks a step"
+        },
+        {
+          "id": "tool",
+          "label": "Tool runs it"
+        },
+        {
+          "id": "ok",
+          "label": "Useful answer"
+        },
+        {
+          "id": "err",
+          "label": "Error message"
+        },
+        {
+          "id": "ignored",
+          "label": "Error never mentioned again"
+        },
+        {
+          "id": "fail",
+          "label": "Run fails"
+        },
+        {
+          "id": "again",
+          "label": "New: show the last error again"
+        }
+      ],
+      "edges": [
+        {
+          "from": "step",
+          "to": "tool"
+        },
+        {
+          "from": "tool",
+          "to": "ok",
+          "label": "works"
+        },
+        {
+          "from": "tool",
+          "to": "err",
+          "label": "breaks"
+        },
+        {
+          "from": "ok",
+          "to": "step",
+          "label": "next step"
+        },
+        {
+          "from": "err",
+          "to": "ignored",
+          "label": "in many failed runs"
+        },
+        {
+          "from": "ignored",
+          "to": "fail"
+        },
+        {
+          "from": "err",
+          "to": "again",
+          "label": "with the fix"
+        },
+        {
+          "from": "again",
+          "to": "step",
+          "label": "before every step"
+        }
+      ],
+      "cites": []
+    },
+    {
+      "type": "paragraph",
+      "spans": [
+        {
+          "text": "Follow the arrow that leaves the tool when something breaks. In many failed runs the error is never mentioned again, and the run is lost from there. The fix adds one path: the last error goes back to the agent before every step.",
+          "cites": []
+        }
+      ]
+    },
+    {
+      "type": "chart",
+      "kind": "bar",
+      "title": "Tasks solved on SWE-bench Lite",
+      "x": {
+        "label": "Agent",
+        "values": [
+          "As it was",
+          "Shown its last error"
+        ]
+      },
+      "y": {
+        "label": "Tasks solved (%)"
+      },
+      "series": [
+        {
+          "name": "Solve rate",
+          "values": [
+            31,
+            38
+          ]
+        }
+      ],
+      "cites": []
+    },
+    {
+      "type": "paragraph",
+      "spans": [
+        {
+          "text": "The second bar is higher, but most tasks still fail. The chart shows one benchmark, and the text does not say how much the result varies between runs.",
+          "cites": []
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "insight",
+      "spans": [
+        {
+          "text": "The fix does not make the agent smarter. It only closes a gap in the loop, between the error and the next decision.",
+          "cites": []
+        }
+      ]
+    }
+  ],
+  "check": {
+    "question": "Picture the loop of a coding agent: pick a step, run it, read the answer. Where does it break in many failed runs, and what closes the gap?",
+    "answer": "Between an error and the next step: the agent carries on without returning to it. Showing the last error again before every step closes the gap."
+  }
+}
