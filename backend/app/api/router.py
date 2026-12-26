@@ -30,6 +30,7 @@ from app.api.routes import (
     paper_sets,
     papers,
     pills,
+    quality,
     reader_stats,
     reading,
     recalls,
@@ -73,6 +74,7 @@ api_router.include_router(artifacts.router)
 api_router.include_router(skills.router)
 api_router.include_router(settings.router)
 api_router.include_router(search.router)
+api_router.include_router(quality.router)
 api_router.include_router(concepts.router)
 api_router.include_router(graph.router)
 
