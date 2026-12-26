@@ -8,6 +8,7 @@ test never waits.
     works_by_ids(ids)                         `filter=ids.openalex:W1|W2…`, 50 per call
     references(work) / related(work)          the work's `referenced_works` / `related_works`
     citing(id, since=)                        `filter=cites:W…,from_publication_date:…`
+    most_cited(query, start=, end=)           best cited works of a publication period
 
 Lookups: `GET /works/W…` and `GET /works/doi:10.…` (404 → `OpenAlexNotFoundError`). An
 arXiv paper has no arXiv key in `ids`, so it is found by its arXiv landing page
@@ -23,6 +24,7 @@ All are `UpstreamError`s (502) unless noted, so the API renders them in the usua
 import logging
 import time
 from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
@@ -44,10 +46,12 @@ from app.services.errors import UpstreamError
 logger = logging.getLogger(__name__)
 
 DEFAULT_URL = "https://api.openalex.org"
+COMPUTER_SCIENCE = 17  # OpenAlex field; without it, uses of AI in every other field rank too
 BATCH_SIZE = 50  # ids per OR-filter call (OpenAlex allows 100 values; 50 keeps URLs short)
 MAX_PER_PAGE = 100  # OpenAlex `per_page` ceiling
 MAX_RETRY_WAIT_SECONDS = 10.0
 DEFAULT_RETRY_WAIT_SECONDS = 1.0
+CITED_FIELDS = (*WORK_FIELDS, "type", "citation_normalized_percentile")
 
 
 class OpenAlexError(UpstreamError):
@@ -72,6 +76,16 @@ class OpenAlexRateLimitedError(OpenAlexError):
 
 class OpenAlexUnavailableError(OpenAlexError):
     """Timeout, network failure or a 5xx."""
+
+
+@dataclass(frozen=True, slots=True)
+class CitedWork:
+    """A `most_cited` hit: the work, and what tells how well it stands."""
+
+    work: Work
+    type: str | None = None  # article | conference-paper | preprint | review | …
+    source_type: str | None = None  # of the primary location: journal | conference | repository…
+    percentile: float | None = None  # 0-1 citation rank among works of the same year and field
 
 
 class OpenAlex:
@@ -181,14 +195,36 @@ class OpenAlex:
         }
         return self._list(params)
 
+    def most_cited(self, query: str, *, start: date, end: date, limit: int = 50) -> list[CitedWork]:
+        """Computer science works published in `start`..`end` whose title or abstract matches
+        `query`, most cited first. One billed search. `query` must hold no comma: it separates
+        filters."""
+        clauses = [
+            f"from_publication_date:{start.isoformat()}",
+            f"to_publication_date:{end.isoformat()}",
+            "is_retracted:false",
+            "has_abstract:true",
+            f"primary_topic.field.id:{COMPUTER_SCIENCE}",
+            f"title_and_abstract.search:{query}",
+        ]
+        params = {
+            "filter": ",".join(clauses),
+            "sort": "cited_by_count:desc",
+            "per_page": max(1, min(limit, MAX_PER_PAGE)),
+        }
+        body = self._get("/works", params, fields=CITED_FIELDS)
+        return [_cited_work(w) for w in body.get("results") or [] if isinstance(w, dict)]
+
     # --- transport ------------------------------------------------------------------
 
     def _list(self, params: dict[str, Any]) -> list[Work]:
         body = self._get("/works", params)
         return [parse_work(item) for item in body.get("results") or [] if isinstance(item, dict)]
 
-    def _get(self, path: str, params: dict[str, Any]) -> dict[str, Any]:
-        query = {**params, "select": ",".join(WORK_FIELDS), **self._auth}
+    def _get(
+        self, path: str, params: dict[str, Any], *, fields: Sequence[str] = WORK_FIELDS
+    ) -> dict[str, Any]:
+        query = {**params, "select": ",".join(fields), **self._auth}
         response = self._send(path, query)
         if response.status_code == 429:
             wait = _retry_after(response)
@@ -222,6 +258,17 @@ class OpenAlex:
             raise OpenAlexUnavailableError("OpenAlex timed out.") from None
         except httpx.HTTPError as exc:
             raise OpenAlexUnavailableError(f"OpenAlex unreachable: {type(exc).__name__}.") from None
+
+
+def _cited_work(data: dict[str, Any]) -> CitedWork:
+    source = (data.get("primary_location") or {}).get("source") or {}
+    percentile = (data.get("citation_normalized_percentile") or {}).get("value")
+    return CitedWork(
+        work=parse_work(data),
+        type=data.get("type"),
+        source_type=source.get("type"),
+        percentile=float(percentile) if isinstance(percentile, int | float) else None,
+    )
 
 
 def _retry_after(response: httpx.Response) -> float:
