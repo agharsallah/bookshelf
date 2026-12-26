@@ -115,4 +115,11 @@ export const KIND_LABELS: Record<JobKind, string> = {
   build_plan: 'Plan a build',
   build_run: 'Build a repository',
   harvest_pills: 'Harvest pills',
+  discovery_collect: 'Collect new papers',
+  discovery_rank: 'Pick papers',
+  discovery_write: 'Write the digest',
+  tune_interests: 'Tune interests',
+  explain_pick: 'Explain a paper',
+  refresh_pick: 'Write about a paper again',
+  grade_answer: 'Check an answer',
 };

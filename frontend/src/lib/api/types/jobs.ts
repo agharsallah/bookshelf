@@ -35,6 +35,14 @@ export const JOB_KINDS = [
   'build_run',
   // Pills (docs/PILLS.md §4)
   'harvest_pills',
+  // Discover (docs/DISCOVERY.md §2)
+  'discovery_collect',
+  'discovery_rank',
+  'discovery_write',
+  'tune_interests',
+  'explain_pick',
+  'refresh_pick',
+  'grade_answer',
 ] as const;
 export type JobKind = (typeof JOB_KINDS)[number];
 

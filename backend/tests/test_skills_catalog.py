@@ -90,6 +90,14 @@ PYTHON_JOBS = {
     JobKind.BUILD_RUN,
     # Pills (docs/PILLS.md §4): harvesting is pure Python.
     JobKind.HARVEST_PILLS,
+    # Discover (docs/DISCOVERY.md §6): Python jobs; all but collect run utility skills inline.
+    JobKind.DISCOVERY_COLLECT,
+    JobKind.DISCOVERY_RANK,
+    JobKind.DISCOVERY_WRITE,
+    JobKind.TUNE_INTERESTS,
+    JobKind.EXPLAIN_PICK,
+    JobKind.REFRESH_PICK,
+    JobKind.GRADE_ANSWER,
 }
 # Skill-backed kinds whose skill package is not written yet. The paper-skills stage removes
 # each entry as it adds the package (and adds the kind to `SKILL_JOB_KINDS`); keep it empty.

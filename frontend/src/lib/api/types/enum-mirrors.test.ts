@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ARTIFACT_TYPES, REVIEW_STATES, TIERS } from './artifacts';
+import { ANSWER_VERDICTS, DISCOVERY_STAGES, DISCOVERY_TRACKS, EXPLANATION_KINDS, FEEDBACK_KINDS, QUESTION_KINDS, REPORT_PROBLEMS } from './discover';
 import { DOCUMENT_STATUSES, GENRES } from './documents';
 import { CONCEPT_KINDS, EDGE_STATUSES, ENTITY_KINDS, RELATIONS } from './graph';
 import { JOB_KINDS, JOB_STATES } from './jobs';
@@ -64,6 +65,13 @@ const MIRRORS: [string, readonly string[]][] = [
   ['BuildState', BUILD_STATES],
   ['StopReason', STOP_REASONS],
   ['BuildVisibility', BUILD_VISIBILITIES],
+  ['DiscoveryTrack', DISCOVERY_TRACKS],
+  ['DiscoveryStage', DISCOVERY_STAGES],
+  ['DiscoveryFeedbackKind', FEEDBACK_KINDS],
+  ['ExplanationKind', EXPLANATION_KINDS],
+  ['QuestionKind', QUESTION_KINDS],
+  ['AnswerVerdict', ANSWER_VERDICTS],
+  ['ReportProblem', REPORT_PROBLEMS],
 ];
 
 describe('TS enum mirrors', () => {

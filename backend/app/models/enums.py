@@ -265,6 +265,14 @@ class JobKind(StrEnum):
     BUILD_RUN = "build_run"  # agents/build-from-paper in a fresh repo (own runner)
     # Pills (docs/PILLS.md §4): a document's pills recomputed from its artifacts.
     HARVEST_PILLS = "harvest_pills"
+    # Discover (docs/DISCOVERY.md §2): the three stages of a run, then interest tuning.
+    DISCOVERY_COLLECT = "discovery_collect"  # sources → discovery_papers, discovery_signals
+    DISCOVERY_RANK = "discovery_rank"  # score, triage-papers, select → discovery_picks
+    DISCOVERY_WRITE = "discovery_write"  # overview-paper per pick, write-digest → the digest
+    TUNE_INTERESTS = "tune_interests"  # tune-interests utility skill → a proposed change
+    EXPLAIN_PICK = "explain_pick"  # explain-, draw- or ask-paper → discovery_explanations
+    REFRESH_PICK = "refresh_pick"  # overview-paper or relate-paper again, for one paper
+    GRADE_ANSWER = "grade_answer"  # grade-answer → discovery_answers
 
 
 class PillKind(StrEnum):
@@ -426,3 +434,63 @@ class ReproducibilityStatus(StrEnum):
     PARTIAL = "partial"
     NO = "no"
     UNKNOWN = "unknown"
+
+
+class DiscoverySource(StrEnum):
+    ARXIV = "arxiv"
+    HUGGINGFACE = "huggingface"
+    OPENALEX = "openalex"
+
+
+class DiscoveryTrack(StrEnum):
+    NEW = "new"  # just published
+    PROVEN = "proven"  # well cited for its age
+
+
+class DiscoveryStage(StrEnum):
+    """`discovery_runs.stage`: the stage to run next, or `done`."""
+
+    COLLECT = "collect"
+    RANK = "rank"
+    WRITE = "write"
+    DONE = "done"
+
+
+class DiscoveryTrigger(StrEnum):
+    SCHEDULE = "schedule"
+    MANUAL = "manual"
+
+
+class DiscoveryFeedbackKind(StrEnum):
+    SAVE = "save"
+    DISMISS = "dismiss"
+    MORE_LIKE_THIS = "more_like_this"
+
+
+class QuestionKind(StrEnum):
+    """Whether a digest's question is about something you met, or asked before you read it."""
+
+    RECALL = "recall"
+    GUESS = "guess"
+
+
+class AnswerVerdict(StrEnum):
+    KNEW = "knew"
+    PARTLY = "partly"
+    MISSED = "missed"
+
+
+class ReportProblem(StrEnum):
+    """What is wrong with something the model wrote (docs/QUALITY.md)."""
+
+    WRONG = "wrong"
+    UNCLEAR = "unclear"
+    MISSING = "missing"  # it leaves out what matters
+
+
+class ExplanationKind(StrEnum):
+    """What you can ask Discover to make of a paper (docs/DISCOVERY.md §11)."""
+
+    SIMPLE = "simple"  # explain-paper: from zero, in steps
+    VISUAL = "visual"  # draw-paper: a diagram of how it works, a chart of its result
+    QUESTION = "question"  # ask-paper: your own question, answered from the text
