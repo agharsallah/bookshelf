@@ -1,0 +1,84 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/SdN32TO+Sqf8T/Vb2lCdKLibMlM</id>
+  <title>arXiv Query: search_query=(cat:cs.AI OR cat:cs.CL) AND submittedDate:"202612210000 TO 202612222359"&amp;id_list=&amp;start=0&amp;max_results=3</title>
+  <updated>2026-12-23T11:01:17Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=(cat:cs.AI+OR+cat:cs.CL)+AND+submittedDate:%22202612210000+TO+202612222359%22&amp;start=0&amp;max_results=3&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+  <opensearch:totalResults>3</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2612.37735v1</id>
+    <title>Demographic Bias in Text-to-Image Generation: A Cross-Model Assessment of Occupational Stereotypes and Mitigation Strategies</title>
+    <updated>2026-12-22T18:57:35Z</updated>
+    <link href="https://arxiv.org/abs/2612.37735v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.37735v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Text-to-image (T2I) generative models are increasingly used in education, advertising, and digital communication, raisin</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CY" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-22T18:57:35Z</published>
+    <arxiv:comment>Under review</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Adnan Faisal</name>
+    </author>
+    <author>
+      <name>Shiti Chowdhury</name>
+    </author>
+    <author>
+      <name>Ajwad Abrar</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.37731v1</id>
+    <title>FARM: Cost-Effective Compiler Bug Detection via Agentic Reasoning and CPU Co-Allocation</title>
+    <updated>2026-12-22T18:56:53Z</updated>
+    <link href="https://arxiv.org/abs/2612.37731v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.37731v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>LLM coding agents excel at compiler wrong-code testing, where a deterministic C program free of undefined behavior print</summary>
+    <category term="cs.PL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.SE" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-22T18:56:53Z</published>
+    <arxiv:primary_category term="cs.PL"/>
+    <author>
+      <name>Zhiyang Chen</name>
+    </author>
+    <author>
+      <name>Fan Long</name>
+    </author>
+    <author>
+      <name>Zhendong Su</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.37726v1</id>
+    <title>Is Holm Correction the New "Delve"? Tracing AI Influence on Research Design in ICLR Submissions</title>
+    <updated>2026-12-22T18:55:53Z</updated>
+    <link href="https://arxiv.org/abs/2612.37726v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.37726v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>LLMs now assist with every stage of AI research, from ideation and implementation to literature search and writing, and </summary>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-22T18:55:53Z</published>
+    <arxiv:comment>Paper to the blog post, published on December 2, 2026: https://iclr-blogposts.github.io/2027/blog/ai-influence-on-iclr-submissions/</arxiv:comment>
+    <arxiv:primary_category term="cs.AI"/>
+    <author>
+      <name>Mona Schirmer</name>
+    </author>
+    <author>
+      <name>Edward Eichhorn</name>
+    </author>
+    <author>
+      <name>Metod Jazbec</name>
+    </author>
+    <author>
+      <name>Eric Nalisnick</name>
+    </author>
+    <author>
+      <name>Michael Muthukrishna</name>
+    </author>
+  </entry>
+</feed>
