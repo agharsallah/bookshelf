@@ -196,6 +196,13 @@
   gap: var(--space-3);
 }
 
+.moreHits {
+  justify-self: start;
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  text-align: start;
+}
+
 /* ── Evidence: quoted passages, their place in the margin ──── */
 .evidence {
   display: grid;

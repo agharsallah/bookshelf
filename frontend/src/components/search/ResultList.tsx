@@ -5,12 +5,13 @@
  * resolved to and that chapter's approved artifacts. The book speaks in the serif (titles,
  * distillations on a sheet, quoted passages); labels and counts are the tool's sans.
  */
-import type { MouseEvent } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { Blocks } from '../blocks';
 import { TYPE_LABELS } from '../review/labels';
 import { anchorLabel } from '../../lib/anchors';
 import type { RenderBlock } from '../../lib/contract';
 import type { Intent } from '../../lib/api/types/search';
+import { plural } from '../../lib/discover/format';
 import { readerHref } from './links';
 import { highlightSegments, type GroupView, type HitView, type ResultsView } from './results';
 import styles from './Search.module.css';
@@ -58,8 +59,15 @@ function Evidence({ hit, onOpen }: { hit: HitView; onOpen: ResultsProps['onOpen'
   );
 }
 
+/** The best few of each kind first, so that the next book is near; the rest is one click away. */
+const FIRST = 2;
+
 function Group({ group, onOpen }: { group: GroupView; onOpen: ResultsProps['onOpen'] }) {
+  const [all, setAll] = useState(false);
   const { document } = group;
+  const known = all ? group.known : group.known.slice(0, FIRST);
+  const evidence = all ? group.evidence : group.evidence.slice(0, FIRST);
+  const more = group.known.length + group.evidence.length - known.length - evidence.length;
   return (
     <article className={styles.group} aria-labelledby={`doc-${document.id}`}>
       <header className={styles.groupHead}>
@@ -68,25 +76,30 @@ function Group({ group, onOpen }: { group: GroupView; onOpen: ResultsProps['onOp
         </h2>
         {document.authors.length ? <p className={styles.authors}>{document.authors.join(', ')}</p> : null}
       </header>
-      {group.known.length ? (
+      {known.length ? (
         <section className={`${styles.tier} ${styles.knownTier}`} aria-label={`What you know from ${document.title}`}>
           <h3 className={styles.tierHead}>What you know</h3>
           <ul className={styles.hits}>
-            {group.known.map((hit) => (
+            {known.map((hit) => (
               <Known key={hit.key} hit={hit} slug={document.slug} onOpen={onOpen} />
             ))}
           </ul>
         </section>
       ) : null}
-      {group.evidence.length ? (
+      {evidence.length ? (
         <section className={styles.tier} aria-label={`Evidence in ${document.title}`}>
           <h3 className={styles.tierHead}>In the text</h3>
           <ul className={styles.hits}>
-            {group.evidence.map((hit) => (
+            {evidence.map((hit) => (
               <Evidence key={hit.key} hit={hit} onOpen={onOpen} />
             ))}
           </ul>
         </section>
+      ) : null}
+      {more > 0 ? (
+        <button type="button" className={`${styles.inlineAction} ${styles.moreHits}`} onClick={() => setAll(true)}>
+          {plural(more, 'more match', 'more matches')} in {document.title}
+        </button>
       ) : null}
     </article>
   );

@@ -46,6 +46,16 @@ describe('SearchPage', () => {
     expect(mark.closest('a')?.getAttribute('href')).toBe('/documents/meadows/read/ch01/p002');
   });
 
+  it('shows the best matches of a book first and the rest when asked', async () => {
+    const many = [1, 2, 3, 4].map((n) => ({ kind: 'block', anchor: `ch01/p00${n}`, score: 1, snippet: `passage ${n}` }));
+    const { api } = fakeApi({ 'POST search': () => ({ ...hits, groups: [{ document: doc, hits: many }] }) });
+    render(<SearchPage initial={{ ...emptySearch, q: 'delays' }} documents={[]} tags={[]} api={api} debounceMs={0} />);
+    expect(await screen.findByText('passage 2')).toBeTruthy();
+    expect(screen.queryByText('passage 3')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /2 more matches in Thinking in Systems/ }));
+    expect(screen.getByText('passage 4')).toBeTruthy();
+  });
+
   it('opens a synthesis with where the books meet, each passage linking into the reader', async () => {
     const relation = { relation: 'contradicts', src: { id: 'r', canonical: 'reinforcing loop' }, dst: { id: 'b', canonical: 'balancing loop' }, weight: 0.6, evidence: ['meadows:ch01/p003'] };
     const { api } = fakeApi({ 'POST search': () => ({ ...hits, intent: 'synthesis', relations: [relation] }) });
