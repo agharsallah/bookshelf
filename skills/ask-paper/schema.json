@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bookshelf.local/skills/ask-paper/schema.json",
+  "title": "ask-paper output",
+  "description": "An answer to the reader's question, as render blocks. Python leaves out quotes, charts and tables whose content is not in the text.",
+  "type": "object",
+  "required": [
+    "title",
+    "blocks",
+    "check"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 140
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "https://bookshelf.local/contracts/render-blocks.schema.json#/$defs/paragraph"
+          },
+          {
+            "$ref": "https://bookshelf.local/contracts/render-blocks.schema.json#/$defs/steps"
+          },
+          {
+            "$ref": "https://bookshelf.local/contracts/render-blocks.schema.json#/$defs/bullets"
+          },
+          {
+            "$ref": "https://bookshelf.local/contracts/render-blocks.schema.json#/$defs/quote"
+          },
+          {
+            "$ref": "https://bookshelf.local/contracts/render-blocks.schema.json#/$defs/callout"
+          },
+          {
+            "$ref": "https://bookshelf.local/contracts/render-blocks.schema.json#/$defs/table"
+          },
+          {
+            "$ref": "https://bookshelf.local/contracts/render-blocks.schema.json#/$defs/definition"
+          },
+          {
+            "$ref": "https://bookshelf.local/contracts/render-blocks.schema.json#/$defs/diagram"
+          },
+          {
+            "$ref": "https://bookshelf.local/contracts/render-blocks.schema.json#/$defs/chart"
+          }
+        ]
+      }
+    },
+    "check": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "question",
+        "answer"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 700
+        }
+      }
+    }
+  }
+}

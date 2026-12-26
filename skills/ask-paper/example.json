@@ -1,0 +1,43 @@
+{
+  "title": "Probably, but the paper only tested Python",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "spans": [
+        {
+          "text": "The paper does not test this: every run it studies is on a Python repository. It suggests that the fix could carry over, because nothing in it depends on the language.",
+          "cites": []
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "spans": [
+        {
+          "text": "The change is to show the agent its last tool error again before each step. A JavaScript project gives its agent errors from tests and builds too, so the same gap can open. How often it does, and how much the fix gains, would have to be measured.",
+          "cites": []
+        }
+      ]
+    },
+    {
+      "type": "quote",
+      "text": "We only study Python repositories.",
+      "cites": [],
+      "page": null
+    },
+    {
+      "type": "callout",
+      "tone": "caution",
+      "spans": [
+        {
+          "text": "Do not expect the gain from 31% to 38% to hold elsewhere: it comes from one benchmark.",
+          "cites": []
+        }
+      ]
+    }
+  ],
+  "check": {
+    "question": "Why might showing an agent its last error again also help outside Python, and why is that not certain?",
+    "answer": "The fix repeats a tool's error and does not depend on the language. But the authors only tested Python repositories, so the gain elsewhere is unknown."
+  }
+}

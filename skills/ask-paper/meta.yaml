@@ -1,0 +1,12 @@
+name: ask-paper
+version: 2
+description: Answer the reader's own question about one paper, from its text — the answer first, the sentences that back it, and plainly what the paper does not say.
+tier: distil
+job_kind: null          # utility skill: run by the explain_pick job (app/discovery/application/explanations.py)
+artifact_type: null     # the explanation lands in discovery_explanations (kind `question`)
+scope: document
+selector: paper_text    # built by app/discovery/application/explanations.py, not a registered selector
+vision: false
+genre: paper
+gates:
+  grounding_min: 0      # not on the shelf yet, so no anchors: quotes, charts and tables are checked against the text
