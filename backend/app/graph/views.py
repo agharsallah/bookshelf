@@ -9,7 +9,7 @@ from collections import defaultdict
 from collections.abc import Sequence
 from typing import Any, Literal
 
-from sqlalchemy import Label, func, literal_column, text
+from sqlalchemy import Integer, Label, Uuid, column, func, literal_column, text
 from sqlmodel import Session, col, select
 
 from app.graph import evidence as ev
@@ -87,8 +87,8 @@ def node_out(ref: Ref, label: ev.Label | None, **extra: Any) -> GraphNode:
 
 
 # Accepted edges of a concept with the concepts merged into it folded in; edges inside
-# that group (the merge's own `same_as` record) are not connections. One correlated
-# subquery per row of the page, served by the `edges_src_idx` / `edges_dst_idx` indexes.
+# that group (the merge's own `same_as` record) are not connections. For one concept: it
+# scans `edges` per row, so a list joins `_EDGE_COUNTS` instead.
 _IN_GROUP = (
     "({x} = concepts.id::text or {x} in "
     "(select m.id::text from concepts m where m.merged_into = concepts.id))"
@@ -100,14 +100,41 @@ EDGE_COUNT: Label[int] = literal_column(
           and not (e.src_kind = 'concept' and e.dst_kind = 'concept' and {_SRC} and {_DST}))"""  # noqa: S608  (constants only)
 ).label("edge_count")
 
+# Each concept id (as edges store it) and the live concept it counts for: itself, or the one
+# it was merged into. The list queries below read `edges` once through it, however many
+# concepts there are; `EDGE_COUNT` reads them again for every concept, so it is for one row.
+_GROUPS = "groups as (select id::text as member, coalesce(merged_into, id) as root from concepts)"
+
+# `EDGE_COUNT` for every concept that has any: an edge counts once for each end's group, and
+# not at all when both ends are in the same one.
+_EDGE_COUNTS = (
+    text(f"""
+        with {_GROUPS}
+        select ends.root as root, count(*) as n
+        from edges e
+        left join groups s on e.src_kind = 'concept' and s.member = e.src_id
+        left join groups d on e.dst_kind = 'concept' and d.member = e.dst_id
+        cross join lateral (values (s.root), (d.root)) as ends(root)
+        where e.status = 'accepted' and s.root is distinct from d.root and ends.root is not null
+        group by ends.root""")  # noqa: S608  (constants only)
+    .columns(column("root", Uuid), column("n", Integer))
+    .subquery("edge_counts")
+)
+
 # The concept (or one merged into it) has an accepted edge whose other end sits in one of
 # `:documents` (a passage `<doc>#<anchor>` or the document itself), or whose evidence does.
-_IN_DOCUMENTS = f"""exists (select 1 from edges e where e.status = 'accepted'
-      and ((e.src_kind = 'concept' and {_SRC}) or (e.dst_kind = 'concept' and {_DST}))
-      and (split_part(e.src_id, '#', 1) = any(cast(:documents as text[]))
-           or split_part(e.dst_id, '#', 1) = any(cast(:documents as text[]))
-           or exists (select 1 from unnest(e.evidence) as ev
-                      where split_part(ev, '#', 1) = any(cast(:documents as text[])))))"""  # noqa: S608  (constants only)
+_IN_DOCUMENTS = f"""concepts.id in (
+    with {_GROUPS}, linked as (
+        select e.src_kind, e.src_id, e.dst_kind, e.dst_id from edges e
+        where e.status = 'accepted'
+          and (split_part(e.src_id, '#', 1) = any(cast(:documents as text[]))
+               or split_part(e.dst_id, '#', 1) = any(cast(:documents as text[]))
+               or exists (select 1 from unnest(e.evidence) as ev
+                          where split_part(ev, '#', 1) = any(cast(:documents as text[])))))
+    select g.root from linked l join groups g on l.src_kind = 'concept' and g.member = l.src_id
+    union
+    select g.root from linked l join groups g on l.dst_kind = 'concept' and g.member = l.dst_id
+)"""  # noqa: S608  (constants only)
 
 ConceptSort = Literal["alpha", "connected", "recent"]
 
@@ -124,7 +151,8 @@ def search_concepts(
     """Live concepts with their `edge_count`. With `q`, match rank comes first and `sort`
     breaks ties; `alpha` (default) is by name, `connected` most edges first, `recent`
     newest first. With `document_ids`, only concepts linked to those documents."""
-    query = select(Concept, EDGE_COUNT).where(col(Concept.merged_into).is_(None))
+    edge_count = func.coalesce(_EDGE_COUNTS.c.n, 0)
+    query = select(Concept).where(col(Concept.merged_into).is_(None))
     if kind is not None:
         query = query.where(Concept.kind == kind)
     if document_ids is not None:
@@ -134,7 +162,7 @@ def search_concepts(
     alpha = func.lower(Concept.canonical)
     orders: dict[str, list[Any]] = {
         "alpha": [alpha],
-        "connected": [literal_column("edge_count").desc(), alpha],
+        "connected": [edge_count.desc(), alpha],
         "recent": [col(Concept.created_at).desc(), alpha],
     }
     order = list(orders[sort])
@@ -148,7 +176,13 @@ def search_concepts(
         query = query.where(text(_MATCH).bindparams(anywhere=params["anywhere"]))
         order.insert(0, text(_RANK).bindparams(q=params["q"], prefix=params["prefix"]))
     total = session.exec(select(func.count()).select_from(query.subquery())).one()
-    rows = session.exec(query.order_by(*order, col(Concept.id)).offset(offset).limit(limit)).all()
+    rows = session.execute(
+        query.add_columns(edge_count)
+        .outerjoin(_EDGE_COUNTS, _EDGE_COUNTS.c.root == col(Concept.id))
+        .order_by(*order, col(Concept.id))
+        .offset(offset)
+        .limit(limit)
+    ).all()
     items = [
         ConceptSummary.model_validate(concept).model_copy(update={"edge_count": int(count)})
         for concept, count in rows
