@@ -5,7 +5,7 @@ from pathlib import Path
 
 from app.models.enums import JobKind, Tier
 from app.pipeline.hashing import input_hash
-from app.pipeline.skills import load_catalogue, render_prompt, skill_for_job_kind
+from app.pipeline.skills import load_catalogue, load_skill, render_prompt, skill_for_job_kind
 from tests.pipeline.runtime.conftest import SKILL_MD, write_skill
 
 
@@ -32,6 +32,15 @@ def test_catalogue_loads_valid_packages_and_skips_broken_ones(skills_dir: Path):
     assert catalogue["distil-chapter"].meta.tier is Tier.DISTIL
     assert catalogue["distil-chapter"].version == "1"
     assert catalogue["parse-outline"].meta.job_kind is None
+
+
+def test_an_unchanged_package_is_read_once_and_an_edited_one_again(skills_dir: Path):
+    before = load_skill(skills_dir / "distil-chapter")
+    assert load_skill(skills_dir / "distil-chapter") is before
+
+    (skills_dir / "distil-chapter" / "SKILL.md").write_text("Do it differently.")
+
+    assert load_catalogue(skills_dir)["distil-chapter"].prompt == "Do it differently."
 
 
 def test_job_kind_maps_to_its_skill_but_derive_does_not(skills_dir: Path):

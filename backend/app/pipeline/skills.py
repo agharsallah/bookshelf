@@ -13,6 +13,7 @@ import string
 import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -202,8 +203,28 @@ class Skill:
         return self.meta.version
 
 
+_PACKAGE_FILES = ("meta.yaml", "SKILL.md", "schema.json")
+
+# What a package's files looked like when read: (mtime in ns, size) of each.
+_Stamp = tuple[tuple[int, int], ...]
+
+
 def load_skill(directory: Path) -> Skill:
-    """Load and check one package. Raises `SkillError` with the reason."""
+    """Load and check one package. Raises `SkillError` with the reason.
+
+    A package is parsed and checked once, then again only when one of its files changes, so
+    an edited skill still applies at once. Callers share the result: never mutate `schema`.
+    """
+    try:
+        stats = [(directory / name).stat() for name in _PACKAGE_FILES]
+    except OSError as exc:
+        raise SkillError(f"{directory.name}: {exc}") from exc
+    return _load_skill(directory, tuple((s.st_mtime_ns, s.st_size) for s in stats))
+
+
+@lru_cache(maxsize=256)
+def _load_skill(directory: Path, stamp: _Stamp) -> Skill:
+    """`load_skill` for one state of the files. `stamp` is only part of the cache key."""
     try:
         raw_meta = yaml.safe_load((directory / "meta.yaml").read_text(encoding="utf-8"))
         prompt = (directory / "SKILL.md").read_text(encoding="utf-8")
