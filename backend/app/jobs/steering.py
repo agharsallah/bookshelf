@@ -42,7 +42,14 @@ BOOK_WAITS = (
 )
 # Work a person starts and waits on (grading a recall, an export, a build's plan), not the
 # reading pipeline: a held book or a focus elsewhere never keeps it waiting.
-PERSON_KINDS = (JobKind.GRADE_RECALL, JobKind.EXPORT, JobKind.BUILD_PLAN)
+PERSON_KINDS = (
+    JobKind.GRADE_RECALL,
+    JobKind.EXPORT,
+    JobKind.BUILD_PLAN,
+    JobKind.EXPLAIN_PICK,
+    JobKind.REFRESH_PICK,
+    JobKind.GRADE_ANSWER,
+)
 # `claim()`'s order: run-now first, then skips (they cost nothing and release barriers),
 # then boosted work (a first kind and a first book add up), then the pipeline's priority.
 FIRST_ORDER = (
