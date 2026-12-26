@@ -24,3 +24,14 @@ def test_api_and_worker_start_without_loading_qdrant_or_onnxruntime():
     )
 
     assert probe.stdout.strip() == ""
+
+
+def test_the_standalone_worker_starts_without_the_api():
+    """`python -m app.jobs.worker` imports the handlers first, in another order than the API:
+    an import cycle that `app.main` hides stops it there."""
+    probe = "from app.jobs.worker import autodiscover; print(len(autodiscover()) > 0)"
+    result = subprocess.run(  # noqa: S603  (fixed argv, no input)
+        [sys.executable, "-c", probe], capture_output=True, text=True, timeout=60
+    )
+
+    assert result.stdout.strip() == "True", result.stderr[-500:]

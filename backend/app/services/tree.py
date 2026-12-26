@@ -15,7 +15,7 @@ from sqlmodel import Session, col, select
 
 from app.core.errors import NotFoundError
 from app.models import Node
-from app.services.documents import CONTAINER_KINDS, LEAF_KINDS
+from app.models.enums import CONTAINER_KINDS, LEAF_KINDS
 from app.services.sql import anchor_under
 
 # Upper bound on the nodes one `GET /nodes/...` subtree returns.

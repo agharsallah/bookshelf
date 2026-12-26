@@ -18,7 +18,15 @@ from app.core.errors import ConflictError, NotFoundError
 from app.jobs.queue import JobSpec
 from app.models import Artifact, Document, Job, Node, Note
 from app.models.document import not_archived
-from app.models.enums import DocumentStatus, Genre, JobKind, JobState, NodeKind, Review
+from app.models.enums import (
+    LEAF_KINDS,
+    DocumentStatus,
+    Genre,
+    JobKind,
+    JobState,
+    NodeKind,
+    Review,
+)
 from app.pipeline import catalogue
 from app.pipeline.hashing import input_hash
 from app.services import app_settings, library
@@ -28,8 +36,6 @@ from app.services.jobs import enqueue_or_live
 from app.services.media import prune_document_media
 from app.services.sql import contains_pattern
 
-CONTAINER_KINDS = [k for k in NodeKind if k.is_container]
-LEAF_KINDS = [k for k in NodeKind if not k.is_container]
 PURGE = "purge"  # `embed` job payload key: a deleted or archived document to drop from search
 
 

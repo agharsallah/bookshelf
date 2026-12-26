@@ -53,6 +53,8 @@ class NodeKind(StrEnum):
 
 
 _CONTAINERS = frozenset({NodeKind.PART, NodeKind.CHAPTER, NodeKind.SECTION})
+CONTAINER_KINDS = [k for k in NodeKind if k.is_container]
+LEAF_KINDS = [k for k in NodeKind if not k.is_container]
 
 
 class NoteColor(StrEnum):
