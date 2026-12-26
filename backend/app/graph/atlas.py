@@ -34,6 +34,7 @@ from dataclasses import dataclass, field
 from itertools import combinations
 from typing import Literal
 
+from sqlalchemy import select as sa_select
 from sqlmodel import Session, col, select
 
 from app.graph.evidence import clip
@@ -143,6 +144,7 @@ class _Builder:
                 self.chapters[node.document_id].add(node.anchor)
         self.nodes: dict[str, AtlasNode] = {}
         self.folded: dict[tuple[str, str, str], AtlasEdge] = {}
+        self.ends: dict[tuple[EntityKind, str], AtlasNode | None] = {}
 
     # --- endpoints -------------------------------------------------------------------------
 
@@ -200,6 +202,13 @@ class _Builder:
         return self.nodes[ref]
 
     def _endpoint(self, kind: EntityKind, ref_id: str) -> AtlasNode | None:
+        """The mark an edge's end belongs to; the same few thousand ends recur on most edges."""
+        key = (kind, ref_id)
+        if key not in self.ends:
+            self.ends[key] = self._resolve(kind, ref_id)
+        return self.ends[key]
+
+    def _resolve(self, kind: EntityKind, ref_id: str) -> AtlasNode | None:
         if kind is EntityKind.CONCEPT:
             return self._concept(ref_id)
         if kind is EntityKind.DOCUMENT:
@@ -214,7 +223,21 @@ class _Builder:
     # --- edges -----------------------------------------------------------------------------
 
     def fold(self) -> None:
-        rows = self.session.exec(select(Edge).where(col(Edge.status).in_(self.statuses))).all()
+        # Only the columns read below, as plain rows: tens of thousands of `Edge` objects
+        # cost more to build than the rest of the atlas.
+        rows = self.session.execute(
+            sa_select(
+                col(Edge.id),
+                col(Edge.src_kind),
+                col(Edge.src_id),
+                col(Edge.dst_kind),
+                col(Edge.dst_id),
+                col(Edge.relation),
+                col(Edge.weight),
+                col(Edge.evidence),
+                col(Edge.status),
+            ).where(col(Edge.status).in_(self.statuses))
+        ).all()
         for edge in sorted(rows, key=lambda e: (-(e.weight * max(len(e.evidence), 1)), str(e.id))):
             a = self._endpoint(edge.src_kind, edge.src_id)
             b = self._endpoint(edge.dst_kind, edge.dst_id)
@@ -297,18 +320,19 @@ class _Builder:
 
     def shares(self) -> list[AtlasEdge]:
         naming: dict[str, set[str]] = defaultdict(set)  # concept → chapters linking it
+        named: dict[str, set[str]] = defaultdict(set)  # chapter → concepts it links
         for e in self.folded.values():
             for chapter, concept in ((e.src, e.dst), (e.dst, e.src)):
                 if self.nodes[chapter].kind == "chapter" and self.nodes[concept].kind == "concept":
                     naming[concept].add(chapter)
-        pairs: dict[tuple[str, str], tuple[float, list[str]]] = {}
-        for concept, chapters in sorted(naming.items()):
+                    named[chapter].add(concept)
+        pairs: dict[tuple[str, str], float] = defaultdict(float)
+        for _, chapters in sorted(naming.items()):
             bind = share_weight(len(chapters))
-            for a, b in combinations(sorted(chapters), 2):
-                score, shared = pairs.get((a, b), (0.0, []))
-                pairs[(a, b)] = (score + bind, [*shared, concept])
+            for pair in combinations(sorted(chapters), 2):
+                pairs[pair] += bind
         best: dict[str, list[tuple[float, str]]] = defaultdict(list)
-        for (a, b), (score, _) in pairs.items():
+        for (a, b), score in pairs.items():
             best[a].append((score, b))
             best[b].append((score, a))
         chosen: set[tuple[str, str]] = set()
@@ -317,14 +341,14 @@ class _Builder:
                 chosen.add((min(chapter, other), max(chapter, other)))
         out: list[AtlasEdge] = []
         for a, b in sorted(chosen):
-            score, shared = pairs[(a, b)]
+            shared = sorted(named[a] & named[b])
             out.append(
                 AtlasEdge(
                     id=f"{SHARES}:{a}|{b}",
                     src=a,
                     dst=b,
                     relation=SHARES,
-                    weight=round(score, 3),
+                    weight=round(pairs[(a, b)], 3),
                     evidence_count=len(shared),
                     status=EdgeStatus.ACCEPTED,
                     concepts=shared,
