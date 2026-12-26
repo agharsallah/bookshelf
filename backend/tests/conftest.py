@@ -57,6 +57,7 @@ os.environ.update(
         "BOOKSHELF_QDRANT_PATH": str(_TMP / "qdrant"),
         "BOOKSHELF_API_EMBED_RUNNER": "false",  # tests drive jobs themselves
         "BOOKSHELF_API_WORKER": "false",
+        "BOOKSHELF_API_DISCOVERY_SCHEDULE": "false",
         "BOOKSHELF_API_NARRATE_RUNNER": "false",  # it would voice queued scripts for real
         "BOOKSHELF_CLAUDE_BIN": "/nonexistent/claude-must-be-faked-in-tests",
         # Builds: gh must be faked; git stays real (tests make throwaway repos under tmp).

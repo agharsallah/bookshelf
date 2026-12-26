@@ -11,6 +11,7 @@ import threading
 from app.core.config import Settings
 from app.jobs.background import BackgroundWorker, stop_all
 from app.jobs.build_runner import BuildRunner
+from app.jobs.discovery_schedule import DiscoverySchedule
 from app.jobs.embedded import EmbedRunner
 from app.jobs.narration import NarrateRunner
 from app.jobs.steering import own_slot_kinds
@@ -39,6 +40,7 @@ class Runners:
         self.narrate: NarrateRunner | None = None
         self.build: BuildRunner | None = None
         self.jobs: BackgroundWorker | None = None
+        self.discovery: DiscoverySchedule | None = None
 
     def start(self) -> None:
         settings = self._settings
@@ -57,11 +59,17 @@ class Runners:
             self.jobs = _job_worker(settings)
             if self.jobs is not None:
                 self.jobs.start()
+            if settings.api_worker and settings.api_discovery_schedule:
+                self.discovery = DiscoverySchedule()
+                self.discovery.start()
 
     def stop(self) -> None:
         """Hand running jobs back to their queue; `claude` and speech runs are killed. A
         build's agent is not: it runs detached, and the next claim of its job attaches."""
         with self._lock:
+            if self.discovery is not None:
+                self.discovery.stop()
+                self.discovery = None
             stop_all([self.jobs, self.narrate, self.build])
             if self.embed is not None:
                 self.embed.stop()

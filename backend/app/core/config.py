@@ -135,6 +135,9 @@ class Settings(BaseSettings):
     # The API also runs a pipeline worker (`app.jobs.background`), so starting the API is
     # enough for queued jobs to run. Off: run `python -m app.jobs.worker` yourself.
     api_worker: bool = True
+    # The API starts the daily Discover run at the time set on its Interests page
+    # (docs/DISCOVERY.md §8). Needs `api_worker`; the page's own switch turns it off too.
+    api_discovery_schedule: bool = True
     # Run ceiling (§14): per-document cap on CLI runs before the document is paused.
     max_runs_per_document: Annotated[int, Field(ge=1)] = 400
     # Model ladder overrides (D16): a `claude --model` alias or full name per tier. Unset
