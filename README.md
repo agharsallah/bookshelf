@@ -58,7 +58,7 @@ flowchart LR
 Get a complete local stack running in 3 steps:
 
 ```bash
-# 1. Start an isolated local Postgres in .pgdata/ (port 54329, no password)
+# 1. Start an isolated local Postgres in .pgdata/ (port 54329, or the next free one; no password)
 scripts/pg-local.sh start
 
 # 2. Start the backend API + background job worker (http://127.0.0.1:8000/docs)
