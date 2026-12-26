@@ -6,7 +6,11 @@
  */
 import { anchorLabel } from '../../lib/anchors';
 import type { CiteSource, SearchDocument } from '../../lib/api/types/search';
+import { paperHref } from '../../lib/discover/learn';
 import { readerHref } from './links';
+
+/** What a cite of a digest's paper rests on, by its anchor's letter (backend/app/retrieval/digests.py). */
+const PAPER_TEXTS: Record<string, string> = { p: 'overview', a: 'abstract', x: 'explanation' };
 
 export interface CiteParts {
   slug: string | null;
@@ -21,8 +25,10 @@ export function splitCite(cite: string): CiteParts {
 export interface SourceDocument {
   siglum: string;
   document: SearchDocument;
+  /** Its page: a document's, or a digest paper's. */
+  href: string;
   /** Cite keys into this document, in anchor order. */
-  cites: { key: string; anchor: string; href: string }[];
+  cites: { key: string; anchor: string; href: string; label: string }[];
 }
 
 export interface CiteIndex {
@@ -54,21 +60,26 @@ export function indexCites(sources: Record<string, CiteSource>, order: readonly 
   for (const key of keys) {
     const source = sources[key];
     if (!source) continue;
-    const slug = source.document.slug;
+    const { slug: qualifier, anchor } = splitCite(key);
+    const { paper } = source;
+    // A digest's paper has no reader page: its cites open the paper, and say which text they mean.
+    const document = source.document ?? (paper && qualifier ? { id: paper.id, slug: qualifier, title: paper.title, authors: paper.authors } : null);
+    if (!document) continue;
+    const slug = document.slug;
+    const home = paper ? paperHref(paper.id) : readerHref(slug);
     let entry = bySlug.get(slug);
     if (!entry) {
-      entry = { siglum: siglum(bySlug.size), document: source.document, cites: [] };
+      entry = { siglum: siglum(bySlug.size), document, href: home, cites: [] };
       bySlug.set(slug, entry);
     }
-    entry.cites.push({ key, anchor: source.anchor, href: readerHref(slug, source.anchor) });
+    const at = source.anchor ?? anchor;
+    entry.cites.push({ key, anchor: at, href: paper ? home : readerHref(slug, at), label: paper ? (PAPER_TEXTS[anchor.charAt(0)] ?? 'paper') : anchorLabel(at) });
   }
   const documents = [...bySlug.values()];
   documents.forEach((d) => d.cites.sort((a, b) => a.anchor.localeCompare(b.anchor, undefined, { numeric: true })));
   const only = documents.length === 1 ? documents[0] : undefined;
 
   function locate(cite: string): { doc: SourceDocument | undefined; slug: string | null; anchor: string } {
-    const source = sources[cite];
-    if (source) return { doc: bySlug.get(source.document.slug), slug: source.document.slug, anchor: source.anchor };
     const { slug, anchor } = splitCite(cite);
     if (slug) return { doc: bySlug.get(slug), slug, anchor };
     return { doc: only, slug: only?.document.slug ?? null, anchor };
@@ -77,12 +88,14 @@ export function indexCites(sources: Record<string, CiteSource>, order: readonly 
   return {
     documents,
     href(cite) {
-      const { slug, anchor } = locate(cite);
+      const { doc, slug, anchor } = locate(cite);
+      const known = doc?.cites.find((c) => c.key === cite);
+      if (known) return known.href;
       return slug ? readerHref(slug, anchor) : `#${anchor}`;
     },
     label(cite) {
       const { doc, anchor } = locate(cite);
-      const short = anchorLabel(anchor);
+      const short = doc?.cites.find((c) => c.key === cite)?.label ?? anchorLabel(anchor);
       return doc && documents.length > 1 ? `${doc.siglum} ${short}` : short;
     },
     title(cite) {

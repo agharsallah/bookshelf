@@ -6,6 +6,7 @@
  */
 import type { RenderBlock } from '../../contract';
 import type { ArtifactType } from './artifacts';
+import type { ReportProblem } from './discover';
 
 export const SEARCH_MODES = ['auto', 'addressed', 'discovery', 'synthesis', 'lexical'] as const;
 export type SearchMode = (typeof SEARCH_MODES)[number];
@@ -64,6 +65,32 @@ export interface SearchGroup {
   hits: SearchHit[];
 }
 
+/** A paper of a Discover digest, as search results carry it. */
+export interface SearchPaper {
+  id: string;
+  title: string;
+  authors: string[];
+  url: string | null;
+}
+
+/** A paper you met on Discover: delivered, saved or explained. */
+export interface PaperHit {
+  paper: SearchPaper;
+  /** `YYYY-MM-DD`. */
+  published_on: string;
+  snippet: string;
+  /** Those that match. */
+  explanations: { id: string; title: string }[];
+}
+
+/** An answer you saved. */
+export interface AnswerHit {
+  id: string;
+  question: string;
+  snippet: string;
+  created_at: string;
+}
+
 export interface ConceptEnd {
   id: string;
   canonical: string;
@@ -89,6 +116,8 @@ export interface SearchResponse {
   intent: Intent;
   resolved?: ResolvedAddress | null;
   groups: SearchGroup[];
+  papers?: PaperHit[];
+  answers?: AnswerHit[];
   /** Synthesis only: relations between concepts in the result books, contradictions first. */
   relations?: ConceptRelation[];
   index_state?: IndexState | null;
@@ -105,10 +134,11 @@ export interface AnswerStatus {
   message: string;
 }
 
-/** What one qualified cite (`<slug>:<anchor>`) points at. */
+/** What one qualified cite (`<slug>:<anchor>`) points at: a passage, or a digest's paper. */
 export interface CiteSource {
-  document: SearchDocument;
-  anchor: string;
+  document: SearchDocument | null;
+  anchor: string | null;
+  paper?: SearchPaper | null;
 }
 
 /** `event: answer`: blocks whose cites are `<slug>:<anchor>` keys of `sources`. */
@@ -118,6 +148,18 @@ export interface AnswerPayload {
   /** Cites the model produced that were not in the evidence set (removed). */
   dropped_cites: string[];
   model: string | null;
+}
+
+/** An answer you kept (backend/app/schemas/saved_answer.py). */
+export interface SavedAnswer {
+  id: string;
+  question: string;
+  blocks: RenderBlock[];
+  sources: Record<string, CiteSource>;
+  model: string | null;
+  problem: ReportProblem | null;
+  note: string;
+  created_at: string;
 }
 
 /** `event: error`; the stream ends after it. */

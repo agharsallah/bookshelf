@@ -35,7 +35,7 @@ export function synthesisBlocks(body: SynthesisBody | null | undefined): RenderB
 export function synthesisCites(detail: Pick<PaperSynthesisDetail, 'sources' | 'body'>, members: readonly string[] = []): CiteIndex {
   const cited = collectCites(synthesisBlocks(detail.body));
   const keys = Object.keys(detail.sources);
-  const bySet = members.flatMap((slug) => keys.filter((k) => detail.sources[k]?.document.slug === slug));
+  const bySet = members.flatMap((slug) => keys.filter((k) => detail.sources[k]?.document?.slug === slug));
   return indexCites(detail.sources, [...bySet, ...cited]);
 }
 

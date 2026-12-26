@@ -44,6 +44,14 @@ describe('cross-document cites', () => {
     expect(indexCites(sources).href('ch01/p002')).toBe('#ch01/p002');
   });
 
+  it('leads a cite of a digest\'s paper to that paper, and says which text it means', () => {
+    const paper = { id: 'p1', title: 'Agents that check', authors: [], url: null };
+    const both = { ...sources, 'digest-0a1b2c3d:p1': { document: null, anchor: null, paper }, 'digest-0a1b2c3d:x1': { document: null, anchor: null, paper } };
+    const index = indexCites(both, ['digest-0a1b2c3d:p1']);
+    expect(index.documents[0]).toMatchObject({ siglum: 'A', href: '/discover/papers/p1', document: { title: 'Agents that check' } });
+    expect([index.href('digest-0a1b2c3d:x1'), index.label('digest-0a1b2c3d:x1'), index.label('digest-0a1b2c3d:p1')]).toEqual(['/discover/papers/p1', 'A explanation', 'A overview']);
+  });
+
   it('continues sigla past Z', () => {
     expect([siglum(0), siglum(25), siglum(26), siglum(27)]).toEqual(['A', 'Z', 'AA', 'AB']);
   });
