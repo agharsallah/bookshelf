@@ -1,0 +1,12 @@
+name: write-digest
+version: 3
+description: Introduce the day's picked papers — a headline, a short intro that names the one to read first, the one idea to know beforehand, and themes that say what connects them — from their overviews only.
+tier: distil
+job_kind: null          # utility skill: run by the discovery_write job (app/discovery/application/write.py)
+artifact_type: null     # the digest lands in discovery_runs.digest
+scope: document
+selector: digest_picks  # built by app/discovery/application/write.py, not a registered selector
+vision: false
+genre: paper
+gates:
+  grounding_min: 0      # writes only from the overviews it is given; Python checks the ids

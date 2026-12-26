@@ -1,0 +1,25 @@
+{
+  "headline": "Coding agents lose most failed runs to an error they never read",
+  "intro": "Two of today's papers look at agents that miss their own mistakes, and they agree that asking the model to be careful is not enough. If you read one, take Read Your Errors: it finds the cause in 1,200 failed runs and tests a fix you can copy.",
+  "primer": {
+    "concept": "How an agent works in steps",
+    "text": "A coding agent does not write its answer in one go. It works in a loop: it picks an action, such as running a test, reads what came back, and picks the next one, much like a cook who tastes before adding salt. If it does not take in what came back, every later step builds on a mistake, which is what the first two papers look at."
+  },
+  "themes": [
+    {
+      "title": "Agents that miss their own mistakes",
+      "text": "Read Your Errors shows that most failed runs follow a tool error the agent never mentions again, and that showing it again helps on one benchmark. Agents That Check Their Work found earlier that a second pass by the same model catches few mistakes. Together they suggest putting the error in front of the model instead of asking it to look.",
+      "paper_ids": [
+        "P1",
+        "P2"
+      ]
+    },
+    {
+      "title": "The same search quality for less",
+      "text": "Cheaper Reranking With Short Lists stands apart: it keeps search quality with a third of the model calls.",
+      "paper_ids": [
+        "P3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bookshelf.local/skills/write-digest/schema.json",
+  "title": "write-digest output",
+  "description": "The opening of a digest. `paper_ids` use the input's short ids; Python checks that each pick is in one theme and maps them to the stored papers.",
+  "type": "object",
+  "required": [
+    "headline",
+    "intro",
+    "primer",
+    "themes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "headline": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 140
+    },
+    "intro": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "primer": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "concept",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "concept": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 900
+        }
+      }
+    },
+    "themes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "text",
+          "paper_ids"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1200
+          },
+          "paper_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^P[0-9]+$"
+            }
+          }
+        }
+      }
+    }
+  }
+}
