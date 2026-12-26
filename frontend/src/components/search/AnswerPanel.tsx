@@ -1,15 +1,14 @@
 /**
  * The cited answer, as it streams: the stage it is at, then the answer set with
- * `<Blocks>` (cite chips link into the reader, lettered per book), then its sources.
+ * its cites and sources (`AnswerBody`). A finished one can be saved.
  */
-import { useMemo } from 'react';
-import { Blocks } from '../blocks';
-import { Problem } from '../common/Problem';
-import { anchorLabel } from '../../lib/anchors';
-import { collectCites } from '../../lib/contract';
-import type { AnswerStage } from '../../lib/api/types/search';
-import { indexCites } from './cites';
+import { useState } from 'react';
+import { Problem, problemOf } from '../common/Problem';
+import { browserApi, type ApiClient } from '../../lib/api/client';
+import type { AnswerPayload, AnswerStage } from '../../lib/api/types/search';
+import { AnswerBody } from './AnswerBody';
 import type { AnswerState } from './answer';
+import { saveAnswer, savedAnswerHref } from './saved';
 import styles from './Answer.module.css';
 
 const STAGES: { stage: AnswerStage; label: string }[] = [
@@ -23,6 +22,7 @@ export interface AnswerPanelProps {
   onCancel: () => void;
   onRetry: () => void;
   onClose: () => void;
+  api?: Pick<ApiClient, 'post'>;
 }
 
 function Progress({ stage, message }: { stage: AnswerStage | null; message: string | null }) {
@@ -43,34 +43,44 @@ function Progress({ stage, message }: { stage: AnswerStage | null; message: stri
   );
 }
 
+/** Keep the answer: it is found again by later searches. */
+function SaveButton({ question, answer, api }: { question: string; answer: AnswerPayload; api: Pick<ApiClient, 'post'> }) {
+  const [saved, setSaved] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const save = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      setSaved((await saveAnswer(api, question, answer)).id);
+    } catch (problem) {
+      setError(`Could not save it: ${problemOf(problem).message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <span className={styles.save} role="status">
+      {error}
+      {saved ? (
+        <a className={styles.link} href={savedAnswerHref(saved)}>
+          Saved
+        </a>
+      ) : (
+        <button type="button" className={styles.button} data-demo-off aria-disabled={busy || undefined} onClick={() => void save()}>
+          Save
+        </button>
+      )}
+    </span>
+  );
+}
+
 function Answer({ state }: { state: Extract<AnswerState, { phase: 'done' }> }) {
-  const { blocks, sources, dropped_cites } = state.answer;
-  const index = useMemo(() => indexCites(sources, collectCites(blocks)), [sources, blocks]);
+  const { dropped_cites } = state.answer;
   return (
     <>
-      <div className={styles.body}>
-        <Blocks blocks={blocks} citeHref={index.href} citeLabel={index.label} citeTitle={index.title} />
-      </div>
-      {index.documents.length > 0 ? (
-        <section className={styles.sources} aria-label="Sources">
-          <h3>Sources</h3>
-          <ul>
-            {index.documents.map((doc) => (
-              <li key={doc.document.id}>
-                {index.documents.length > 1 ? <span className={styles.siglum}>{doc.siglum}</span> : null}
-                <span className={styles.sourceTitle}>{doc.document.title}</span>
-                <span className={styles.sourceCites}>
-                  {doc.cites.map((c) => (
-                    <a key={c.key} href={c.href} title={c.anchor}>
-                      {anchorLabel(c.anchor)}
-                    </a>
-                  ))}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+      <AnswerBody answer={state.answer} />
       {dropped_cites.length > 0 ? (
         <p className={styles.note}>
           {dropped_cites.length === 1 ? 'One citation' : `${dropped_cites.length} citations`} pointed outside the passages the answer
@@ -81,13 +91,14 @@ function Answer({ state }: { state: Extract<AnswerState, { phase: 'done' }> }) {
   );
 }
 
-export function AnswerPanel({ state, onCancel, onRetry, onClose }: AnswerPanelProps) {
+export function AnswerPanel({ state, onCancel, onRetry, onClose, api = browserApi }: AnswerPanelProps) {
   const streaming = state.phase === 'streaming';
   return (
     <section className={styles.panel} aria-label="Answer" aria-busy={streaming}>
       <header className={styles.head}>
         <h2 className={styles.question}>{state.question}</h2>
         <div className={styles.actions}>
+          {state.phase === 'done' ? <SaveButton question={state.question} answer={state.answer} api={api} /> : null}
           {streaming ? (
             <button type="button" className={styles.button} onClick={onCancel}>
               Stop

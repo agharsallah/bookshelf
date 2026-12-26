@@ -9,6 +9,7 @@ import { ActivityBeacon } from '../lib/activity/ActivityBeacon';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SearchPage from '../components/search/SearchPage';
 import { tagCloud } from '../components/library/filters';
+import { listAnswers, savedAnswerHref } from '../components/search/saved';
 import { parseSearchParams, searchHref } from '../components/search/url-state';
 import type { Page } from '../lib/api/types';
 import type { DocumentSummary } from '../lib/api/types/documents';
@@ -23,11 +24,13 @@ const askOnLoad = Astro.url.searchParams.get('ask') === '1' && initial.q.trim() 
 let documents: { id: string; title: string }[] = [];
 let tags: string[] = [];
 let suggestions: { label: string; href: string }[] = [];
+let saved: { label: string; href: string }[] = [];
 const api = serverApi();
 // Filters and suggestions are optional: search still works if either list is unavailable.
-const [shelf, concepts] = await Promise.allSettled([
+const [shelf, concepts, answers] = await Promise.allSettled([
   api.get<Page<DocumentSummary>>('documents', { query: { limit: 100 } }),
   initial.q ? Promise.resolve(null) : api.get<Page<ConceptSummary>>('concepts', { query: { sort: 'connected', limit: 8 } }),
+  initial.q ? Promise.resolve(null) : listAnswers(api, { limit: 5 }),
 ]);
 if (shelf.status === 'fulfilled') {
   documents = shelf.value.items.map((d) => ({ id: d.id, title: d.title })).sort((a, b) => a.title.localeCompare(b.title));
@@ -35,6 +38,9 @@ if (shelf.status === 'fulfilled') {
 }
 if (concepts.status === 'fulfilled' && concepts.value) {
   suggestions = concepts.value.items.map((c) => ({ label: c.canonical, href: searchHref({ q: c.canonical }) }));
+}
+if (answers.status === 'fulfilled' && answers.value) {
+  saved = answers.value.items.map((a) => ({ label: a.question, href: savedAnswerHref(a.id) }));
 }
 const title = initial.q ? `“${initial.q}”` : 'Search';
 ---
@@ -46,7 +52,7 @@ const title = initial.q ? `“${initial.q}”` : 'Search';
       <h1>Search</h1>
       <p class="lede">What you distilled comes first, then the passages it rests on.</p>
     </header>
-    <SearchPage client:load initial={initial} askOnLoad={askOnLoad} documents={documents} tags={tags} suggestions={suggestions} />
+    <SearchPage client:load initial={initial} askOnLoad={askOnLoad} documents={documents} tags={tags} suggestions={suggestions} saved={saved} />
   </div>
 </BaseLayout>
 

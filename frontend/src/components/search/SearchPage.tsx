@@ -34,13 +34,15 @@ export interface SearchPageProps {
   tags: string[];
   /** Concepts offered before the first query. */
   suggestions?: Suggestion[];
+  /** The newest answers you saved. */
+  saved?: Suggestion[];
   api?: ApiClient;
   fetch?: typeof fetch;
   /** Typing waits this long before searching. */
   debounceMs?: number;
 }
 
-export function SearchPage({ initial, askOnLoad = false, documents, tags, suggestions = [], api = browserApi, fetch: fetchImpl, debounceMs = 300 }: SearchPageProps) {
+export function SearchPage({ initial, askOnLoad = false, documents, tags, suggestions = [], saved = [], api = browserApi, fetch: fetchImpl, debounceMs = 300 }: SearchPageProps) {
   const [state, setState] = useState<SearchState>(initial);
   // What is actually searched: updated on every keystroke but debounced by the hook.
   const request = useMemo(() => toSearchRequest(state), [state]);
@@ -139,13 +141,13 @@ export function SearchPage({ initial, askOnLoad = false, documents, tags, sugges
       <SearchOptions state={state} documents={documents} tags={tags} onMode={(mode) => patch({ mode })} onFilters={(p) => patch(p)} />
 
       {answer.state.phase !== 'idle' ? (
-        <AnswerPanel state={answer.state} onCancel={answer.cancel} onRetry={ask} onClose={answer.reset} />
+        <AnswerPanel state={answer.state} onCancel={answer.cancel} onRetry={ask} onClose={answer.reset} api={api} />
       ) : null}
 
       {/* The hit list is a keyboard region: arrows move between hits, Esc returns to the query. */}
       <div ref={list} className={styles.results} onKeyDown={onListKey} onFocus={(e) => syncActive(e.target, list.current, setActive)}>
         {empty ? (
-          <SearchStart recent={recent} suggestions={suggestions} />
+          <SearchStart recent={recent} suggestions={suggestions} saved={saved} />
         ) : results.problem ? (
           <Problem title="The search could not run." problem={results.problem} />
         ) : view && view.total === 0 && !view.resolved && (indexState === 'empty' || indexState === 'unavailable') ? (
@@ -175,10 +177,21 @@ function syncActive(target: EventTarget, root: HTMLElement | null, set: (i: numb
   set([...root.querySelectorAll('[data-hit]')].indexOf(target));
 }
 
-function summaryLine(hits: number, books: number, ms: number): string {
-  const h = hits === 1 ? '1 match' : `${hits} matches`;
-  const b = books === 1 ? '1 book' : `${books} books`;
-  return `${h} in ${b}, ${ms} ms`;
+/** What was found where; papers of your digests come after the books, so this leads to them. */
+function Summary({ view: { order, groups, papers, answers }, ms }: { view: ResultsView; ms: number }) {
+  return (
+    <>
+      {order.length > 0 ? `${plural(order.length, 'match', 'matches')} in ${plural(groups.length, 'book')}, ` : null}
+      {papers.length > 0 ? (
+        <>
+          <a href="#digest-papers">{plural(papers.length, 'paper')} from your digests</a>
+          {', '}
+        </>
+      ) : null}
+      {answers.length > 0 ? `${plural(answers.length, 'saved answer')}, ` : null}
+      {ms} ms
+    </>
+  );
 }
 
 export default SearchPage;

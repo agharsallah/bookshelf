@@ -1,0 +1,55 @@
+---
+/** One answer you saved. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { Problem } from '../../components/common/Problem';
+import SavedAnswerView from '../../components/search/SavedAnswerView';
+import { getAnswer } from '../../components/search/saved';
+import { serverApi } from '../../lib/api/server';
+import { longDay } from '../../lib/discover/format';
+import { load } from '../../lib/documents/server';
+
+export const prerender = false;
+
+const loaded = await load(() => getAnswer(serverApi(), Astro.params.id ?? ''));
+if (!loaded.ok && loaded.problem.status === 404) Astro.response.status = 404;
+const title = loaded.ok ? loaded.value.question : 'Answer not found';
+---
+
+<BaseLayout title={title} description="An answer you saved, with its sources.">
+  <div class="page">
+    <header class="head">
+      <p class="crumbs"><a href="/search">Search</a> / <a href="/answers">Saved answers</a></p>
+      <h1>{title}</h1>
+      {loaded.ok && <p class="date">Saved on {longDay(loaded.value.created_at)}</p>}
+    </header>
+    {loaded.ok ? <SavedAnswerView client:load initial={loaded.value} /> : <Problem title="This answer could not be loaded." problem={loaded.problem} />}
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    max-inline-size: 60rem;
+    padding-block-start: var(--space-4);
+  }
+
+  .head {
+    display: grid;
+    gap: var(--space-2);
+    max-inline-size: var(--measure);
+  }
+
+  .crumbs,
+  .date {
+    color: var(--ink-3);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+  }
+
+  h1 {
+    font-size: var(--text-xl);
+    overflow-wrap: anywhere;
+  }
+</style>

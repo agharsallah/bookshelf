@@ -1,0 +1,87 @@
+---
+/** Every answer you saved, newest first. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { Problem } from '../../components/common/Problem';
+import Pager from '../../components/discover/Pager.astro';
+import { listAnswers, savedAnswerHref } from '../../components/search/saved';
+import { serverApi } from '../../lib/api/server';
+import { pageLinks, paging, parsePage } from '../../lib/discover/filters';
+import { longDay } from '../../lib/discover/format';
+import { load } from '../../lib/documents/server';
+
+export const prerender = false;
+
+const at = parsePage(Astro.url.searchParams);
+const loaded = await load(() => listAnswers(serverApi(), paging(at)));
+const page = loaded.ok ? loaded.value : null;
+const hrefOf = (n: number) => (n > 1 ? `/answers?page=${n}` : '/answers');
+---
+
+<BaseLayout title="Saved answers" description="Answers you saved from Search.">
+  <div class="page">
+    <header class="head">
+      <p class="crumbs"><a href="/search">Search</a></p>
+      <h1>Saved answers</h1>
+    </header>
+    {!loaded.ok && <Problem title="Your saved answers could not be loaded." problem={loaded.problem} />}
+    {page?.total === 0 && <p>Nothing saved yet. Ask a question in <a href="/search">Search</a>, then choose “Save” on the answer: later searches find it again.</p>}
+    {
+      page && page.items.length > 0 && (
+        <ul>
+          {page.items.map((a) => (
+            <li>
+              <a href={savedAnswerHref(a.id)}>{a.question}</a>
+              <span class="date">
+                {longDay(a.created_at)}
+                {a.problem && ', marked as wrong or incomplete'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <Pager links={page && pageLinks(page.total, at, hrefOf)} />
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    max-inline-size: 60rem;
+    padding-block-start: var(--space-4);
+  }
+
+  .head {
+    display: grid;
+    gap: var(--space-2);
+    max-inline-size: var(--measure);
+  }
+
+  .crumbs,
+  .date {
+    color: var(--ink-3);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+  }
+
+  h1 {
+    font-size: var(--text-xl);
+    overflow-wrap: anywhere;
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    gap: var(--space-1);
+    overflow-wrap: anywhere;
+  }
+</style>

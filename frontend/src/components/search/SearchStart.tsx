@@ -18,7 +18,7 @@ const WAYS: { example: string; does: string }[] = [
   { example: 'compare habits vs systems', does: '"Compare" or "vs" looks across books.' },
 ];
 
-export function SearchStart({ recent, suggestions }: { recent: readonly RecentEntry[]; suggestions: readonly Suggestion[] }) {
+export function SearchStart({ recent, suggestions, saved = [] }: { recent: readonly RecentEntry[]; suggestions: readonly Suggestion[]; saved?: readonly Suggestion[] }) {
   return (
     <div className={styles.start}>
       {recent.length ? (
@@ -30,6 +30,21 @@ export function SearchStart({ recent, suggestions }: { recent: readonly RecentEn
                 <a href={r.href}>{r.label}</a>
               </li>
             ))}
+          </ul>
+        </section>
+      ) : null}
+      {saved.length ? (
+        <section className={styles.startBlock} aria-labelledby="saved-title">
+          <h2 id="saved-title">Answers you saved</h2>
+          <ul className={styles.recent}>
+            {saved.map((s) => (
+              <li key={s.href}>
+                <a href={s.href}>{s.label}</a>
+              </li>
+            ))}
+            <li>
+              <a href="/answers">All saved answers</a>
+            </li>
           </ul>
         </section>
       ) : null}
