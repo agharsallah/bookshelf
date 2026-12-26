@@ -1,0 +1,191 @@
+{
+ "meta": {
+  "count": 3
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W4414808569",
+   "doi": "https://doi.org/10.48550/arxiv.2510.00615",
+   "type": "conference-paper",
+   "publication_date": "2026-09-29",
+   "primary_location": {
+    "landing_page_url": "https://proceedings.mlr.press/v306/kang26b.html",
+    "pdf_url": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/kang26b/kang26b.pdf",
+    "source": {
+     "display_name": "International Conference on Machine Learning",
+     "type": "conference"
+    }
+   },
+   "locations": [
+    {
+     "landing_page_url": "https://proceedings.mlr.press/v306/kang26b.html",
+     "pdf_url": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/kang26b/kang26b.pdf",
+     "source": {
+      "display_name": "International Conference on Machine Learning",
+      "type": "conference"
+     }
+    },
+    {
+     "landing_page_url": "https://arxiv.org/abs/2510.00615",
+     "pdf_url": "https://arxiv.org/pdf/2510.00615",
+     "source": {
+      "display_name": "arXiv",
+      "type": "repository"
+     }
+    }
+   ],
+   "citation_normalized_percentile": {
+    "value": 0.99945592,
+    "is_in_top_1_percent": true,
+    "is_in_top_10_percent": true
+   },
+   "cited_by_count": 273,
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Minki Kang"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Weining Chen"
+     }
+    }
+   ],
+   "abstract_inverted_index": {
+    "We": [
+     0
+    ],
+    "study": [
+     1
+    ],
+    "agents": [
+     2
+    ]
+   },
+   "display_name": "ACON: Optimizing Context Compression for Long-horizon LLM Agents"
+  },
+  {
+   "id": "https://openalex.org/W7166077229",
+   "doi": "https://doi.org/10.48550/arxiv.2606.26511",
+   "display_name": "Temporal Validity in Retrieval Memory: Eliminating Stale-Fact Errors for AI Agents over Evolving Knowledge",
+   "type": "preprint",
+   "publication_date": "2026-06-25",
+   "primary_location": {
+    "landing_page_url": "https://arxiv.org/abs/2606.26511",
+    "pdf_url": "https://arxiv.org/pdf/2606.26511",
+    "source": {
+     "display_name": "arXiv",
+     "type": "repository"
+    }
+   },
+   "citation_normalized_percentile": null,
+   "cited_by_count": 30,
+   "locations": [
+    {
+     "landing_page_url": "https://arxiv.org/abs/2606.26511",
+     "pdf_url": "https://arxiv.org/pdf/2606.26511",
+     "source": {
+      "display_name": "arXiv",
+      "type": "repository"
+     }
+    }
+   ],
+   "authorships": [],
+   "abstract_inverted_index": {
+    "We": [
+     0
+    ],
+    "study": [
+     1
+    ],
+    "agents": [
+     2
+    ]
+   }
+  },
+  {
+   "id": "https://openalex.org/W4416237197",
+   "doi": "https://doi.org/10.1016/j.xcrm.2026.102927",
+   "display_name": "Retrieval-augmented generation in medicine: A scoping review of technical implementations, clinical applications, and ethical considerations",
+   "type": "review",
+   "publication_date": "2026-07-20",
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1016/j.xcrm.2026.102927",
+    "pdf_url": null,
+    "source": {
+     "display_name": "Cell Reports Medicine",
+     "type": "journal"
+    }
+   },
+   "citation_normalized_percentile": {
+    "value": 0.98274178,
+    "is_in_top_1_percent": false,
+    "is_in_top_10_percent": true
+   },
+   "cited_by_count": 33,
+   "locations": [
+    {
+     "landing_page_url": "https://doi.org/10.1016/j.xcrm.2026.102927",
+     "pdf_url": null,
+     "source": {
+      "display_name": "Cell Reports Medicine",
+      "type": "journal"
+     }
+    },
+    {
+     "landing_page_url": "https://archive-ouverte.unige.ch/unige:195436",
+     "pdf_url": "https://access.archive-ouverte.unige.ch/access/metadata/0ad978e3-89d7-41e4-8125-54b2318f3115/download",
+     "source": {
+      "display_name": "Archive ouverte UNIGE (University of Geneva)",
+      "type": "repository"
+     }
+    },
+    {
+     "landing_page_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13811247/",
+     "pdf_url": null,
+     "source": {
+      "display_name": "PubMed Central",
+      "type": "repository"
+     }
+    },
+    {
+     "landing_page_url": "https://pubmed.ncbi.nlm.nih.gov/42476143",
+     "pdf_url": null,
+     "source": {
+      "display_name": "PubMed",
+      "type": "repository"
+     }
+    },
+    {
+     "landing_page_url": "http://arxiv.org/abs/2511.05901",
+     "pdf_url": "https://arxiv.org/pdf/2511.05901",
+     "source": {
+      "display_name": "arXiv",
+      "type": "repository"
+     }
+    },
+    {
+     "landing_page_url": "https://doaj.org/article/bac05f87c4594d00a211a9679f2f0a4d",
+     "pdf_url": null,
+     "source": {
+      "display_name": "DOAJ (DOAJ: Directory of Open Access Journals)",
+      "type": "repository"
+     }
+    }
+   ],
+   "authorships": [],
+   "abstract_inverted_index": {
+    "We": [
+     0
+    ],
+    "study": [
+     1
+    ],
+    "agents": [
+     2
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+[
+ {
+  "paper": {
+   "id": "2612.12272",
+   "authors": [
+    {
+     "name": "Bingyang Wang"
+    },
+    {
+     "name": "Xinyan Velocity Yu"
+    },
+    {
+     "name": "Yunjie Tian"
+    }
+   ],
+   "publishedAt": "2026-12-08T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-21T00:00:00.000Z",
+   "title": "Demystifying Thinking With Images",
+   "summary": "Thinking With Images (TWI) -- grounding a region, focusing on it through a cropped view, and referring to that view in subsequent reasoning -- is now ",
+   "upvotes": 154,
+   "projectPage": "https://irisicy4.github.io/DemystifyingTWI/",
+   "githubRepo": "https://github.com/Irisicy4/DemystifyingTWI",
+   "githubRepoAddedBy": "user",
+   "githubStars": 3
+  },
+  "publishedAt": "2026-12-07T19:00:00.000Z",
+  "title": "Demystifying Thinking With Images",
+  "numComments": 5,
+  "isAuthorParticipating": false
+ },
+ {
+  "paper": {
+   "id": "2612.31363",
+   "authors": [
+    {
+     "name": "Yang Liu"
+    },
+    {
+     "name": "Zhenwei Wang"
+    },
+    {
+     "name": "Yijia Guo"
+    }
+   ],
+   "publishedAt": "2026-12-18T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-21T00:00:00.000Z",
+   "title": "Delta3R: Delta Memory for Streaming 3D Reconstruction",
+   "summary": "Streaming 3D reconstruction recovers camera poses and scene geometry online from video streams. Its central challenge is to preserve long- and short-r",
+   "upvotes": 85,
+   "projectPage": "https://dekuliutesla.github.io/delta3r.github.io/",
+   "githubRepo": "https://github.com/Wang-pengfei/WorldMirror-3",
+   "githubRepoAddedBy": "user",
+   "githubStars": 127,
+   "organization": {
+    "_id": "640a887796aae649741a586f",
+    "name": "CASIA",
+    "fullname": "Chinese Academic of Science Institute of Automation",
+    "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/1678411888885-6388984e8a5dbe2f3dc5afee.jpeg"
+   }
+  },
+  "publishedAt": "2026-12-17T19:00:00.000Z",
+  "title": "Delta3R: Delta Memory for Streaming 3D Reconstruction",
+  "mediaUrls": [
+   "https://cdn-uploads.huggingface.co/production/uploads/66ef6fd0ea7d19a2399d6b1f/sMeen0n7_bYWrdpH5rOTM.mp4"
+  ],
+  "numComments": 3,
+  "organization": {
+   "_id": "640a887796aae649741a586f",
+   "name": "CASIA",
+   "fullname": "Chinese Academic of Science Institute of Automation",
+   "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/1678411888885-6388984e8a5dbe2f3dc5afee.jpeg"
+  },
+  "isAuthorParticipating": true
+ }
+]
