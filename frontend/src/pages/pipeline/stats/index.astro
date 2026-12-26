@@ -9,11 +9,13 @@ import { ActivityChart } from '../../../components/stats/ActivityChart';
 import { BookTable } from '../../../components/stats/BookTable';
 import { InsightList } from '../../../components/stats/InsightList';
 import { ModelTable, StageTimeTable } from '../../../components/stats/RunTables';
+import { QualityReport } from '../../../components/stats/QualityReport';
 import { SkillTable } from '../../../components/stats/SkillTable';
 import StatsSection from '../../../components/stats/StatsSection.astro';
 import { StatTiles } from '../../../components/stats/StatTiles';
 import { libraryTiles } from '../../../components/stats/tiles';
 import { serverApi } from '../../../lib/api/server';
+import type { Quality } from '../../../lib/api/types/quality';
 import type { LibraryStats } from '../../../lib/api/types/stats';
 
 export const prerender = false;
@@ -25,6 +27,8 @@ try {
 } catch (error) {
   problem = problemOf(error);
 }
+// Its own request: the statistics show without it.
+const quality = await serverApi().get<Quality>('quality').catch(() => null);
 const today = stats ? stats.generated_at.slice(0, 10) : '';
 const since = stats?.telemetry_since ? new Date(stats.telemetry_since).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : null;
 ---
@@ -72,6 +76,11 @@ const since = stats?.telemetry_since ? new Date(stats.telemetry_since).toLocaleD
           >
             <SkillTable client:visible skills={stats.skills} />
           </StatsSection>
+          {quality && (
+            <StatsSection id="quality" title="Is it right?" lede="Real questions about your shelf with known answers, and what you marked as wrong.">
+              <QualityReport quality={quality} />
+            </StatsSection>
+          )}
           <StatsSection id="models" title="Models">
             <ModelTable client:visible models={stats.models} />
           </StatsSection>
