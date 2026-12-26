@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Run the whole stack: local Postgres, migrations, backend API (+ its job worker) and frontend.
+# Run the whole stack: database, migrations, backend API (+ its job worker) and frontend.
 #
-#   scripts/dev.sh              # local throwaway Postgres in .pgdata/ (port 54329)
-#   scripts/dev.sh --remote     # use the database configured in backend/.env (PG* vars)
-#   PG_KEEP=1 scripts/dev.sh    # leave the local Postgres running afterwards
+# When backend/.env sets PGHOST, that hosted database is the only one used: the same library as
+# the site (docs/DEPLOY.md). Without it: a local Postgres in .pgdata/ (port 54329, or the next
+# free), left running afterwards with PG_KEEP=1.
 #
 # Backend: http://127.0.0.1:8000/docs    Frontend: http://localhost:4321
 # Ctrl-C stops everything. Output of both servers is prefixed and also tee'd to .run-logs/.
@@ -12,8 +12,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOGS="$ROOT/.run-logs"
 PG="$ROOT/scripts/pg-local.sh"
+ENV_FILE="$ROOT/backend/.env"
+# One value of backend/.env, without its comment or quotes.
+from_env() { sed -n "s/^$1=//p" "$ENV_FILE" 2>/dev/null | tail -1 | sed -E 's/[[:space:]]+#.*$//; s/^"(.*)"$/\1/'; }
 REMOTE=0
-[[ "${1:-}" == "--remote" ]] && REMOTE=1
+[[ -n "$(from_env PGHOST)" ]] && REMOTE=1
 
 need() { command -v "$1" >/dev/null || { echo "Missing required tool: $1" >&2; exit 1; }; }
 need uv
@@ -28,10 +31,22 @@ mkdir -p "$LOGS"
 [[ -d "$ROOT/frontend/node_modules" ]] || (cd "$ROOT/frontend" && pnpm install)
 
 if [[ $REMOTE -eq 0 ]]; then
-  # backend/.env may set PGHOST (remote DB), which would override the URL below.
-  unset PGHOST PGPORT PGDATABASE PGUSER PGPASSWORD
+  # backend/.env may set PGHOST and a Qdrant URL (the main library's). An empty variable wins
+  # over that file; an unset one does not. Without a URL, vectors stay on disk in .qdrant/.
+  unset PGPORT PGDATABASE PGUSER PGPASSWORD
+  export PGHOST="" BOOKSHELF_QDRANT_URL="" BOOKSHELF_QDRANT_API_KEY=""
   "$PG" start
-  export BOOKSHELF_DATABASE_URL="$("$PG" url)"
+  BOOKSHELF_DATABASE_URL="$("$PG" url)"
+  export BOOKSHELF_DATABASE_URL
+  echo "Using a local database: backend/.env sets no PGHOST."
+else
+  echo "Using the hosted database at $(from_env PGHOST)."
+  # The hosted search index listens on its server only: reach it through SSH.
+  TUNNEL="$(from_env BOOKSHELF_QDRANT_TUNNEL)"
+  if [[ -n "$TUNNEL" ]]; then
+    # shellcheck disable=SC2086  # the value is ssh's arguments
+    ssh -N -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L $TUNNEL &
+  fi
 fi
 (cd "$ROOT/backend" && uv run python -m app.db.migrate)
 
