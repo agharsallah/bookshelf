@@ -1,0 +1,12 @@
+name: relate-paper
+version: 1
+description: Say how one paper bears on what the reader already knows (contradicts, supports, extends or repeats a claim, chapter, note or earlier digest paper) and one thing to try for a goal of theirs.
+tier: distil
+job_kind: null          # utility skill: run by the discovery_write and refresh_pick jobs (app/discovery/application/connections.py)
+artifact_type: null     # the connections land in discovery_papers.connections
+scope: document
+selector: paper_and_known  # built by app/discovery/application/connections.py, not a registered selector
+vision: false
+genre: paper
+gates:
+  grounding_min: 0      # relates given texts by id; Python checks the ids

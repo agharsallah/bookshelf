@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bookshelf.local/skills/relate-paper/schema.json",
+  "title": "relate-paper output",
+  "description": "How a paper bears on what the reader knows, and one thing to try for a goal. Python checks that every id is a known item's and that the goal is one of the reader's (app/discovery/application/connections.py).",
+  "type": "object",
+  "required": ["relations", "try_this"],
+  "additionalProperties": false,
+  "properties": {
+    "relations": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["id", "relation", "text"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^K[0-9]{1,2}$"},
+          "relation": {"enum": ["contradicts", "supports", "extends", "repeats"]},
+          "text": {"type": "string", "minLength": 20, "maxLength": 600}
+        }
+      }
+    },
+    "try_this": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "required": ["goal", "text"],
+          "additionalProperties": false,
+          "properties": {
+            "goal": {"type": "string", "minLength": 1, "maxLength": 80},
+            "text": {"type": "string", "minLength": 20, "maxLength": 600}
+          }
+        }
+      ]
+    }
+  }
+}

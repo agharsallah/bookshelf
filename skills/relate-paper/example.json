@@ -1,0 +1,18 @@
+{
+  "relations": [
+    {
+      "id": "K2",
+      "relation": "contradicts",
+      "text": "Tool Use at Scale claims agents recover from most tool errors on their own. Here 61% of failed runs were lost right after an error the agent never mentioned again. This study looks only at failed runs, which may explain part of the gap."
+    },
+    {
+      "id": "K1",
+      "relation": "extends",
+      "text": "Agents That Check Their Work found that a second pass catches few mistakes. This paper points to a cheaper fix than checking: put the last error back in front of the model."
+    }
+  ],
+  "try_this": {
+    "goal": "Support agent at work",
+    "text": "Show your agent its last tool error again before every step, then compare how many tickets it finishes on a set you have already seen it fail."
+  }
+}
