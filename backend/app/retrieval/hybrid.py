@@ -20,7 +20,7 @@ https://qdrant.tech/documentation/tutorials-search-engineering/multi-representat
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from qdrant_client import QdrantClient, models
 
@@ -182,7 +182,9 @@ def evidence_filter(scopes: Mapping[str, set[str] | None]) -> models.Filter:
             _match_any("anchor", sorted(anchors)),
         ]
         per_document.append(models.Filter(must=[doc], should=under))
-    return models.Filter(should=per_document)
+    # The document test alone rules out most blocks: said first, the embedded store, which tries
+    # every block in turn, skips the anchors of the rest.
+    return models.Filter(must=[_match_any("document_id", list(scopes))], should=per_document)
 
 
 def evidence_blocks(
@@ -196,7 +198,7 @@ def evidence_blocks(
         return [], {}
     flt = evidence_filter(scopes)
     if tags:
-        flt.must = [_match_any("tags", tags)]
+        flt.must = [*cast(list[models.Condition], flt.must), _match_any("tags", tags)]
     return _grouped(
         client,
         Collection.BLOCKS,
