@@ -1,0 +1,205 @@
+/* A run at work: three stages down the panel, the current one opened up. */
+.panel {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  font-family: var(--font-ui);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+.head,
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.title {
+  font-weight: 650;
+}
+
+.quiet,
+.small,
+.why {
+  overflow-wrap: anywhere;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.warn {
+  color: var(--tone-important);
+  font-size: var(--text-sm);
+}
+
+.stages,
+.rows,
+.papers {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stages {
+  gap: var(--space-3);
+}
+
+.stages > li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.stages > li[data-state='next'] .label,
+.stages > li[data-state='done'] .label {
+  color: var(--ink-2);
+}
+
+.stages > li[data-state='now'] > .body > .label {
+  font-weight: 600;
+}
+
+.state {
+  justify-self: start;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.stages > li[data-state='now'] > .state,
+.papers > li[data-state='reading'] > .state {
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-s);
+  background: var(--marker);
+  color: var(--marker-ink);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.step {
+  display: grid;
+  gap: var(--space-1);
+  max-inline-size: 46rem;
+}
+
+.numbers {
+  font-variant-numeric: tabular-nums;
+}
+
+.numbers[data-failed] {
+  color: var(--tone-important);
+}
+
+.bar {
+  inline-size: 100%;
+  block-size: 0.5rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rule);
+  accent-color: var(--accent);
+  appearance: none;
+}
+
+.bar::-webkit-progress-bar {
+  background: var(--rule);
+}
+
+.bar::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--accent);
+  transition: inline-size 600ms linear;
+}
+
+.bar::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.fold {
+  max-inline-size: 46rem;
+  font-size: var(--text-sm);
+}
+
+.fold > summary {
+  inline-size: fit-content;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.rows {
+  max-inline-size: 46rem;
+  font-size: var(--text-sm);
+}
+
+.rows > li {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  padding-block: var(--space-1);
+  border-block-end: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+
+.rows > li[data-plain] {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.source {
+  color: var(--ink-2);
+}
+
+.block {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.papers {
+  gap: var(--space-2);
+  max-inline-size: 46rem;
+  font-size: var(--text-sm);
+}
+
+.papers > li {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+
+.papers > li:has(> .grade) {
+  grid-template-columns: 2rem minmax(0, 1fr);
+}
+
+.grade {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.why {
+  display: block;
+}
+
+@media (max-width: 30rem) {
+  .rows > li:not([data-plain]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .source {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar::-webkit-progress-value {
+    transition: none;
+  }
+}
