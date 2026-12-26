@@ -55,23 +55,25 @@ export type ReviewSource = 'recall' | 'question' | 'flashcard' | 'pill';
 /** `GET /reviews/due`: a card waiting for you, prompt only. */
 export interface DueCard {
   id: string;
-  document: { id: string; slug: string; title: string };
-  anchor: Anchor;
-  source: ReviewSource;
+  /** Null for a paper of a digest, which `paper` names. */
+  document: { id: string; slug: string; title: string } | null;
+  paper: { id: string; title: string } | null;
+  anchor: Anchor | null;
+  source: ReviewSource | 'paper';
   prompt: string;
   due: string;
 }
 
 export interface DueCards {
   items: DueCard[];
-  /** Every card due, across all books. */
+  /** Every card due, books and papers. */
   total: number;
 }
 
 /** `POST /reviews/{id}/reveal`. */
 export interface Revealed {
   id: string;
-  anchor: Anchor;
+  anchor: Anchor | null;
   answer: Spans;
 }
 

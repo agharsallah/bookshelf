@@ -10,6 +10,7 @@ vi.mock('../../lib/api/client', () => ({ browserApi: {} }));
 const card = (id: string, prompt: string): DueCard => ({
   id,
   document: { id: 'd1', slug: 'flow', title: 'Flow' },
+  paper: null,
   anchor: 'ch01/p001',
   source: 'recall',
   prompt,
@@ -67,6 +68,13 @@ describe('<DueToday>', () => {
     expect(await screen.findByText('Why do queues grow?')).toBeTruthy();
     expect(screen.getByText('1 to review')).toBeTruthy();
     expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('');
+  });
+
+  it('asks about a digest\'s paper too, with a way to it', () => {
+    const paper = { ...card('c1', 'Why does checking help?'), document: null, anchor: null, paper: { id: 'p1', title: 'Agents that check' }, source: 'paper' as const };
+    render(<DueToday initial={{ items: [paper], total: 1 }} api={fakeApi()} />);
+    expect(screen.getByText('From a digest')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Agents that check' }).getAttribute('href')).toBe('/discover/papers/p1');
   });
 
   it('says so when the last card is done', async () => {

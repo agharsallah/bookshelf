@@ -1,6 +1,6 @@
 /**
- * Due today (island, on Today): the review items due across every book, one at a
- * time. Each is retrieval, not rereading: you see the prompt alone, type an answer, and
+ * Due today (island, on Today): the review items due across every book and the papers
+ * you keep from Discover, one at a time. Each is retrieval, not rereading: you see the prompt alone, type an answer, and
  * only then can the cited passage be revealed; your self-rating tells FSRS when it comes
  * back. Ctrl/⌘+Enter reveals; 1–4 rate once it is revealed. Says so when nothing is due,
  * or when the cards could not be loaded (`initial` null); clearing the queue is celebrated
@@ -10,6 +10,7 @@ import { useAttention } from '../../lib/activity/useAttention';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { browserApi } from '../../lib/api/client';
 import type { DueCard, DueCards, Rating, Revealed, ReviewSource } from '../../lib/api/types/recalls';
+import { paperHref } from '../../lib/discover/learn';
 import { Spans } from '../blocks/Spans';
 import { burst } from '../cheer/burst';
 import { Cheer } from '../cheer/Cheer';
@@ -26,11 +27,12 @@ export interface DueTodayProps {
   api?: RecallApi;
 }
 
-const SOURCE_LABELS: Record<ReviewSource, string> = {
+const SOURCE_LABELS: Record<ReviewSource | 'paper', string> = {
   recall: 'Missed in a recall',
   question: 'Why is it true?',
   flashcard: 'Flashcard',
   pill: 'Saved from pills',
+  paper: 'From a digest',
 };
 
 const RATINGS: readonly { rating: Rating; label: string }[] = [
@@ -114,11 +116,12 @@ export function DueToday({ initial, api = browserApi }: DueTodayProps) {
         {(card || reviewed > 0) && <span className={styles.count}>{card ? `${total} to review` : `${reviewed} reviewed`}</span>}
       </div>
       {card ? (
-        <ReaderCites slug={card.document.slug}>
+        <ReaderCites slug={card.document?.slug ?? ''}>
           <article className={styles.card} aria-label="Review card">
             <p className={styles.meta}>
               <span>{SOURCE_LABELS[card.source]}</span>
-              <a href={`/documents/${card.document.slug}`}>{card.document.title}</a>
+              {card.document ? <a href={`/documents/${card.document.slug}`}>{card.document.title}</a> : null}
+              {card.paper ? <a href={paperHref(card.paper.id)}>{card.paper.title}</a> : null}
             </p>
             <p className={styles.prompt}>{card.prompt}</p>
             <label className={styles.field}>
