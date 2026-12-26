@@ -9,7 +9,8 @@ import { ActivityBeacon } from '../../../../lib/activity/ActivityBeacon';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import { Problem } from '../../../../components/common/Problem';
 import BuildCta from '../../../../components/papers/BuildCta.astro';
-import { loadPaper } from '../../../../components/papers/load';
+import { loadPaper, tabHold } from '../../../../components/papers/load';
+import PaperHold from '../../../../components/papers/PaperHold.astro';
 import PaperHeader from '../../../../components/papers/PaperHeader.astro';
 import PaperTabs from '../../../../components/papers/PaperTabs.astro';
 import { TAB_VIEWS } from '../../../../components/papers/tab-views';
@@ -26,6 +27,8 @@ const other = !loaded.ok && loaded.notFound ? await getDocument(ref).catch(() =>
 if ((!loaded.ok && loaded.notFound) || !tab) Astro.response.status = 404;
 const data = loaded.ok ? loaded.value : null;
 const View = tab ? TAB_VIEWS[tab.key] : null;
+// Best effort: when this cannot be told, the tab's own view still loads and explains itself.
+const hold = data && tab ? await tabHold(data.paper, tab).catch(() => null) : null;
 ---
 
 <BaseLayout title={data ? `${tab?.label ?? 'Paper'}: ${data.paper.title}` : 'Paper'} width="wide">
@@ -35,7 +38,7 @@ const View = tab ? TAB_VIEWS[tab.key] : null;
       <>
         <PaperHeader paper={data.paper} ratings={data.ratings} />
         <PaperTabs items={tabItems(data.paper.slug, data.paper.artifacts, tab.key)} />
-        <View paper={data.paper} url={Astro.url} />
+        {hold ? <PaperHold slug={data.paper.slug} hold={hold} /> : <View paper={data.paper} url={Astro.url} />}
         {tab.key !== 'build' && <BuildCta slug={data.paper.slug} />}
       </>
     ) : data ? (

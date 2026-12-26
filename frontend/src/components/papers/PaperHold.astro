@@ -1,0 +1,81 @@
+---
+/**
+ * In place of a paper tab that cannot be made yet (hold.ts): what it is waiting for and
+ * what to do about it. A guessed outline is listed here and can be confirmed on the spot;
+ * correcting it happens on the document page.
+ */
+import { getOutline, load } from '../../lib/documents/server';
+import ConfirmOutline from './ConfirmOutline';
+import type { Hold } from './hold';
+import TabEmpty from './TabEmpty.astro';
+
+interface Props {
+  slug: string;
+  hold: Hold;
+}
+
+const { slug, hold } = Astro.props;
+const outline = hold === 'outline' ? await load(() => getOutline(slug)) : null;
+const sections = outline?.ok ? outline.value.nodes.filter((n) => n.heading && !n.meta.front_matter).map((n) => n.heading) : [];
+const documentHref = `/documents/${encodeURIComponent(slug)}`;
+---
+
+{
+  hold === 'outline' ? (
+    <TabEmpty
+      title="Check the sections first"
+      body="This paper’s sections were guessed from its headings, and something about them looked off, so nothing has been written from it yet. Compare them with the paper: once they are confirmed, the rest follows on its own."
+    >
+      <div class="check">
+        {sections.length > 0 && (
+          <ul aria-label="Sections found">
+            {sections.map((heading) => (
+              <li>{heading}</li>
+            ))}
+          </ul>
+        )}
+        <ConfirmOutline client:load slug={slug} />
+        <p>
+          One missing or wrong? <a href={documentHref}>Fix the outline on its document page</a>, with Workshop tools switched on in the You menu.
+        </p>
+      </div>
+    </TabEmpty>
+  ) : hold === 'distilling' ? (
+    <TabEmpty
+      title="Its sections are being distilled"
+      body="This is written from the section distillations, and the first one is not ready yet. Come back once some are done."
+    >
+      <a href={documentHref}>See the progress</a>
+    </TabEmpty>
+  ) : (
+    <TabEmpty
+      title="No section is distilled yet"
+      body="This is written from the section distillations. There are none, and nothing is queued to make them: a run may have failed or been cancelled."
+    >
+      <a href={documentHref}>Distil its sections from the document page</a>
+    </TabEmpty>
+  )
+}
+
+<style>
+  .check {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0 0 0 var(--space-4);
+    border-inline-start: 2px solid var(--rule);
+    list-style: none;
+    font-family: var(--font-read);
+  }
+
+  p {
+    color: var(--ink-2);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+  }
+</style>

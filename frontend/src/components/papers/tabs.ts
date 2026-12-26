@@ -17,6 +17,8 @@ export interface PaperTab {
   /** Artifact types the tab shows; its readiness is theirs. Empty: the tab reads tables
    * (references, ratings) and is always available. */
   types: readonly ArtifactType[];
+  /** Its skill reads the section distillations, so it cannot run before one exists. */
+  fromDistillations?: boolean;
 }
 
 /** What every tab view (`tab-views.ts`) receives; it loads anything else it shows. */
@@ -27,10 +29,10 @@ export interface TabViewProps {
 }
 
 export const PAPER_TABS = [
-  { key: 'card', label: 'Card', types: ['paper_card'] },
-  { key: 'explain', label: 'Explain', types: ['paper_explainer'] },
+  { key: 'card', label: 'Card', types: ['paper_card'], fromDistillations: true },
+  { key: 'explain', label: 'Explain', types: ['paper_explainer'], fromDistillations: true },
   { key: 'math', label: 'Math, explained', types: ['math_explainer'] },
-  { key: 'claims', label: 'Claims', types: ['claim_set'] },
+  { key: 'claims', label: 'Claims', types: ['claim_set'], fromDistillations: true },
   { key: 'results', label: 'Results', types: ['results_table'] },
   { key: 'references', label: 'References', types: [] },
   { key: 'notation', label: 'Notation', types: ['notation_table'] },

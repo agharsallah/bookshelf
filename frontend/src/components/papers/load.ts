@@ -10,6 +10,8 @@ import { serverApi } from '../../lib/api/server';
 import { getArtifacts, getOutline } from '../../lib/documents/server';
 import { getPaper, listRatings } from '../../lib/papers/api';
 import { passageUnitsOf, type PassageUnit } from '../guide/passage';
+import { holdOf, type Hold } from './hold';
+import { readinessOf, type PaperTab } from './tabs';
 
 export interface PaperPageData {
   paper: PaperDetail;
@@ -40,4 +42,18 @@ export async function recentJobs(documentId: string): Promise<JobPublic[]> {
   } catch {
     return [];
   }
+}
+
+/** What keeps an empty tab from being made, or null when it shows something or can be. */
+export async function tabHold(paper: PaperDetail, tab: PaperTab): Promise<Hold | null> {
+  if (readinessOf(tab, paper.artifacts) !== 'missing') return null;
+  if (paper.status === 'needs_review' || !tab.fromDistillations) return holdOf(tab, { status: paper.status, distilled: false, live: false });
+  const count = async (path: string, query: Record<string, string>) =>
+    (await serverApi().get<Page<unknown>>(path, { query: { document_id: paper.id, limit: 1, ...query } })).total;
+  const [distillations, queued, running] = await Promise.all([
+    count('artifacts', { type: 'chapter_distillation', body: 'false' }),
+    count('jobs', { state: 'queued' }),
+    count('jobs', { state: 'running' }),
+  ]);
+  return holdOf(tab, { status: paper.status, distilled: distillations > 0, live: queued + running > 0 });
 }
