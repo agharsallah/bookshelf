@@ -20,7 +20,7 @@ claims, reports results, and cites other papers.
 | P4 | **The claim is the atom of a paper** | Papers are argued in claims; cross-paper supports/contradicts is only precise at claim grain | `claims` table, claim nodes in the graph, claim ↔ claim edges |
 | P5 | **Skills write artifacts; materializers project them into tables** | Keeps D1 (derived data is rebuildable) and the review queue in charge | `claim_set` → `claims`, `citation_intents` → `paper_references.intent` |
 | P6 | **Recommendation is deterministic; the model only explains** | Scores must be testable and cheap; LLM ranking is neither | `app/papers/scoring.py` is pure; `recommend-next` writes reasons for the top N |
-| P7 | **External metadata is fetched on demand, never crawled** | Preserves the "ingest is deliberate" non-goal | OpenAlex via `httpx`; candidates are suggestions until you click "add to shelf" |
+| P7 | **External metadata is fetched on demand; only Discover reads feeds** ([DISCOVERY.md](DISCOVERY.md)) | Ingest stays deliberate: a feed can suggest a paper, never add it | OpenAlex via `httpx`; candidates are suggestions until you click "add to shelf" |
 | P8 | **Your rating is yours; the assessment is the model's** | Same rule as D11 | `paper_ratings` (human, append-only) is separate from `paper_assessment` (artifact) |
 | P9 | **GROBID is an optional parse adapter** | Best-in-class for scholarly PDFs, but it is a Java service | `BOOKSHELF_GROBID_URL` set → used for header + references; unset → PyMuPDF heuristics |
 

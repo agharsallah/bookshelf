@@ -23,7 +23,8 @@ skills, tables and pages: claims, results, citations, ratings, reading recommend
 design lives in [PAPERS.md](PAPERS.md); this document covers what both share. A paper can
 also be turned into a git repository by an agent run (plan, approve, build): see
 [BUILDS.md](BUILDS.md). Pills, a vertical feed of one-idea, cited learning cards harvested
-from the shelf's artifacts, are designed in [PILLS.md](PILLS.md).
+from the shelf's artifacts, are designed in [PILLS.md](PILLS.md). Discover, a daily digest of
+new and well-cited papers from outside the shelf, is designed in [DISCOVERY.md](DISCOVERY.md).
 
 ### Explicit non-goals
 
@@ -35,7 +36,7 @@ Named so they stop showing up in scope discussions:
 | Multi-user accounts, sharing, permissions | Single-user system; auth is one API key (already built) |
 | Mobile app | Responsive web is enough for now. Pills are web first, but their contract (`contracts/pill.schema.json`), API and framework-free client core (`frontend/src/lib/pills/`) keep a future mobile client possible without backend changes ([PILLS.md](PILLS.md) §8) |
 | Real-time collaborative editing | No second user |
-| Web crawling / feed ingestion | Ingest is deliberate: you choose what enters the shelf |
+| Automatic ingestion | Ingest is deliberate: you choose what enters the shelf. Feeds may suggest papers ([DISCOVERY.md](DISCOVERY.md)), but only your click puts one on it |
 | DOCX, audio | PDF, EPUB and HTML cover the real corpus; the parser interface leaves the seam |
 
 Quizzes, FAQs, flashcards, glossaries, and quote extraction **are** in scope, but last (§15) —
@@ -177,6 +178,7 @@ Each decision states the call, the reason, and what it costs.
 | D19 | **Papers are a document genre with their own pipeline profile** (`documents.genre`) | Reuses tree, anchors, artifacts, gates, search, graph and FSRS; a paper still needs its own ranks, skills and atoms (claims, results, references) | Orchestrator rules are chosen per genre (`rules_for`); see [PAPERS.md](PAPERS.md) P1–P9 |
 | D20 | **Builds: an agent package turns a paper into a repository** (`builds`) | The shelf's card, claims, results and explainer are enough context to build a learning implementation or explainer; the CLI stays the runtime (D18) | Plan with a utility skill, approve, then an agentic `build_run` on its own slot; see [BUILDS.md](BUILDS.md) B1–B10 |
 | D21 | **Pills: a feed harvested, not generated** ([PILLS.md](PILLS.md)) | One-idea, cited cards already exist in the shelf's artifacts; harvesting them costs zero tokens, and one lazy, budgeted skill (`make-pills`) writes only hooks and threads | `pills` is derived and rebuildable (D1), events and saves are human data; a closed set of kinds; the feed is a deterministic ranked query, saves join the FSRS queue; see PILLS.md L1–L8 |
+| D22 | **Discover: feeds suggest, Python ranks, the model grades and writes** ([DISCOVERY.md](DISCOVERY.md)) | Finding good papers is a daily job over public sources; the choice must be explainable and must never repeat a paper | Its own context (`app/discovery/`, DDD layers) and tables; a daily clock beside the API's worker; a pick reaches the shelf only as a `reading_candidates` row you asked for |
 | D17 | **Non-prose content is parsed, not skipped** | Charts, diagrams, tables, code, and formulas often carry the argument; a distillation that ignores them is of a weaker book | Region classifier at parse time; per-kind skills (`describe-figure`, `explain-code`, `describe-math`, `explain-table`) emit structured, cited blocks; one call per element, never per page |
 
 ---
