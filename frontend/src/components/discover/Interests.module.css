@@ -1,0 +1,205 @@
+/* The interests page: the form, its chips and topics, and the suggested changes. */
+.editor {
+  display: grid;
+  gap: var(--space-7);
+  max-inline-size: 46rem;
+  font-family: var(--font-ui);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+.form,
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-block-end: var(--space-1);
+  font-size: var(--text-md);
+  font-weight: 650;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+}
+
+.label {
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.error {
+  overflow-wrap: anywhere;
+  color: var(--tone-important);
+  font-size: var(--text-sm);
+}
+
+.input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-m);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+}
+
+textarea.input {
+  resize: vertical;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--tone-important);
+}
+
+.topics {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topics > li {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: start;
+  padding-block-end: var(--space-4);
+  border-block-end: 1px solid var(--rule);
+}
+
+/* Level with the fields, not their labels. */
+.topics > li > button {
+  margin-block-start: 1.55rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-1) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips > li {
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-m);
+  background: var(--paper-raised);
+  font-size: var(--text-sm);
+}
+
+.chips span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.chips li > span {
+  padding-inline-start: var(--space-2);
+}
+
+.chips button {
+  min-inline-size: 1.75rem;
+  min-block-size: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chips button:hover {
+  color: var(--tone-important);
+}
+
+.addRow {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.addRow > .input {
+  max-inline-size: 24rem;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.save {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--rule);
+}
+
+.suggestions {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.suggestions h2 {
+  font-size: var(--text-md);
+}
+
+.changes {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.changes > li {
+  display: grid;
+  gap: var(--space-1);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--marker);
+  overflow-wrap: anywhere;
+}
+
+.changes span {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 40rem) {
+  .topics > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .topics > li > button {
+    justify-self: start;
+    margin-block-start: 0;
+  }
+}
