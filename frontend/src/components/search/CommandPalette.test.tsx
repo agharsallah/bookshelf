@@ -34,7 +34,7 @@ describe('CommandPalette', () => {
 
   it('closes on Escape without going anywhere', async () => {
     const visited = setup();
-    await userEvent.click(screen.getByRole('button', { name: /Jump to/ }));
+    await userEvent.click(screen.getByRole('button', { name: /jump to/ }));
     await userEvent.keyboard('{Escape}');
     expect([screen.queryByRole('dialog'), visited]).toEqual([null, []]);
   });

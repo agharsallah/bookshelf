@@ -107,8 +107,12 @@ export function CommandPalette({ api = browserApi, navigate = go, debounceMs = 1
   const active = activeItem(state);
   return (
     <>
-      <button type="button" className={styles.trigger} onClick={open} aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">
-        <span>Jump to…</span>
+      <button type="button" className={styles.trigger} onClick={open} aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" aria-label="Search or jump to">
+        <svg className={styles.lens} viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.25" />
+          <path d="m12.5 12.5 4.25 4.25" />
+        </svg>
+        <span>Search or jump to…</span>
         <kbd className={styles.kbd}>⌘K</kbd>
       </button>
       {state.open
