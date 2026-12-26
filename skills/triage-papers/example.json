@@ -1,0 +1,22 @@
+{
+  "papers": [
+    {
+      "id": "P1",
+      "novelty": 3,
+      "evidence": 5,
+      "usefulness": 4,
+      "clarity": 4,
+      "note": "Counts the cause in 1,200 failed runs of three agents and reports the gain from the fix on a named benchmark.",
+      "is_survey": false
+    },
+    {
+      "id": "P2",
+      "novelty": 1,
+      "evidence": 2,
+      "usefulness": 2,
+      "clarity": 1,
+      "note": "Names no method, benchmark or number, so nothing can be checked.",
+      "is_survey": false
+    }
+  ]
+}

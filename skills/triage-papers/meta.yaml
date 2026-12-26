@@ -1,0 +1,12 @@
+name: triage-papers
+version: 2
+description: Grade a batch of new papers from their abstracts — novelty, evidence, usefulness and clarity, 1 to 5 each — with one sentence that says why. The grades are one part of a score Python computes (docs/DISCOVERY.md X3).
+tier: explore
+job_kind: null          # utility skill: run by the discovery_rank job (app/discovery/application/triage.py)
+artifact_type: null     # the grades land in discovery_papers.triage
+scope: document
+selector: paper_batch   # built by app/discovery/application/triage.py, not a registered selector
+vision: false
+genre: paper
+gates:
+  grounding_min: 0      # grades of an abstract, no cites
