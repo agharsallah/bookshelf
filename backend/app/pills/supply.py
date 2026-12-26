@@ -12,7 +12,6 @@ import dataclasses
 import uuid
 from collections import Counter
 
-from sqlalchemy import tuple_
 from sqlmodel import Session, col, select
 
 from app.models import Node
@@ -25,6 +24,7 @@ from app.pills.feed.scope import Scope
 from app.pills.generatable import anchors_with, open_chapters
 from app.pills.serialize import document_ref
 from app.schemas.pills import Generatable, Supply, SupplyDocument
+from app.services.sql import pair_in
 
 
 def _titles(
@@ -35,7 +35,7 @@ def _titles(
         return {}
     rows = session.exec(
         select(Node.document_id, Node.anchor, Node.heading).where(
-            tuple_(col(Node.document_id), col(Node.anchor)).in_(pairs)
+            pair_in(col(Node.document_id), col(Node.anchor), pairs)
         )
     ).all()
     return {(d, a): h for d, a, h in rows}

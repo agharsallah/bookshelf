@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
-from sqlalchemy import ARRAY, ColumnElement, Text, bindparam, func, or_, text, tuple_
+from sqlalchemy import ARRAY, ColumnElement, Text, bindparam, func, or_, text
 from sqlmodel import Session, col, select
 
 from app.core.errors import NotFoundError
@@ -29,6 +29,7 @@ from app.pills.feed.config import FeedConfig, FeedMode
 from app.reader_stats.facts import FINISHED
 from app.services import collections
 from app.services.documents import get_document
+from app.services.sql import pair_in
 
 NOTHING_READ = "nothing read yet"
 PREVIEW_UNITS = 2
@@ -234,7 +235,7 @@ def _units(
         return {}, {}
     nodes = session.exec(
         select(Node.document_id, Node.anchor, Node.ordinal, Node.heading).where(
-            tuple_(col(Node.document_id), col(Node.anchor)).in_(list(pairs))
+            pair_in(col(Node.document_id), col(Node.anchor), pairs)
         )
     ).all()
     ordinals = {(d, a): o for d, a, o, _ in nodes}

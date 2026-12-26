@@ -16,13 +16,14 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, time
 
-from sqlalchemy import or_, tuple_
+from sqlalchemy import or_
 from sqlmodel import Session, col, select
 
 from app.models import Artifact, Job, Node, ReadingPosition
 from app.models.enums import ArtifactType, JobKind, JobState, Review
 from app.pills.harvest.pill_set import SKILL
 from app.reader_stats.facts import FINISHED
+from app.services.sql import pair_in
 
 _LIVE = (JobState.QUEUED, JobState.RUNNING)
 
@@ -91,7 +92,7 @@ def _ordinals(
         return {}
     rows = session.exec(
         select(Node.document_id, Node.anchor, Node.ordinal).where(
-            tuple_(col(Node.document_id), col(Node.anchor)).in_(wanted)
+            pair_in(col(Node.document_id), col(Node.anchor), wanted)
         )
     ).all()
     return {(doc, anchor): ordinal for doc, anchor, ordinal in rows}
@@ -106,7 +107,9 @@ def open_chapters(
     composed = anchors_with(session, document_ids, ArtifactType.PILL_SET)
     pairs = [(doc, a) for doc, anchors in distilled.items() for a in anchors - composed[doc]]
     out: dict[uuid.UUID, list[tuple[str, int]]] = defaultdict(list)
-    for (doc, anchor), ordinal in sorted(_ordinals(session, pairs).items(), key=lambda r: r[1]):
+    # By anchor between equal ordinals, so the order never depends on the query's.
+    ranked = sorted(_ordinals(session, pairs).items(), key=lambda r: (r[1], r[0][1]))
+    for (doc, anchor), ordinal in ranked:
         out[doc].append((anchor, ordinal))
     return dict(out)
 

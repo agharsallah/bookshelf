@@ -1,9 +1,11 @@
 """Small SQL helpers shared by the query services."""
 
+import uuid
+from collections.abc import Iterable
 from typing import Any
 
-from sqlalchemy import ColumnElement, or_
-
+from sqlalchemy import ColumnElement, Text, Uuid, cast, func, or_, select, tuple_
+from sqlalchemy.dialects.postgresql import ARRAY
 
 def escape_like(value: str) -> str:
     """Escape `%`, `_` and `\\` so user input matches literally inside a LIKE pattern."""
@@ -22,3 +24,17 @@ def anchor_under(column: Any, prefix: str) -> ColumnElement[bool]:
     """
     prefix = prefix.rstrip("/")
     return or_(column == prefix, column.like(f"{escape_like(prefix)}/%", escape="\\"))
+
+
+def pair_in(
+    document_id: Any, anchor: Any, pairs: Iterable[tuple[uuid.UUID, str]]
+) -> ColumnElement[bool]:
+    """`(document_id, anchor)` is one of `pairs`, sent as two arrays.
+
+    `tuple_(...).in_(pairs)` binds two parameters per pair, and building and parsing that
+    statement outweighs running it once there are hundreds. This one has two, always.
+    """
+    wanted = list(pairs)
+    documents = cast([d for d, _ in wanted], ARRAY(Uuid))
+    anchors = cast([a for _, a in wanted], ARRAY(Text))
+    return tuple_(document_id, anchor).in_(select(func.unnest(documents), func.unnest(anchors)))
