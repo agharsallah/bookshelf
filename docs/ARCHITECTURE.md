@@ -1147,6 +1147,8 @@ and after a human renames or merges one), and they never keep a concept alive on
   concept's name and gloss is one query in a batch (`query_batch_points`); a passage counts above
   0.79 and within 0.07 of the concept's best match.
 
+The embedded store has no index, so there both comparisons run in memory (`app.graph.nearest`).
+
 Measured on the first shelf (1,867 blocks): cross-book passage pairs topped out at 0.77, below
 the median of pairs within one book, so the two books rightly got no echo between them.
 

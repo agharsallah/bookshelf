@@ -106,6 +106,27 @@ def test_chapters_that_say_the_same_thing_echo_across_books(session, qdrant):
     assert report.echoes == 1 and report.threshold == pytest.approx(0.6)
 
 
+def test_the_embedded_store_finds_the_neighbours_a_server_would(session, qdrant):
+    """Compared in memory (`nearest`) or by Qdrant's own calls, the same links come out."""
+    shelf(session, qdrant)
+    client, fake = qdrant
+    blocks = semantic._blocks(client, semantic._chapters(session), TUNING)
+    own = semantic._passages(client, TUNING)
+    assert own is not None
+    asked = [fake.dense_query("work in progress"), fake.dense_query("tomatoes")]
+
+    def pairs(passages):
+        found = semantic.echo_pairs(client, blocks, TUNING, passages)
+        return {(frozenset((p.a.ref, p.b.ref)), round(p.score, 4)) for p in found}
+
+    def near(passages):
+        found = semantic._nearest_blocks(client, asked, TUNING, passages)
+        return [sorted((round(score, 4), point) for point, score in hits) for hits in found]
+
+    assert pairs(own) == pairs(None) and len(pairs(own)) > 0
+    assert near(own) == near(None)
+
+
 def test_one_echoing_pair_is_not_enough(session, qdrant):
     shelf(session, qdrant)
     client, fake = qdrant

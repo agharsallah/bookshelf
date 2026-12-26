@@ -17,7 +17,8 @@ when at least `min_echoes` pairs join them; each keeps its `echo_partners` best.
 the echoing passages from both sides, so every line opens onto what makes it true.
 
 **Paraphrases** embed each concept as a query (`name: blurb`) and ask `blocks` for its
-nearest passages (`query_batch_points`, one request for all concepts). A passage counts when
+nearest passages (`query_batch_points`, one request for all concepts). The embedded store is
+read once and compared in memory instead, for both (`nearest`). A passage counts when
 it scores at least `paraphrase_floor` and within `paraphrase_gap` of the concept's best
 passage: relative to the concept, because a crisp concept scores higher than a vague one.
 Passages already tied to the concept (by the skill, or as a literal mention) are skipped.
@@ -31,17 +32,19 @@ graph follows the vectors; a change in concepts queues an embed that is a no-op 
 import logging
 import uuid
 from collections import defaultdict
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from qdrant_client import QdrantClient, models
 from sqlmodel import Session, col, select
 
+from app.core.config import get_settings
 from app.db.session import release
 from app.graph.atlas import chapter_anchor
 from app.graph.edges import SEMANTIC_ORIGINS, EdgeDraft, EdgeKey, edge_key, find_edge, origin_in
 from app.graph.names import live_concepts
+from app.graph.nearest import Neighbours, Passages
 from app.graph.refs import Ref, split_anchor
 from app.models import Concept, Edge, Node, node_ref
 from app.models.enums import EdgeStatus, EntityKind, NodeKind, Relation
@@ -157,7 +160,38 @@ def _blocks(
             return out
 
 
-def echo_pairs(client: QdrantClient, blocks: dict[str, Block], tuning: Tuning) -> list[_Pair]:
+def _passages(client: QdrantClient, tuning: Tuning) -> Passages | None:
+    """The long-enough blocks, when the store is embedded; a server compares them itself."""
+    if get_settings().qdrant_url is not None:
+        return None
+    where = _long_enough(tuning)
+    return Passages(client, collection_name(Collection.BLOCKS), using=DENSE, where=where)
+
+
+def _neighbour_pairs(
+    client: QdrantClient, count: int, tuning: Tuning, passages: Passages | None
+) -> Iterator[tuple[str, str, float]]:
+    if passages is not None:
+        for a, near in passages.of_each_other(MATRIX_LIMIT).items():
+            yield from ((a, b, score) for b, score in near)
+        return
+    matrix = client.search_matrix_pairs(
+        collection_name(Collection.BLOCKS),
+        query_filter=_long_enough(tuning),
+        sample=min(count, MATRIX_CAP),
+        limit=MATRIX_LIMIT,
+        using=DENSE,
+        timeout=120,
+    )
+    yield from ((str(p.a), str(p.b), float(p.score)) for p in matrix.pairs)
+
+
+def echo_pairs(
+    client: QdrantClient,
+    blocks: dict[str, Block],
+    tuning: Tuning,
+    passages: Passages | None = None,
+) -> list[_Pair]:
     """Cross-chapter nearest-neighbour pairs over the whole shelf, one matrix call.
 
     Every point is sampled up to `MATRIX_CAP`; past it Qdrant samples at random, so a very
@@ -166,24 +200,16 @@ def echo_pairs(client: QdrantClient, blocks: dict[str, Block], tuning: Tuning) -
         return []
     if len(blocks) > MATRIX_CAP:
         logger.warning("Echo matrix sampled", extra={"blocks": len(blocks), "cap": MATRIX_CAP})
-    matrix = client.search_matrix_pairs(
-        collection_name(Collection.BLOCKS),
-        query_filter=_long_enough(tuning),
-        sample=min(len(blocks), MATRIX_CAP),
-        limit=MATRIX_LIMIT,
-        using=DENSE,
-        timeout=120,
-    )
     seen: set[frozenset[str]] = set()
     out: list[_Pair] = []
-    for pair in matrix.pairs:
-        a, b = blocks.get(str(pair.a)), blocks.get(str(pair.b))
-        key = frozenset((str(pair.a), str(pair.b)))
-        if a is None or b is None or key in seen or pair.score >= DUPLICATE:
+    for id_a, id_b, score in _neighbour_pairs(client, len(blocks), tuning, passages):
+        a, b = blocks.get(id_a), blocks.get(id_b)
+        key = frozenset((id_a, id_b))
+        if a is None or b is None or key in seen or score >= DUPLICATE:
             continue
         seen.add(key)
         if (a.document_id, a.chapter) != (b.document_id, b.chapter):
-            out.append(_Pair(a, b, float(pair.score)))
+            out.append(_Pair(a, b, score))
     return out
 
 
@@ -263,12 +289,34 @@ def _tied(session: Session) -> set[tuple[str, str]]:
     return out
 
 
+def _nearest_blocks(
+    client: QdrantClient, queries: list[list[float]], tuning: Tuning, passages: Passages | None
+) -> list[Neighbours]:
+    limit = tuning.paraphrase_candidates
+    if passages is not None:
+        return passages.nearest(queries, limit)
+    found: list[Neighbours] = []
+    for start in range(0, len(queries), BATCH):
+        responses = client.query_batch_points(
+            collection_name(Collection.BLOCKS),
+            requests=[
+                models.QueryRequest(
+                    query=vector, using=DENSE, filter=_long_enough(tuning), limit=limit
+                )
+                for vector in queries[start : start + BATCH]
+            ],
+        )
+        found += [[(str(p.id), float(p.score)) for p in r.points] for r in responses]
+    return found
+
+
 def paraphrases(
     session: Session,
     client: QdrantClient,
     embedder: QueryEmbedder,
     blocks: dict[str, Block],
     tuning: Tuning,
+    passages: Passages | None = None,
 ) -> list[EdgeDraft]:
     """Passages that explain a concept without naming it, one batch of queries for all."""
     concepts = [c for c in live_concepts(session) if c.blurb]
@@ -277,23 +325,10 @@ def paraphrases(
     tied = _tied(session)
     release(session)  # no transaction open while embedding and querying
     queries = [embedder.dense_query(concept_query(c)) for c in concepts]
-    results: list[models.QueryResponse] = []
-    for start in range(0, len(queries), BATCH):
-        results += client.query_batch_points(
-            collection_name(Collection.BLOCKS),
-            requests=[
-                models.QueryRequest(
-                    query=vector,
-                    using=DENSE,
-                    filter=_long_enough(tuning),
-                    limit=tuning.paraphrase_candidates,
-                )
-                for vector in queries[start : start + BATCH]
-            ],
-        )
+    results = _nearest_blocks(client, queries, tuning, passages)
     drafts: list[EdgeDraft] = []
     for concept, result in zip(concepts, results, strict=True):
-        hits = [(blocks.get(str(p.id)), float(p.score)) for p in result.points]
+        hits = [(blocks.get(point), score) for point, score in result]
         best = max((s for _, s in hits), default=0.0)
         bar = max(tuning.paraphrase_floor, best - tuning.paraphrase_gap)
         kept = [
@@ -382,8 +417,10 @@ def sync(
     chapters = _chapters(session)
     release(session)
     blocks = _blocks(client, chapters, tuning)
-    echo_drafts, report.threshold = echoes(echo_pairs(client, blocks, tuning), tuning)
-    para_drafts = paraphrases(session, client, embedder, blocks, tuning)
+    passages = _passages(client, tuning)
+    pairs = echo_pairs(client, blocks, tuning, passages)
+    echo_drafts, report.threshold = echoes(pairs, tuning)
+    para_drafts = paraphrases(session, client, embedder, blocks, tuning, passages)
     drafts = valid([*echo_drafts, *para_drafts], session)
     report.echoes = sum(1 for d in drafts if d.relation is Relation.ECHOES)
     report.paraphrases = len(drafts) - report.echoes
