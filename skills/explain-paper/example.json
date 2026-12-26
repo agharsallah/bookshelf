@@ -1,0 +1,121 @@
+{
+  "title": "Why coding agents trip over errors they were shown",
+  "blocks": [
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "A run that goes wrong quietly"
+    },
+    {
+      "type": "paragraph",
+      "spans": [
+        {
+          "text": "A coding agent is fixing a bug. It runs the tests, and the tool answers that a file is missing. The agent says nothing about it and keeps editing. Twenty steps later it hands in a fix that was never tested.",
+          "cites": []
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "What an agent does between two steps"
+    },
+    {
+      "type": "definition",
+      "term": "Coding agent",
+      "spans": [
+        {
+          "text": "A language model that works in a loop: it chooses an action, a tool carries it out, and the model reads the answer before choosing the next one.",
+          "cites": []
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "How the authors found the cause, and their fix"
+    },
+    {
+      "type": "steps",
+      "items": [
+        [
+          {
+            "text": "Replay runs that failed, step by step, so that each decision can be looked at again.",
+            "cites": []
+          }
+        ],
+        [
+          {
+            "text": "Find the first step after which the run could not be saved. That is where the cause must be, not at the end where the failure shows.",
+            "cites": []
+          }
+        ],
+        [
+          {
+            "text": "Look at what came just before. Often it was an error from a tool that the agent never mentioned again.",
+            "cites": []
+          }
+        ],
+        [
+          {
+            "text": "Show the agent its last error again before every step, so that it cannot scroll out of attention.",
+            "cites": []
+          }
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "The fix on one small case"
+    },
+    {
+      "type": "paragraph",
+      "spans": [
+        {
+          "text": "Imagine the tool says \"config file not found\". Without the fix, that line sinks under everything that follows. With it, each new step begins with \"your last error was: config file not found\", so the natural next move is to create the file.",
+          "cites": []
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Does it help?"
+    },
+    {
+      "type": "paragraph",
+      "spans": [
+        {
+          "text": "61% of 1,200 failed runs went wrong right after an ignored error. Showing it again raised the share of solved tasks on SWE-bench Lite from 31% to 38%. That is one benchmark, and the authors only study Python repositories.",
+          "cites": []
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "contrast",
+      "title": "Easy to get wrong",
+      "spans": [
+        {
+          "text": "It is tempting to conclude that the agents could not understand the errors. The finding is that they did not come back to them: the information was there and went unused.",
+          "cites": []
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "remember",
+      "spans": [
+        {
+          "text": "Agents often fail not for lack of information, but because they do not return to an error they were already shown.",
+          "cites": []
+        }
+      ]
+    }
+  ],
+  "check": {
+    "question": "Why does showing a coding agent its last error again help, when the error was already in its history?",
+    "answer": "In many failed runs the agent never came back to the error after it appeared. Repeating it before each step keeps it in front of the agent when it decides what to do."
+  }
+}
