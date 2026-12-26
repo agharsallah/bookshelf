@@ -10,6 +10,9 @@
  * opens the passage in a drawer beside the map, ReadInPlace); double-click a mark to open it (a chapter in the reader, a concept on its page, a book
  * on its page). Picking something from the margin or the list glides the map to it.
  * The view lives in the URL, so a lens can be bookmarked.
+ *
+ * Without `initial`, the explorer fetches the atlas itself: it runs to megabytes, and as
+ * props in the page's HTML it is larger still and holds the whole page back.
  */
 import { navigate } from 'astro:transitions/client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -36,7 +39,8 @@ import graph from '../graph/Graph.module.css';
 import styles from './Atlas.module.css';
 
 export interface AtlasExplorerProps {
-  initial: Atlas;
+  /** An atlas already at hand; without one it is fetched on arrival. */
+  initial?: Atlas;
   lens: LensState;
   /** The collection the atlas was loaded for, if any. */
   scope?: { slug: string; name: string } | null;
@@ -57,7 +61,13 @@ function isNodeRef(id: string): boolean {
   return /^(concept|document|node):/.test(id);
 }
 
-function Explorer({ initial, lens: initialLens, scope: initialScope = null, api = browserApi }: AtlasExplorerProps) {
+function fetchAtlas(api: ApiClient, { proposed, collection }: Pick<LensState, 'proposed' | 'collection'>): Promise<Atlas> {
+  return api.get<Atlas>('graph/atlas', { query: { include_proposed: proposed, collection: collection ?? undefined } });
+}
+
+type LoadedProps = AtlasExplorerProps & { initial: Atlas };
+
+function Explorer({ initial, lens: initialLens, scope: initialScope = null, api = browserApi }: LoadedProps) {
   const [scope, setScope] = useState(initialScope);
   const [atlas, setAtlas] = useState(initial);
   const [lens, setLens] = useState(initialLens);
@@ -92,8 +102,7 @@ function Explorer({ initial, lens: initialLens, scope: initialScope = null, api 
   const proposed = lens.proposed;
   const collection = lens.collection;
   const reload = useCallback(() => {
-    api
-      .get<Atlas>('graph/atlas', { query: { include_proposed: proposed, collection: collection ?? undefined } })
+    fetchAtlas(api, { proposed, collection })
       .then((next) => {
         setAtlas(next);
         setProblem(null);
@@ -312,11 +321,36 @@ function Explorer({ initial, lens: initialLens, scope: initialScope = null, api 
   );
 }
 
-/** The explorer, hosting the drawer its "Read" links open in. */
-export function AtlasExplorer(props: AtlasExplorerProps) {
+/** The explorer once its atlas is here, hosting the drawer its "Read" links open in. */
+export function AtlasExplorer({ initial, ...props }: AtlasExplorerProps) {
+  const { api = browserApi, lens, scope } = props;
+  const [atlas, setAtlas] = useState(initial ?? null);
+  const [problem, setProblem] = useState<ProblemInfo | null>(null);
+  const [arrival] = useState(lens);
+
+  useEffect(() => {
+    if (initial) return;
+    let gone = false;
+    fetchAtlas(api, arrival).then(
+      (loaded) => !gone && setAtlas(loaded),
+      (error: unknown) => !gone && setProblem(problemOf(error)),
+    );
+    return () => {
+      gone = true;
+    };
+  }, [api, arrival, initial]);
+
+  if (!atlas) {
+    return (
+      <div className={graph.explorer} aria-busy={!problem}>
+        <h1>{scope ? `Map of ${scope.name}` : 'Map'}</h1>
+        {problem ? <Problem title="The map could not be loaded." problem={problem} /> : <p className={graph.loading}>Drawing the map…</p>}
+      </div>
+    );
+  }
   return (
     <ReadInPlace>
-      <Explorer {...props} />
+      <Explorer {...props} initial={atlas} />
     </ReadInPlace>
   );
 }

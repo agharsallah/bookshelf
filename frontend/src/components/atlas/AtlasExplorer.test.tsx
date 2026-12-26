@@ -72,6 +72,29 @@ describe('<AtlasExplorer>', () => {
     expect(location.search).not.toContain('collection');
   });
 
+  it('fetches the atlas its lens asks for when the page brings none', async () => {
+    const { api, calls } = fakeApi({ 'GET graph/atlas': () => shelf() });
+    const lens = { ...DEFAULT_LENS, collection: 'queues', proposed: true };
+    render(<AtlasExplorer lens={lens} scope={{ slug: 'queues', name: 'Queues' }} api={api} />);
+
+    expect(screen.getByRole('heading', { name: 'Map of Queues' })).toBeTruthy();
+    expect(screen.getByText('Drawing the map…')).toBeTruthy();
+    expect(await screen.findByText('8 marks, 9 connections')).toBeTruthy();
+    expect(calls.map((c) => [c.path, c.query])).toEqual([['graph/atlas', { include_proposed: true, collection: 'queues' }]]);
+  });
+
+  it('says so when the atlas cannot be fetched', async () => {
+    const { api } = fakeApi({
+      'GET graph/atlas': () => {
+        throw new Error('offline');
+      },
+    });
+    render(<AtlasExplorer lens={DEFAULT_LENS} api={api} />);
+
+    expect(await screen.findByText('The map could not be loaded.')).toBeTruthy();
+    expect(screen.queryByText('Drawing the map…')).toBeNull();
+  });
+
   it('proposed links are another atlas: the toggle fetches it, and bridges can be asked for', async () => {
     const proposed = shelf();
     proposed.edges.push({ ...proposed.edges[6]!, id: 'p1', relation: 'contradicts', status: 'proposed', src: ids.law, dst: ids.batch });
