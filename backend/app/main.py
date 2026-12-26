@@ -88,7 +88,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # Middleware runs outermost-first, so this list reads top-down as the request path:
     # context/logging -> host check -> CORS -> rate limit -> body cap -> gzip -> routes.
-    app.add_middleware(GZipMiddleware, minimum_size=1000)
+    # Level 5: half the time of the default 9 on a large response, for ~5% more bytes.
+    app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=5)
     app.add_middleware(
         MaxBodySizeMiddleware,
         max_bytes=settings.max_request_bytes,
