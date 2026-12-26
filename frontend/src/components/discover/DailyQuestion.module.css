@@ -1,0 +1,144 @@
+/* The day's question: the one place on the digest that asks something of you. */
+
+.question {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  max-inline-size: 52rem;
+  padding: var(--space-5);
+  border: 1px solid var(--rule);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 0 var(--radius-l) var(--radius-l) 0;
+  background: var(--paper-raised);
+  font-family: var(--font-ui);
+}
+
+.question h2 {
+  max-inline-size: var(--measure);
+  overflow-wrap: anywhere;
+  font-family: var(--font-read);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.answered > summary {
+  inline-size: fit-content;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.answered[open] > summary {
+  margin-block-end: var(--space-3);
+}
+
+.intro,
+.note {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.note:empty {
+  display: none;
+}
+
+.question form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.question textarea {
+  inline-size: 100%;
+  max-inline-size: 46rem;
+  padding: var(--space-3);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-m);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-read);
+  font-size: 1rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+
+.actions [aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.verdict {
+  font-size: var(--text-ui);
+  font-weight: 650;
+}
+
+.verdict[data-verdict='knew'] {
+  color: var(--accent);
+}
+
+.text,
+.compare dd {
+  max-inline-size: var(--measure);
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-read);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.compare {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.compare > div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+}
+
+.compare dt {
+  padding-block-start: 0.2rem;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.explanation {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: 46rem;
+  padding-block-start: var(--space-3);
+  font-size: var(--text-sm);
+  border-block-start: 1px solid var(--rule);
+}
+
+.explanation h3 {
+  font-family: var(--font-read);
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.error {
+  overflow-wrap: anywhere;
+  color: var(--tone-important);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 44rem) {
+  .question {
+    padding: var(--space-4);
+  }
+
+  .compare > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
