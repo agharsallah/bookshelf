@@ -9,7 +9,6 @@ from fastapi import Path as PathParam
 from app.api.deps import SessionDep
 from app.core.security import require_api_key
 from app.schemas.review import (
-    DueCard,
     DueCards,
     FlashcardMarks,
     MarkRequest,
@@ -18,7 +17,7 @@ from app.schemas.review import (
     Revealed,
     RevealRequest,
 )
-from app.services import reviews
+from app.services import review_queue, reviews
 
 router = APIRouter(prefix="/reviews", tags=["reviews"])
 
@@ -29,12 +28,11 @@ CardIndex = Annotated[int, PathParam(ge=0, le=999, description="The card's place
     "/due",
     response_model=DueCards,
     summary="What is due for review",
-    description="Review items due now across every book, most overdue first. Prompts only: "
-    "an answer is revealed for a typed attempt.",
+    description="Everything due now, across your books and the papers of your digests, "
+    "most overdue first. Prompts only: an answer is revealed for a typed attempt.",
 )
 def list_due(session: SessionDep, limit: Annotated[int, Query(ge=1, le=200)] = 50) -> DueCards:
-    items, total = reviews.due_items(session, limit=limit)
-    return DueCards(items=[DueCard.from_due(d) for d in items], total=total)
+    return review_queue.due(session, limit=limit)
 
 
 @router.post(
@@ -45,8 +43,7 @@ def list_due(session: SessionDep, limit: Annotated[int, Query(ge=1, le=200)] = 5
     description="The cited answer, for an attempt you typed (`422` when it is blank).",
 )
 def reveal(item_id: uuid.UUID, body: RevealRequest, session: SessionDep) -> Revealed:
-    item = reviews.reveal(session, item_id, body.answer)
-    return Revealed(id=item.id, anchor=item.anchor, answer=item.answer)
+    return review_queue.reveal(session, item_id, body.answer)
 
 
 @router.post(
@@ -57,8 +54,7 @@ def reveal(item_id: uuid.UUID, body: RevealRequest, session: SessionDep) -> Reve
     description="Logs your attempt and self-rating; FSRS sets when the item comes back.",
 )
 def rate(item_id: uuid.UUID, body: RatingRequest, session: SessionDep) -> Rated:
-    item = reviews.rate(session, item_id, body.rating, body.answer)
-    return Rated(id=item.id, due=item.due, last_rating=item.last_rating or body.rating)
+    return review_queue.rate(session, item_id, body.rating, body.answer)
 
 
 @router.get(

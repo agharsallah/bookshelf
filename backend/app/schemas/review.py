@@ -23,13 +23,23 @@ class ReviewBook(BaseModel):
     title: str
 
 
-class DueCard(BaseModel):
-    """A review item waiting for you: the prompt only."""
+class ReviewPaper(BaseModel):
+    """A paper of a Discover digest."""
 
     id: uuid.UUID
-    document: ReviewBook
-    anchor: Annotated[str, Field(description="The passage the answer rests on.")]
-    source: ReviewSource
+    title: str
+
+
+class DueCard(BaseModel):
+    """A question waiting for you, about a book or about a digest's paper: the prompt only."""
+
+    id: uuid.UUID
+    document: ReviewBook | None
+    paper: ReviewPaper | None = None
+    anchor: Annotated[
+        str | None, Field(description="The passage the answer rests on; null for a digest's paper.")
+    ]
+    source: ReviewSource | Literal["paper"]
     prompt: str
     due: datetime
 
@@ -49,7 +59,7 @@ class DueCard(BaseModel):
 
 class DueCards(BaseModel):
     items: list[DueCard]
-    total: Annotated[int, Field(ge=0, description="Every item due, across all books.")]
+    total: Annotated[int, Field(ge=0, description="Every item due, books and papers.")]
 
 
 class RevealRequest(BaseModel):
@@ -60,7 +70,7 @@ class RevealRequest(BaseModel):
 
 class Revealed(BaseModel):
     id: uuid.UUID
-    anchor: str
+    anchor: str | None
     answer: Annotated[
         list[dict[str, Any]], Field(description="The cited answer, as spans `{text, cites}`.")
     ]

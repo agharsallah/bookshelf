@@ -116,7 +116,7 @@ def get_item(session: Session, item_id: uuid.UUID) -> ReviewItem:
     return item
 
 
-def _attempt(answer: str) -> str:
+def attempt(answer: str) -> str:
     text = answer.strip()
     if not text:
         raise InvalidInputError("Type your answer before revealing it.", field="body.answer")
@@ -125,7 +125,7 @@ def _attempt(answer: str) -> str:
 
 def reveal(session: Session, item_id: uuid.UUID, answer: str) -> ReviewItem:
     """The item with its answer, once you have typed an attempt."""
-    _attempt(answer)
+    attempt(answer)
     return get_item(session, item_id)
 
 
@@ -146,7 +146,7 @@ def rate(
 ) -> ReviewItem:
     """Record a review (your typed answer and self-rating) and schedule the next one."""
     item = get_item(session, item_id)
-    _apply(session, item, Rating(rating), _attempt(answer), now or utcnow())
+    _apply(session, item, Rating(rating), attempt(answer), now or utcnow())
     session.commit()
     session.refresh(item)
     return item
