@@ -4,8 +4,8 @@
  * (`server:defer` in pages/index.astro): the line that says what today holds (with a word
  * of encouragement about the book you are in, components/cheer), the cards
  * due for review, a passage from your margins, the book to pick up with the others still
- * open, five minutes of pills, and the next paper. It takes no props, so the route cache finds it again
- * (lib/route-cache.ts). Each part degrades alone when its data fails.
+ * open, the papers picked today, five minutes of pills, and the next paper. It takes no
+ * props, so the route cache finds it again (lib/route-cache.ts). Each part degrades alone when its data fails.
  */
 import { Cheer } from '../cheer/Cheer';
 import { bookCheer } from '../cheer/lines';
@@ -15,20 +15,23 @@ import PillsCard from '../pills/PillsCard.astro';
 import { loadNextPaper } from '../papers/next/load';
 import DueToday from '../recall/DueToday';
 import { serverApi } from '../../lib/api/server';
+import { loadHomeDigest } from '../../lib/discover/server';
 import { load } from '../../lib/documents/server';
 import { TODAY_CACHE } from '../../lib/route-cache';
 import { loadBooks, loadDue, loadMargin } from './load';
 import Margins from './Margins';
+import DiscoverCard from './DiscoverCard.astro';
 import PickUp from './PickUp.astro';
 import { alsoReading, dayPlan, heroStanding, localDate, pickHero, type BookIndex } from './today';
 
 const today = localDate();
 const books = load(loadBooks);
 const index = books.then((loaded): BookIndex => (loaded.ok ? Object.fromEntries(loaded.value.map((b) => [b.doc.id, { slug: b.doc.slug, title: b.doc.title }])) : {}));
-const [loaded, due, nextPaper, margin, titles] = await Promise.all([
+const [loaded, due, nextPaper, digest, margin, titles] = await Promise.all([
   books,
   loadDue(),
   loadNextPaper(serverApi()),
+  loadHomeDigest(),
   index.then((i) => loadMargin(i, today)),
   index,
 ]);
@@ -61,6 +64,7 @@ const cheer = bookCheer(heroStanding(hero), today);
     </div>
     <aside class="side" aria-label="Your reading">
       {loaded.ok && <PickUp hero={hero} others={others} />}
+      <DiscoverCard run={digest?.run ?? null} asks={digest?.asks ?? false} />
       <PillsCard />
       {nextPaper && <NextPaperCard candidate={nextPaper} />}
     </aside>

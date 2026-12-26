@@ -1,0 +1,108 @@
+---
+/**
+ * Today's papers, small: the first three picks of the newest digest you did
+ * not dismiss, with a way into all
+ * of it. Renders nothing without a digest or when the API cannot say in time.
+ */
+import type { RunDetail } from '../../lib/api/types/discover';
+import { pickItems } from '../../lib/discover/card';
+import { longDay } from '../../lib/discover/format';
+import { localDate } from './today';
+
+interface Props {
+  run: RunDetail | null;
+  /** Today's question waits for an answer. */
+  asks: boolean;
+}
+
+const { run, asks } = Astro.props;
+const top = run ? pickItems(run.picks.filter((p) => !p.paper.feedback.includes('dismiss'))).slice(0, 3) : [];
+const today = run?.run_date === localDate();
+---
+
+{
+  run && top.length > 0 && (
+    <section class="papers" aria-labelledby="discover-card-title">
+      <h2 id="discover-card-title" class="section-title">
+        {today ? 'Papers picked today' : 'Latest papers picked'}
+      </h2>
+      {!today && <p class="date">{longDay(run.run_date)}</p>}
+      <ol>
+        {top.map((item) => (
+          <li>
+            <a href={`/discover#paper-${item.paper.id}`}>{item.paper.title}</a>
+            {(item.paper.overview?.takeaway ?? item.why[0]) && <p>{item.paper.overview?.takeaway ?? item.why[0]}</p>}
+          </li>
+        ))}
+      </ol>
+      <a class="more" href="/discover">
+        {run.picks.length > top.length ? `See all ${run.picks.length} papers` : 'Open the digest'}
+      </a>
+      {asks && (
+        <a class="more" href="/discover#daily-question">
+          Answer today’s question
+        </a>
+      )}
+    </section>
+  )
+}
+
+<style>
+  .papers {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: 1px solid var(--rule);
+    border-inline-start: 3px solid var(--marker);
+    border-radius: var(--radius-m);
+    background: var(--paper-raised);
+  }
+
+  .section-title {
+    font-size: var(--text-md);
+  }
+
+  ol {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li a {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--ink);
+    font-family: var(--font-read);
+    font-size: var(--text-ui);
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  li a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  li p,
+  .date {
+    color: var(--ink-3);
+    font-family: var(--font-ui);
+    font-size: var(--text-xs);
+    line-height: var(--leading-ui);
+    overflow-wrap: anywhere;
+  }
+
+  .more {
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+</style>
