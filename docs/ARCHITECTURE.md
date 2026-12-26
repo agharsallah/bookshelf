@@ -1213,6 +1213,23 @@ Keep Astro as the shell and routing layer; add React islands only where interact
 | **Pills** | Astro + one React island | `/pills`: a vertical, snap-scrolling feed of one-idea pills (quiz, flashcard, figure, formula, connection, listening clip…), each cited and one tap from its passage, with story-style progress, keyboard control, a settings sheet (sources, mode, kinds, length, saved feeds), an end card, and a workshop-only supply panel ("Make pills" per chapter with its token estimate). Entry points on Today, documents, collections, concepts and paper sets ([PILLS.md](PILLS.md) §9) |
 | **You** | Astro + React islands | Reader statistics (§12 "Reader statistics"): `/you` for the shelf, `/you/{slug}` for one book, with a window (7 / 30 / 90 days, a year, all time); Milestones on `/you` and the whole badge collection at `/you/badges` (§12 "Encouragement") |
 
+### Navigation
+
+The masthead holds a handful of entries, not one per page: **Today** (a link), then groups that
+open a menu, each page with a line saying what it is for.
+
+| Group | Pages |
+|---|---|
+| Library | Full library, Papers, Collections, Discover |
+| Explore | Search, Concepts, Map, Pills |
+| You | Reading statistics, Badges, Settings, and the workshop switch |
+| Workshop (workshop mode only) | Review, Pipeline, with what is waiting, running or failed |
+
+`components/shell/nav.ts` is the one list of pages; the menus (`PrimaryNav.astro`) and the command
+palette (⌘K, which finds pages by name too) both read it. A new page joins a group rather than
+the row. Menus are `<details>`, so they open without JavaScript; `menus.ts` closes them on
+Escape, on a click outside and when focus leaves.
+
 ### Rendering and speed
 
 Every page is rendered on demand (`@astrojs/node`, standalone), and a page waits on its
@@ -1660,7 +1677,7 @@ on the path ("Mark read" / "Mark unread") or by following that end-of-document l
 A document reached from a collection keeps it: the reader's title and "Back to the
 document" links, and on the document's page the breadcrumb (back to the collection, not
 the Library), "Continue reading", the chapter strip and the contents all carry
-`?collection=`, and the masthead marks Collections (`navPath`, `components/shell/nav.ts`).
+`?collection=`, and the masthead marks Library, and Collections in its menu (`navPath`, `components/shell/nav.ts`).
 
 ### Settings
 

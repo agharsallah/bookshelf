@@ -1,6 +1,6 @@
 /**
- * The command palette (⌘K / Ctrl-K, or the masthead button): jump to a book, a chapter
- * or a concept as you type, or hand the words to Search or Ask. A combobox over a
+ * The command palette (⌘K / Ctrl-K, or the masthead button): jump to a page, a book, a
+ * chapter or a concept as you type, or hand the words to Search or Ask. A combobox over a
  * listbox: ↑/↓ move, Enter opens, Esc closes and returns focus where it was. The dialog
  * is portalled to <body> so it covers the page, not just the masthead it is mounted in.
  */
@@ -9,11 +9,14 @@ import { useCallback, useEffect, useReducer, useRef, type KeyboardEvent } from '
 import { createPortal } from 'react-dom';
 import { browserApi, type ApiClient } from '../../lib/api/client';
 import type { SuggestResponse } from '../../lib/api/types/search';
-import { activeItem, buildItems, closedPalette, isPaletteShortcut, paletteReducer, recentItems, type PaletteItem, type PaletteKind } from './palette';
+import { isWorkshop } from '../../lib/workshop';
+import { navPages } from '../shell/nav';
+import { activeItem, buildItems, closedPalette, isPaletteShortcut, pageItems, paletteReducer, recentItems, type PaletteItem, type PaletteKind } from './palette';
 import { loadRecent, RECENT_SEARCHES_KEY } from './recent';
 import styles from './Palette.module.css';
 
 const KIND_LABELS: Record<PaletteKind, string> = {
+  page: 'Page',
   document: 'Book',
   chapter: 'Chapter',
   concept: 'Concept',
@@ -36,7 +39,7 @@ export function CommandPalette({ api = browserApi, navigate = go, debounceMs = 1
   const [state, dispatch] = useReducer(paletteReducer, closedPalette);
   const input = useRef<HTMLInputElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
-  const recent = useCallback(() => recentItems(loadRecent(RECENT_SEARCHES_KEY)), []);
+  const recent = useCallback(() => [...recentItems(loadRecent(RECENT_SEARCHES_KEY)), ...pageItems('', navPages(isWorkshop()))], []);
 
   const open = useCallback(() => {
     returnTo.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -74,7 +77,7 @@ export function CommandPalette({ api = browserApi, navigate = go, debounceMs = 1
         .then((response) => response.items)
         .catch(() => []);
       if (controller.signal.aborted) return;
-      dispatch({ type: 'results', query, items: buildItems(q, suggest) });
+      dispatch({ type: 'results', query, items: [...pageItems(q, navPages(isWorkshop())), ...buildItems(q, suggest)] });
     }, debounceMs);
     return () => {
       clearTimeout(timer);
@@ -127,7 +130,7 @@ export function CommandPalette({ api = browserApi, navigate = go, debounceMs = 1
               aria-controls="palette-list"
               aria-activedescendant={active ? `palette-${active.id}` : undefined}
               aria-autocomplete="list"
-              placeholder="A book, a chapter, a concept, or a question"
+              placeholder="A page, a book, a chapter, a concept, or a question"
               value={state.query}
               onChange={(e) => dispatch({ type: 'query', query: e.target.value, recent: recent() })}
               onKeyDown={onKeyDown}
@@ -153,7 +156,7 @@ export function CommandPalette({ api = browserApi, navigate = go, debounceMs = 1
               ))}
             </ul>
             {state.items.length === 0 ? (
-              <p className={styles.hint}>{state.query.trim() ? 'Looking…' : 'Type to find a book, a chapter or a concept.'}</p>
+              <p className={styles.hint}>{state.query.trim() ? 'Looking…' : 'Type to find a page, a book, a chapter or a concept.'}</p>
             ) : null}
             <p className={styles.keys} aria-hidden="true">
               ↑↓ to move, Enter to open, Esc to close

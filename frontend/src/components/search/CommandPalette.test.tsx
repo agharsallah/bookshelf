@@ -32,6 +32,15 @@ describe('CommandPalette', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('opens a page of the site by name', async () => {
+    const visited = setup();
+    await userEvent.keyboard('{Control>}k{/Control}');
+    await userEvent.type(screen.getByRole('combobox'), 'badg');
+    await screen.findByRole('option', { name: /Search for “badg”/ });
+    await userEvent.keyboard('{Enter}');
+    expect(visited).toEqual(['/you/badges']);
+  });
+
   it('closes on Escape without going anywhere', async () => {
     const visited = setup();
     await userEvent.click(screen.getByRole('button', { name: /jump to/ }));

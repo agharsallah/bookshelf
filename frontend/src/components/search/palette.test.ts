@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SuggestItem } from '../../lib/api/types/search';
-import { buildItems, closedPalette, isPaletteShortcut, paletteReducer, recentItems, type PaletteState } from './palette';
+import { buildItems, closedPalette, isPaletteShortcut, pageItems, paletteReducer, recentItems, type PaletteState } from './palette';
 
 const doc = { id: 'm', slug: 'meadows', title: 'Thinking in Systems', authors: ['Donella Meadows'] };
 const suggest: SuggestItem[] = [
@@ -23,6 +23,18 @@ describe('buildItems', () => {
 
   it('has nothing for a blank query', () => {
     expect(buildItems('  ', suggest)).toEqual([]);
+  });
+});
+
+describe('pageItems', () => {
+  const pages = [
+    { href: '/library', label: 'All books', hint: 'The shelf' },
+    { href: '/map', label: 'Map', hint: 'Connections' },
+  ];
+  const found = (q: string) => pageItems(q, pages).map((i) => i.href);
+
+  it('finds a page by the start of any word in its name, and lists them all for a blank query', () => {
+    expect([found('BOO'), found('ma'), found('ap'), found(' ')]).toEqual([['/library'], ['/map'], [], ['/library', '/map']]);
   });
 });
 

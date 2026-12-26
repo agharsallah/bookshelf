@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ApiClient } from '../../lib/api/client';
-import { NAV, isCurrent, loadNavCounts, navPath, pipelineSignal } from './nav';
+import { NAV, isCurrent, isCurrentGroup, loadNavCounts, navPages, navPath, pipelineSignal } from './nav';
 
-const item = (href: string) => NAV.find((i) => i.href === href)!;
+const item = (href: string) => navPages(true).find((i) => i.href === href)!;
+/** The group and the pages in it marked on `path`. */
+const marked = (path: string) =>
+  NAV.filter((g) => isCurrentGroup(g, path)).map((g) => [g.label, ...g.items.filter((i) => isCurrent(i, path)).map((i) => i.label)]);
 
 describe('isCurrent', () => {
   it('marks Today only on the home page, not on every page by prefix', () => {
@@ -41,12 +44,27 @@ describe('the navigation', () => {
     expect(isCurrent(item('/pipeline'), '/pipeline/stats/meadows-systems')).toBe(true);
   });
 
-  it('lists the paper shelf right after the library, reading-side', () => {
-    const reading = NAV.filter((i) => !i.workshop).map((i) => i.label);
-    expect(reading.slice(1, 3)).toEqual(['Library', 'Papers']);
-    expect(isCurrent(item('/papers'), '/papers')).toBe(true);
-    expect(isCurrent(item('/papers'), '/papers/next')).toBe(true);
-    expect(isCurrent(item('/papers'), '/paperstack')).toBe(false);
+  it('keeps the row short: a link to Today and three menus, plus the workshop', () => {
+    expect(NAV.map((g) => [g.label, g.items.length > 1, Boolean(g.workshop)])).toEqual([
+      ['Today', false, false],
+      ['Library', true, false],
+      ['Explore', true, false],
+      ['You', true, false],
+      ['Workshop', true, true],
+    ]);
+  });
+
+  it('marks one group and one page in it, wherever you are', () => {
+    expect(marked('/')).toEqual([['Today', 'Today']]);
+    expect(marked('/documents/bert')).toEqual([['Library', 'Full library']]);
+    expect(marked('/documents/bert/paper/card')).toEqual([['Library', 'Papers']]);
+    expect(marked('/papers/next')).toEqual([['Library', 'Papers']]);
+    expect(marked('/discover/runs/0c00')).toEqual([['Library', 'Discover']]);
+    expect(marked('/concepts/0c00')).toEqual([['Explore', 'Concepts']]);
+    expect(marked('/pills')).toEqual([['Explore', 'Pills']]);
+    expect(marked('/you/meadows-systems')).toEqual([['You', 'Reading statistics']]);
+    expect(marked('/you/badges')).toEqual([['You', 'Badges']]);
+    expect(marked('/pillsbury')).toEqual([]);
   });
 
   it('marks Papers, not the Library, on a paper’s own pages', () => {
@@ -56,18 +74,9 @@ describe('the navigation', () => {
     expect(isCurrent(item('/papers'), '/documents/paperclip/read/ch01')).toBe(false);
   });
 
-  it('offers the pills feed reading-side, marked on its page whatever its presets', () => {
-    expect(NAV.filter((i) => !i.workshop).map((i) => i.label)).toContain('Pills');
-    expect(isCurrent(item('/pills'), '/pills')).toBe(true);
-    expect(isCurrent(item('/pills'), '/pillsbury')).toBe(false);
-  });
-
-  it('counts every book’s reader statistics as part of You', () => {
-    expect(isCurrent(item('/you'), '/you/meadows-systems')).toBe(true);
-  });
-
   it('keeps review and the pipeline in the workshop, each with its count', () => {
-    expect(NAV.filter((i) => i.workshop).map((i) => [i.label, i.count])).toEqual([
+    const reading = navPages(false);
+    expect(navPages(true).filter((i) => !reading.includes(i)).map((i) => [i.label, i.count])).toEqual([
       ['Review', 'review'],
       ['Pipeline', 'pipeline'],
     ]);

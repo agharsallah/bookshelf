@@ -1,13 +1,14 @@
 /**
  * The command palette's model: items built from `/search/suggest` (documents, chapters
- * and concepts, each carrying what to open), and a pure reducer for open/close, typing, stale-result rejection and arrow-key movement.
+ * and concepts, each carrying what to open) and the site's own pages, and a pure reducer for open/close, typing, stale-result rejection and arrow-key movement.
  */
 import type { SuggestItem } from '../../lib/api/types/search';
+import type { NavItem } from '../shell/nav';
 import { conceptHref, readerHref } from './links';
 import type { RecentEntry } from './recent';
 import { searchHref } from './url-state';
 
-export type PaletteKind = 'document' | 'chapter' | 'concept' | 'search' | 'ask' | 'recent';
+export type PaletteKind = 'page' | 'document' | 'chapter' | 'concept' | 'search' | 'ask' | 'recent';
 
 export interface PaletteItem {
   id: string;
@@ -41,6 +42,14 @@ const SUGGEST_LIMIT = 10;
 
 export function recentItems(recent: readonly RecentEntry[]): PaletteItem[] {
   return recent.map((r, i) => ({ id: `recent-${i}`, kind: 'recent', label: r.label, href: r.href }));
+}
+
+/** The site's pages whose name has a word starting with the query; all of them when it is blank. */
+export function pageItems(query: string, pages: readonly NavItem[]): PaletteItem[] {
+  const q = query.trim().toLowerCase();
+  return pages
+    .filter(({ label }) => ` ${label.toLowerCase()}`.includes(` ${q}`))
+    .map(({ href, label, hint }) => ({ id: `page-${href}`, kind: 'page', label, detail: hint, href }));
 }
 
 /** Where a suggestion opens: the document, the chapter in the reader, the concept page. */

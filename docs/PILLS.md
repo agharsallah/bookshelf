@@ -286,7 +286,7 @@ views per kind. Auth beyond the single API key is out of scope until then.
   token estimate, undistilled books named.
 - **Entry points** (presets via query: `?document=`, `?collection=`, `?concept=`,
   `?paper_set=`, `?mode=`, `?length=`): Today card ("5-minute pills"), document page,
-  collection page, paper set page, concept page, nav item "Pills".
+  collection page, paper set page, concept page, the masthead's Explore menu ("Pills").
 - Accessibility: each pill an `<article>`, everything by keyboard, `prefers-reduced-motion`
   turns off smooth snapping, no autoplay; design tokens and dark mode from `base.css`.
 - Time spent counts as activity surface `pills` in reader statistics.

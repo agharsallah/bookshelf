@@ -413,7 +413,7 @@
 /* BaseLayout wraps its nav onto a second row here. */
 @media (max-width: 40rem) {
   .reader {
-    --masthead: 4.85rem;
+    --masthead: 5rem;
   }
 }
 

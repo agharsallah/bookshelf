@@ -1,6 +1,8 @@
 /**
- * The masthead's navigation: the reading pages everyone uses, then the workshop pages
- * (review, pipeline) shown only in workshop mode, and the counts those carry.
+ * The site's information structure, as the masthead shows it: Today, then a few groups
+ * named for what you come to do, each opening a menu of its pages. The Workshop group
+ * (review, pipeline) shows only in workshop mode and carries live counts. The command
+ * palette finds the same pages by name, so a page is listed here and nowhere else.
  */
 import type { ApiClient } from '../../lib/api/client';
 import type { Page } from '../../lib/api/types';
@@ -11,28 +13,70 @@ import { countQueue } from '../review/api';
 export interface NavItem {
   href: string;
   label: string;
+  /** One short line on what the page is for, shown in the menu. */
+  hint: string;
   /** Other paths that belong to this item (a concept page belongs to Concepts). */
   also?: string[];
-  /** Pages of another item's `also` that belong to this one (a paper's pages under /documents). */
+  /** Pages under another item's paths that belong to this one (a paper's pages under /documents). */
   claims?: RegExp;
-  workshop?: boolean;
-  /** Which count the item wears, filled in by the browser after load. */
+  /** Which live status the item wears, filled in by the browser after load. */
   count?: 'review' | 'pipeline';
 }
 
-export const NAV: readonly NavItem[] = [
-  { href: '/', label: 'Today' },
-  { href: '/library', label: 'Library', also: ['/documents'] },
-  { href: '/papers', label: 'Papers', claims: /^\/documents\/[^/]+\/paper(\/|$)/ },
-  { href: '/pills', label: 'Pills' },
-  { href: '/collections', label: 'Collections' },
-  { href: '/search', label: 'Search' },
-  { href: '/graph', label: 'Concepts', also: ['/concepts'] },
-  { href: '/map', label: 'Map' },
-  { href: '/you', label: 'You' },
-  { href: '/review', label: 'Review', workshop: true, count: 'review' },
-  { href: '/pipeline', label: 'Pipeline', workshop: true, count: 'pipeline' },
+export interface NavGroup {
+  label: string;
+  /** One item is a plain link; more open a menu. */
+  items: readonly NavItem[];
+  workshop?: boolean;
+  /** The menu also holds the reading / workshop switch. */
+  modeSwitch?: boolean;
+}
+
+export const NAV: readonly NavGroup[] = [
+  { label: 'Today', items: [{ href: '/', label: 'Today', hint: 'Reviews due and the book to pick up' }] },
+  {
+    label: 'Library',
+    items: [
+      { href: '/library', label: 'Full library', hint: 'Every book, article and paper', also: ['/documents'] },
+      { href: '/papers', label: 'Papers', hint: 'Cards, claims and what to read next', claims: /^\/documents\/[^/]+\/paper(\/|$)/ },
+      { href: '/collections', label: 'Collections', hint: 'Reading paths you put together' },
+      { href: '/discover', label: 'Discover', hint: 'New papers that match your interests' },
+    ],
+  },
+  {
+    label: 'Explore',
+    items: [
+      { href: '/search', label: 'Search', hint: 'Find a passage, or ask for a cited answer' },
+      { href: '/graph', label: 'Concepts', hint: 'The ideas, people and terms in your books', also: ['/concepts'] },
+      { href: '/map', label: 'Map', hint: 'How books and ideas connect' },
+      { href: '/pills', label: 'Pills', hint: 'One idea at a time, in a few minutes' },
+    ],
+  },
+  {
+    label: 'You',
+    modeSwitch: true,
+    items: [
+      { href: '/you', label: 'Reading statistics', hint: 'Time, progress and what you remember' },
+      { href: '/you/badges', label: 'Badges', hint: 'What your reading has earned', claims: /^\/you\/badges(\/|$)/ },
+      { href: '/settings', label: 'Settings', hint: 'Theme, reader and pipeline choices' },
+    ],
+  },
+  {
+    label: 'Workshop',
+    workshop: true,
+    items: [
+      { href: '/review', label: 'Review', hint: 'Drafts waiting for your approval', count: 'review' },
+      { href: '/pipeline', label: 'Pipeline', hint: 'Jobs running, queued and failed', count: 'pipeline' },
+    ],
+  },
 ];
+
+/** Every page in the navigation, in order; the workshop's only when asked for. */
+export function navPages(workshop: boolean): NavItem[] {
+  return NAV.filter((group) => workshop || !group.workshop).flatMap((group) => group.items);
+}
+
+const ALL_PAGES = navPages(true);
 
 /**
  * The path the masthead marks: a document reached from a collection (`?collection=`)
@@ -46,9 +90,14 @@ export function navPath(url: Pick<URL, 'pathname' | 'searchParams'>): string {
 /** Whether `path` is inside the item: its own path or one it owns, never "/" by prefix. */
 export function isCurrent(item: Pick<NavItem, 'href' | 'also' | 'claims'>, path: string): boolean {
   if (item.claims?.test(path)) return true;
-  if (NAV.some((other) => other.href !== item.href && other.claims?.test(path))) return false;
+  if (ALL_PAGES.some((other) => other.href !== item.href && other.claims?.test(path))) return false;
   const under = (base: string) => (base === '/' ? path === '/' : path === base || path.startsWith(`${base}/`));
   return [item.href, ...(item.also ?? [])].some(under);
+}
+
+/** Whether `path` is on one of the group's pages. */
+export function isCurrentGroup(group: Pick<NavGroup, 'items'>, path: string): boolean {
+  return group.items.some((item) => isCurrent(item, path));
 }
 
 export interface NavCounts {
