@@ -94,7 +94,8 @@ export function CommandPalette({ api = browserApi, navigate = go, debounceMs = 1
       dispatch({ type: 'move', delta: event.key === 'ArrowDown' ? 1 : -1 });
     } else if (event.key === 'Enter') {
       event.preventDefault();
-      choose(activeItem(state));
+      // Until the matches arrive the list still answers the previous query.
+      if (!state.loading) choose(activeItem(state));
     } else if (event.key === 'Escape') {
       event.preventDefault();
       close();
