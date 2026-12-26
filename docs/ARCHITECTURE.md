@@ -1206,7 +1206,7 @@ Keep Astro as the shell and routing layer; add React islands only where interact
 ### Rendering and speed
 
 Every page is rendered on demand (`@astrojs/node`, standalone), and a page waits on its
-backend calls before Astro sends it. Six rules keep that from showing:
+backend calls before Astro sends it. Eight rules keep that from showing:
 
 - **A slow navigation shows where it is going.** `ClientRouter` waits for the whole next page
   before swapping, so `lib/navigation-loading.ts` follows its lifecycle: after 120 ms a bar
@@ -1243,6 +1243,13 @@ backend calls before Astro sends it. Six rules keep that from showing:
   (`GET /reading`), not one per book. `fetchAll` reads the first page for the total, then
   the rest together. Word counts are a stored column (`nodes.words`), not a regex over every
   node's text on each statistics request.
+- **Large data stays out of the HTML.** Island props are escaped into the page, which grows them
+  by more than half and holds back the first paint. The map's atlas runs to megabytes, so
+  `/map` sends its shell and the island fetches `GET /graph/atlas` itself.
+- **Work per request does not grow with the shelf's square.** A list aggregates once and joins
+  (`_EDGE_COUNTS` in `app/graph/views.py`) rather than running a subquery per row; pairs of
+  `(document, anchor)` go to Postgres as two arrays (`pair_in`, `app/services/sql.py`); skill
+  packages are parsed again only when their files change (`load_skill`).
 - **Hydrate late what is not needed at once.** `client:load` is for what you use right away;
   islands further down the page use `client:visible`, and the attention beacon `client:idle`.
   A `workshop-only` island with `client:visible` never loads in reading mode, because it is
