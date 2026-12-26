@@ -204,6 +204,43 @@
   text-align: start;
 }
 
+/* ── Beside the books: saved answers, papers of digests ────── */
+.beside {
+  scroll-margin-block-start: 5rem;
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: calc(var(--measure) + 5.25rem);
+}
+
+.beside .tierHead {
+  margin: 0;
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid var(--rule);
+}
+
+.met {
+  display: grid;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.met a {
+  inline-size: fit-content;
+  font-family: var(--font-ui);
+  font-weight: 600;
+}
+
+.met p {
+  font-family: var(--font-read);
+  line-height: 1.5;
+}
+
+.met .explained {
+  color: var(--ink-3);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+}
+
 /* ── Evidence: quoted passages, their place in the margin ──── */
 .evidence {
   display: grid;

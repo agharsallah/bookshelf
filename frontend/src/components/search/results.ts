@@ -4,7 +4,7 @@
  * ranges turned into marked segments, and one flat, display-ordered list of hits for
  * keyboard navigation.
  */
-import type { SearchDocument, SearchGroup, SearchHit, SearchResponse } from '../../lib/api/types/search';
+import type { AnswerHit, PaperHit, SearchDocument, SearchGroup, SearchHit, SearchResponse } from '../../lib/api/types/search';
 import { toUtf16Offset } from '../../lib/codepoints';
 import { readerHref } from './links';
 
@@ -25,7 +25,10 @@ export interface ResultsView {
   /** Addressed queries: the chapter (or document) the query resolved to. */
   resolved: { document: SearchDocument; anchor: string | null; href: string; heading: string | null } | null;
   groups: GroupView[];
-  /** Every hit in the order it is shown. */
+  /** Answers you saved, and papers of your digests. */
+  answers: AnswerHit[];
+  papers: PaperHit[];
+  /** Every hit in the text of the shelf, in the order it is shown. */
   order: HitView[];
   total: number;
 }
@@ -53,7 +56,8 @@ export function buildResults(response: SearchResponse): ResultsView {
     const heading = response.groups[0]?.hits.find((h) => h.heading)?.heading ?? null;
     resolved = { document, anchor, href: readerHref(document.slug, anchor), heading };
   }
-  return { resolved, groups, order, total: order.length };
+  const { answers = [], papers = [] } = response;
+  return { resolved, groups, answers, papers, order, total: order.length + answers.length + papers.length };
 }
 
 export interface Segment {

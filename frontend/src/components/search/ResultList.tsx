@@ -1,6 +1,7 @@
 /**
  * Search results, grouped by document. Each book shows what you already know about the
- * query (distillation hits) apart from the evidence (source passages); lexical hits
+ * query (distillation hits) apart from the evidence (source passages); answers you saved come
+ * before the books, papers of your digests after them; lexical hits
  * carry their matched words highlighted. An addressed query leads with the chapter it
  * resolved to and that chapter's approved artifacts. The book speaks in the serif (titles,
  * distillations on a sheet, quoted passages); labels and counts are the tool's sans.
@@ -12,8 +13,10 @@ import { anchorLabel } from '../../lib/anchors';
 import type { RenderBlock } from '../../lib/contract';
 import type { Intent } from '../../lib/api/types/search';
 import { plural } from '../../lib/discover/format';
+import { paperHref } from '../../lib/discover/learn';
 import { readerHref } from './links';
 import { highlightSegments, type GroupView, type HitView, type ResultsView } from './results';
+import { savedAnswerHref } from './saved';
 import styles from './Search.module.css';
 
 export interface ResultsProps {
@@ -137,13 +140,53 @@ function Resolved({ view, onOpen }: { view: ResultsView; onOpen: ResultsProps['o
   );
 }
 
+/** What you asked before, and kept. */
+function Answers({ hits }: { hits: ResultsView['answers'] }) {
+  return (
+    <section className={styles.beside} aria-label="Answers you saved">
+      <h2 className={styles.tierHead}>You asked before</h2>
+      <ul className={styles.hits}>
+        {hits.map((hit) => (
+          <li key={hit.id} className={styles.met}>
+            <a href={savedAnswerHref(hit.id)} data-hit={hit.id}>
+              {hit.question}
+            </a>
+            <p>{hit.snippet}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Papers({ hits }: { hits: ResultsView['papers'] }) {
+  return (
+    <section id="digest-papers" className={styles.beside} aria-label="Papers from your digests">
+      <h2 className={styles.tierHead}>From your digests</h2>
+      <ul className={styles.hits}>
+        {hits.map((hit) => (
+          <li key={hit.paper.id} className={styles.met}>
+            <a href={paperHref(hit.paper.id)} data-hit={hit.paper.id}>
+              {hit.paper.title}
+            </a>
+            <p>{hit.snippet}</p>
+            {hit.explanations.length > 0 ? <p className={styles.explained}>Explained to you: {hit.explanations.map((e) => e.title).join(', ')}</p> : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function Results({ view, intent, onOpen }: ResultsProps) {
   if (intent === 'addressed' && view.resolved) return <Resolved view={view} onOpen={onOpen} />;
   return (
     <div className={styles.groups}>
+      {view.answers.length > 0 ? <Answers hits={view.answers} /> : null}
       {view.groups.map((group) => (
         <Group key={group.document.id} group={group} onOpen={onOpen} />
       ))}
+      {view.papers.length > 0 ? <Papers hits={view.papers} /> : null}
     </div>
   );
 }

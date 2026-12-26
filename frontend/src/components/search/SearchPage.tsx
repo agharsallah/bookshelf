@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { Problem } from '../common/Problem';
 import { browserApi, type ApiClient } from '../../lib/api/client';
+import { plural } from '../../lib/discover/format';
 import { useAnswerStream } from '../../lib/hooks/useAnswerStream';
 import { useSearchResults } from '../../lib/hooks/useSearchResults';
 import { AnswerPanel } from './AnswerPanel';
@@ -20,7 +21,7 @@ import { QueryBar } from './QueryBar';
 import { loadRecent, RECENT_SEARCHES_KEY, saveRecent, type RecentEntry } from './recent';
 import { Results } from './ResultList';
 import { RelationsNote } from './RelationsNote';
-import { buildResults, stepHit, type HitView } from './results';
+import { buildResults, stepHit, type HitView, type ResultsView } from './results';
 import { SearchOptions } from './SearchOptions';
 import { SearchStart, type Suggestion } from './SearchStart';
 import { useSearchKeys } from './useSearchKeys';
@@ -159,7 +160,7 @@ export function SearchPage({ initial, askOnLoad = false, documents, tags, sugges
         ) : view ? (
           <>
             <p className={styles.summary} aria-live="polite">
-              {summaryLine(view.total, view.groups.length, results.response?.took_ms ?? 0)}
+              <Summary view={view} ms={results.response?.took_ms ?? 0} />
             </p>
             <RelationsNote relations={results.response?.relations ?? []} groups={results.response?.groups ?? []} />
             <Results view={view} intent={results.response?.intent ?? 'discovery'} onOpen={onOpen} />

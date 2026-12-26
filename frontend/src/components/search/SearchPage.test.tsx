@@ -46,6 +46,17 @@ describe('SearchPage', () => {
     expect(mark.closest('a')?.getAttribute('href')).toBe('/documents/meadows/read/ch01/p002');
   });
 
+  it('shows what you asked before and the papers of your digests beside the books', async () => {
+    const papers = [{ paper: { id: 'p1', title: 'Agents that check', authors: [], url: null }, published_on: '2026-12-20', snippet: 'Errors halve.', explanations: [{ id: 'e1', title: 'A second pair of eyes' }] }];
+    const answers = [{ id: 'a1', question: 'Do delays matter?', snippet: 'They do.', created_at: '2026-12-20T00:00:00Z' }];
+    const { api } = fakeApi({ 'POST search': () => ({ ...hits, groups: [], papers, answers }) });
+    render(<SearchPage initial={{ ...emptySearch, q: 'delays' }} documents={[]} tags={[]} api={api} debounceMs={0} />);
+    expect((await screen.findByRole('link', { name: 'Agents that check' })).getAttribute('href')).toBe('/discover/papers/p1');
+    expect(screen.getByRole('link', { name: 'Do delays matter?' }).getAttribute('href')).toBe('/answers/a1');
+    const count = screen.getByRole('link', { name: '1 paper from your digests' });
+    expect(count.closest('p')?.textContent).toBe('1 paper from your digests, 1 saved answer, 4 ms');
+  });
+
   it('shows the best matches of a book first and the rest when asked', async () => {
     const many = [1, 2, 3, 4].map((n) => ({ kind: 'block', anchor: `ch01/p00${n}`, score: 1, snippet: `passage ${n}` }));
     const { api } = fakeApi({ 'POST search': () => ({ ...hits, groups: [{ document: doc, hits: many }] }) });
