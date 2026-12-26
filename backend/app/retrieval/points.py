@@ -5,7 +5,8 @@ payload of §10, and a content hash; `indexing` compares hashes (and `model_id`)
 what Qdrant holds so only changed points are re-embedded.
 
 Point ids are UUIDv5, stable across runs and re-parses (anchors are stable, D4):
-blocks `(document_id, anchor)`, distillations `(document_id, anchor, type[, note_id])`,
+blocks `(document_id, anchor)`, distillations `(document_id, anchor, type[, note_id][, part])`
+(one point per part of a long artifact, `parts`; the first part carries no number),
 documents the document id itself (the `with_lookup` join target).
 """
 
@@ -21,17 +22,17 @@ from sqlmodel import Session, col, select
 from app.models import Artifact, Document, Node
 from app.models.document import not_archived
 from app.models.enums import ArtifactType, NodeKind, Review
-from app.pipeline.bodies import iter_objects
 from app.pipeline.hashing import canonical_json
 from app.pipeline.tree import Tree
+from app.retrieval.parts import block_text, parts_of
 from app.services.render_markdown import body_blocks
 
 NAMESPACE = uuid.UUID("6f1c2d4e-8a1b-5c3d-9e7f-b00c5e1f0a11")
 
 # BM25 `avg_len` per collection, in words (see `embedding`): blocks are paragraphs,
-# distillation points are whole artifact bodies (summaries to chapter distillations).
+# distillation points are the parts of artifact bodies (`parts.PART_WORDS` at most).
 BLOCKS_AVG_LEN = 80.0
-DISTILLATIONS_AVG_LEN = 400.0
+DISTILLATIONS_AVG_LEN = 200.0
 
 PAYLOAD_TEXT_MAX = 4000  # chars kept on the point for snippets and reranking
 
@@ -64,7 +65,6 @@ INDEXED_TYPES = frozenset(
 )
 
 _CHAPTER_NO = re.compile(r"(\d+)$")
-_BODY_TEXT_KEYS = ("title", "term", "question", "caption", "text")
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,10 +83,16 @@ def block_point_id(document_id: uuid.UUID, anchor: str) -> str:
 
 
 def distillation_point_id(
-    document_id: uuid.UUID, anchor: str | None, kind: ArtifactType, note_id: uuid.UUID | None
+    document_id: uuid.UUID,
+    anchor: str | None,
+    kind: ArtifactType,
+    note_id: uuid.UUID | None,
+    part: int = 0,
 ) -> str:
     key = f"distillation:{document_id}:{anchor or ''}:{kind.value}"
-    return str(uuid.uuid5(NAMESPACE, f"{key}:{note_id}" if note_id else key))
+    if note_id:
+        key = f"{key}:{note_id}"
+    return str(uuid.uuid5(NAMESPACE, f"{key}:part{part}" if part else key))
 
 
 def content_hash(text: str, avg_len: float) -> str:
@@ -123,10 +129,7 @@ def node_text(node: Node) -> str:
 def flatten_body(body: dict[str, Any]) -> str:
     """An artifact body as plain text: walk its render blocks, keep every text-bearing
     field (headings, spans, terms, captions) in reading order."""
-    parts: list[str] = []
-    for obj in iter_objects(body_blocks(body)):
-        parts += [obj[k] for k in _BODY_TEXT_KEYS if isinstance(obj.get(k), str) and obj[k]]
-    return "\n".join(parts)
+    return block_text(body_blocks(body))
 
 
 # --- Blocks ---------------------------------------------------------------------------
@@ -208,6 +211,7 @@ def _artifact_tags(document: Document, artifact: Artifact) -> list[str]:
 def distillation_points(
     tree: Tree, artifacts: Sequence[Artifact], *, model_id: str
 ) -> list[PointSpec]:
+    """One point per part of each artifact, each opened by the artifact's heading."""
     document = tree.document
     specs = []
     for artifact in artifacts:
@@ -215,11 +219,7 @@ def distillation_points(
         heading = (scope.heading if scope else None) or (
             document.title if artifact.anchor is None else None
         )
-        body_text = flatten_body(artifact.body)
-        if not body_text:
-            continue
-        text = f"{heading}\n{body_text}" if heading else body_text
-        payload = {
+        shared = {
             "document_id": str(document.id),
             "anchor": artifact.anchor,
             "type": artifact.type.value,
@@ -229,13 +229,19 @@ def distillation_points(
             "model_id": model_id,
             "artifact_id": str(artifact.id),
             "heading": heading,
-            "text": text[:PAYLOAD_TEXT_MAX],
-            "content_hash": content_hash(text, DISTILLATIONS_AVG_LEN),
         }
-        point_id = distillation_point_id(
-            document.id, artifact.anchor, artifact.type, artifact.note_id
-        )
-        specs.append(PointSpec(point_id, text, payload))
+        for number, part in enumerate(parts_of(artifact.body)):
+            text = f"{heading}\n{part.text}" if heading else part.text
+            payload = {
+                **shared,
+                "part": number,
+                "text": text[:PAYLOAD_TEXT_MAX],
+                "content_hash": content_hash(text, DISTILLATIONS_AVG_LEN),
+            }
+            point_id = distillation_point_id(
+                document.id, artifact.anchor, artifact.type, artifact.note_id, number
+            )
+            specs.append(PointSpec(point_id, text, payload))
     return specs
 
 

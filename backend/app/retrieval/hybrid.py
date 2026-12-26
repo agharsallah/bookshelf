@@ -18,6 +18,7 @@ https://qdrant.tech/documentation/concepts/search/#search-groups ·
 https://qdrant.tech/documentation/tutorials-search-engineering/multi-representation-search/
 """
 
+from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Literal, cast
@@ -32,9 +33,13 @@ from app.schemas.search import SearchFilters
 
 DISTILLATIONS_PER_DOC = 3
 EVIDENCE_PER_DOC = 3
+# A long artifact is several points (`parts`): fetch more per document, then keep each
+# artifact's best part, so one long chapter does not take every place.
+PARTS_PER_DISTILLATION = 4
 # Expected points per document, for prefetch sizing: a book has a few dozen chapter and
-# section artifacts, and hundreds to thousands of blocks (evidence is scope-filtered).
-EXPECTED_DISTILLATIONS = 30
+# section artifacts of a few parts each, and hundreds to thousands of blocks (evidence is
+# scope-filtered).
+EXPECTED_DISTILLATIONS = 90
 EXPECTED_BLOCKS = 60
 PREFETCH_CAP = 1000
 
@@ -137,17 +142,34 @@ def _grouped(
 def distillation_groups(
     client: QdrantClient, vectors: QueryVectors, filters: SearchFilters, *, groups: int
 ) -> tuple[list[Candidate], Lookups]:
-    """Tier 1: the best distillations of the `groups` most relevant documents."""
-    return _grouped(
+    """Tier 1: the best distillations of the `groups` most relevant documents, each by its
+    best matching part."""
+    found, lookups = _grouped(
         client,
         Collection.DISTILLATIONS,
         "distillation",
         vectors,
         scope_filter(filters, distillations=True),
         groups=groups,
-        group_size=DISTILLATIONS_PER_DOC,
+        group_size=DISTILLATIONS_PER_DOC * PARTS_PER_DISTILLATION,
         per_document=EXPECTED_DISTILLATIONS,
     )
+    return best_parts(found), lookups
+
+
+def best_parts(candidates: list[Candidate]) -> list[Candidate]:
+    """The first (best) part of each artifact, up to `DISTILLATIONS_PER_DOC` per document."""
+    kept: list[Candidate] = []
+    seen: set[str] = set()
+    per_document: Counter[str] = Counter()
+    for candidate in candidates:
+        artifact = str(candidate.payload.get("artifact_id"))
+        if artifact in seen or per_document[candidate.document_id] >= DISTILLATIONS_PER_DOC:
+            continue
+        seen.add(artifact)
+        per_document[candidate.document_id] += 1
+        kept.append(candidate)
+    return kept
 
 
 def block_groups(

@@ -146,6 +146,7 @@ def _hit(candidate: hybrid.Candidate, score: float) -> SearchHit:
         anchor=payload.get("anchor"),
         type=ArtifactType(payload["type"]) if is_distillation else None,
         artifact_id=uuid.UUID(payload["artifact_id"]) if is_distillation else None,
+        part=int(payload.get("part") or 0) if is_distillation else None,
         heading=payload.get("heading"),
         score=score,
         snippet=snippet(candidate.text),

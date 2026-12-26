@@ -15,6 +15,7 @@ from app.jobs.embedded import EmbedRunner
 from app.jobs.narration import NarrateRunner
 from app.jobs.steering import own_slot_kinds
 from app.jobs.worker import Worker, autodiscover
+from app.retrieval.layout import check_at_start
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +43,8 @@ class Runners:
     def start(self) -> None:
         settings = self._settings
         with self._lock:
+            if settings.vector_search and (settings.api_embed_runner or settings.api_worker):
+                check_at_start()  # after an upgrade, the index may need one rebuild
             if settings.qdrant_url is None and settings.api_embed_runner:
                 self.embed = EmbedRunner()
                 self.embed.start()

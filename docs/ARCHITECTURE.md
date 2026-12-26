@@ -1068,6 +1068,9 @@ never touch an embedding model.
 
 ### Two-tier hybrid search
 
+Long distillations are indexed in parts of about 260 words, since the model reads no further than
+512 tokens (`app.retrieval.parts`); each counts once, by its best part.
+
 Search the **distillation** collection to decide *what* is relevant; search the **blocks**
 collection to fetch *evidence* for the chosen scopes. Answers are assembled from dense
 distillation prose plus a handful of cited source passages — far less context, far better

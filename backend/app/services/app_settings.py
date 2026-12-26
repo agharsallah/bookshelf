@@ -16,6 +16,8 @@ And `builds`: the defaults a new build starts from (`BuildDefaults`, docs/BUILDS
 
 And `pills`: whether a feed running low queues `make-pills` on its own, and how many
 chapters it may queue a day (`PillsSettings`, docs/PILLS.md §5).
+
+And `index_layout`: which layout the search index was rebuilt for (`app.retrieval.layout`).
 """
 
 import uuid
@@ -217,6 +219,17 @@ def pause_queue(session: Session, reason: str) -> None:
     """Pause every worker, saying why; the cap is kept. A resume (`paused: false`) lifts it."""
     current = queue_controls(session)
     set_queue_controls(session, replace(current, paused=True, paused_reason=reason))
+
+
+def index_layout(session: Session) -> int | None:
+    """The layout number the search index was last rebuilt for (`app.retrieval.layout`)."""
+    row = session.get(AppSettings, SINGLETON_ID)
+    stored = (row.data if row else {}).get("index_layout")
+    return stored if isinstance(stored, int) else None
+
+
+def set_index_layout(session: Session, layout: int) -> None:
+    _save(session, "index_layout", layout)
 
 
 AutoApprove = Literal["off", "passing", "all"]

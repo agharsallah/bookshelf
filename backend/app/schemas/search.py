@@ -65,6 +65,11 @@ class SearchHit(BaseModel):
     anchor: str | None = Field(description="Block address; null for document-scope artifacts.")
     type: ArtifactType | None = Field(default=None, description="Distillation hits only.")
     artifact_id: uuid.UUID | None = None
+    part: int | None = Field(
+        default=None,
+        description="Distillation hits of a meaning search: which part of a long note matched "
+        "(from 0); `snippet` is that part's beginning.",
+    )
     heading: str | None = Field(default=None, description="The enclosing chapter/section.")
     score: float
     snippet: str

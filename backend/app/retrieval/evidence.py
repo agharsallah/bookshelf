@@ -20,6 +20,7 @@ from sqlmodel import Session, col, select
 from app.models import Artifact, Node
 from app.models.enums import NodeKind
 from app.pipeline.bodies import leaf_spans
+from app.retrieval.parts import parts_of
 from app.retrieval.points import node_text
 from app.schemas.search import DocumentRef, SearchResponse
 from app.services.render_markdown import body_blocks
@@ -67,13 +68,37 @@ class Evidence:
         return list(seen.values())
 
 
-def cited_text(body: dict[str, object], slug: str) -> str:
-    """A body's spans with their cites inline and qualified: `text [slug:ch01/p002]`."""
-    parts = []
-    for span in leaf_spans(body_blocks(dict(body))):
+def cited_text(blocks: Any, slug: str) -> str:
+    """The spans of render blocks with their cites inline and qualified:
+    `text [slug:ch01/p002]`."""
+    parts: list[str] = []
+    for span in leaf_spans(blocks):
         cites = [qualify(slug, c) for c in span["cites"] if isinstance(c, str)]
         parts.append(f"{span['text']} [{'; '.join(cites)}]" if cites else span["text"])
     return "\n".join(parts)
+
+
+def matched_text(
+    body: dict[str, Any], slug: str, part: int | None, limit: int = DISTILLATION_CHARS
+) -> str:
+    """A body as cited text, at most `limit` characters. A long one is shown around the part
+    that matched the question: that part, then what follows it, then what comes before."""
+    texts: list[str] = [cited_text(block, slug) for block in body_blocks(body)]
+    parts = parts_of(body)
+    if sum(len(t) + 1 for t in texts) <= limit or not part or part >= len(parts):
+        return "\n".join(t for t in texts if t)[:limit]
+    first = parts[part].first
+    order: list[int] = [*range(first, len(texts)), *range(first - 1, -1, -1)]
+    shown: set[int] = set()
+    left = limit
+    for index in order:
+        if len(texts[index]) + 1 > left:
+            if shown:
+                break
+            return texts[index][:limit]
+        shown.add(index)
+        left -= len(texts[index]) + 1
+    return "\n".join(texts[i] for i in sorted(shown) if texts[i])
 
 
 def _passages(session: Session, document_id: uuid.UUID, anchors: Iterable[str]) -> dict[str, Node]:
@@ -137,7 +162,7 @@ def gather(session: Session, response: SearchResponse) -> Evidence:
             if artifact is not None and distillations < MAX_DISTILLATIONS:
                 distillations += 1
                 label = qualify(doc.slug, artifact.anchor) if artifact.anchor else doc.slug
-                text = cited_text(artifact.body, doc.slug)[:DISTILLATION_CHARS]
+                text = matched_text(artifact.body, doc.slug, hit.part)
                 evidence.items.append(
                     EvidenceItem(
                         "distillation", doc, artifact.anchor, label, artifact.type.value, text
