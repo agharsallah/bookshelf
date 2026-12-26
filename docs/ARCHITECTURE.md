@@ -1064,6 +1064,11 @@ A router classifies each query first:
 | **Synthesis** | "how do Meadows and Senge disagree?" | Multi-document distillation retrieval + `contradicts` edges |
 | **Lexical** | "find the exact phrase 'stock and flow'" | Sparse/BM25 only |
 
+Beside the documents, `POST /search` returns `papers` (met on Discover) and `answers` (yours, saved
+from an earlier question with `POST /search/answers`). Digest papers may be cited by an answer;
+saved answers never are, or a mistake in one would cite itself. [QUALITY.md](QUALITY.md) says how
+to measure all of it.
+
 Classification is a cheap, cached call with a hard fallback to Discovery. The point is that the
 two most common questions — "remind me what this chapter said" and "find the exact wording" —
 never touch an embedding model.

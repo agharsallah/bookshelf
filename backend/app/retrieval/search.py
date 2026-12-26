@@ -7,6 +7,9 @@
   restricted to the documents the query names when it names two or more, and adds the
   idea graph's concept relations between the result documents (`relations`).
 
+Beside the documents, every search but an addressed or narrowed one also looks through the papers
+of your Discover digests (`digests`) and the answers you saved (`saved_answers`).
+
 Groups are ordered by their best hit; hits inside a group by score.
 """
 
@@ -14,7 +17,7 @@ import logging
 import time
 import uuid
 from collections import OrderedDict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from qdrant_client import QdrantClient
 from sqlmodel import Session, col, select
@@ -22,7 +25,7 @@ from sqlmodel import Session, col, select
 from app.core.config import get_settings
 from app.models import Artifact, Node
 from app.models.enums import ArtifactType, Review
-from app.retrieval import hybrid, lexical, relations, resolve
+from app.retrieval import digests, hybrid, lexical, relations, resolve, saved_answers
 from app.retrieval.collections import (
     QdrantUnavailableError,
     ensure_ready,
@@ -35,7 +38,9 @@ from app.retrieval.points import flatten_body
 from app.retrieval.refs import document_ref, load_refs, snippet
 from app.retrieval.router import QueryRouter, Route, is_lexical
 from app.schemas.search import (
+    AnswerHit,
     IndexState,
+    PaperHit,
     ResolvedAddress,
     SearchFilters,
     SearchGroup,
@@ -47,6 +52,7 @@ from app.services.render_markdown import body_blocks
 
 logger = logging.getLogger(__name__)
 
+SAVED_ANSWERS = 3
 # Addressed hits: the artifact a reader most likely wants first.
 _TYPE_ORDER = [
     ArtifactType.CHAPTER_DISTILLATION,
@@ -62,6 +68,7 @@ _TYPE_ORDER = [
 class SearchOutcome:
     route: Route
     response: SearchResponse
+    paper_evidence: list[digests.PaperEvidence] = field(default_factory=list)
 
 
 # --- Addressed ------------------------------------------------------------------------
@@ -219,6 +226,30 @@ def _vector_search(
         return [], "unavailable"
 
 
+# --- Beside the documents -------------------------------------------------------------
+
+
+def _beside(
+    session: Session, request: SearchRequest, route: Route, *, embedder: Embedder
+) -> tuple[list[PaperHit], list[digests.PaperEvidence], list[AnswerHit]]:
+    """Papers of your digests and answers you saved. None when the query names a place or the
+    search is narrowed to documents. A failure here costs these hits, not the search."""
+    filters = request.filters
+    narrowed = bool(filters.document_ids or filters.tags or filters.types or route.document_ids)
+    if route.intent == "addressed" or narrowed:
+        return [], [], []
+    exact = route.intent == "lexical"
+    query = route.phrase or request.query if exact else request.query
+    try:
+        papers, evidence = digests.search(session, query, embedder=embedder, exact=exact)
+        answers = saved_answers.find(session, query, limit=SAVED_ANSWERS)
+    except Exception:
+        session.rollback()
+        logger.exception("Digest papers and saved answers were not searched")
+        return [], [], []
+    return papers, evidence, answers
+
+
 # --- Entry point ----------------------------------------------------------------------
 
 
@@ -252,13 +283,16 @@ def run(
         if route.intent == "synthesis"
         else []
     )
+    papers, paper_evidence, answers = _beside(session, request, route, embedder=embedder)
     took_ms = int((time.perf_counter() - started) * 1000)
     response = SearchResponse(
         intent=route.intent,
         resolved=resolved,
         groups=groups,
+        papers=papers,
+        answers=answers,
         relations=edges,
         index_state=index_state,
         took_ms=took_ms,
     )
-    return SearchOutcome(route=route, response=response)
+    return SearchOutcome(route=route, response=response, paper_evidence=paper_evidence)

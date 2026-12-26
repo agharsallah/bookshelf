@@ -35,7 +35,6 @@ from app.retrieval.evidence import Evidence, gather, split_cite
 from app.retrieval.router import QueryRouter
 from app.schemas.search import (
     AnswerEvent,
-    CiteSource,
     ConceptRelation,
     ErrorEvent,
     SearchRequest,
@@ -48,7 +47,9 @@ PROMPT = """You answer questions from the reader's own library, using ONLY the e
 
 ## Method
 Read the distillations first (they are the reader's approved notes), then the passages
-(exact source text). Answer the question directly in 1-4 short paragraphs or a bullet list.
+(exact source text), then the digest papers (short summaries of papers the reader has met but
+may not have read; say "a paper from your digest" when you rest on one). Answer the question
+directly in 1-4 short paragraphs or a bullet list.
 Where documents disagree, say so and attribute each view.
 
 ## Hard rules
@@ -126,10 +127,7 @@ def synthesize(
     run = run_structured(runner, prompt, tier=Tier.DISTIL, validate=shape_problems)
     output = run.output
     dropped, kept = check_cites(output, evidence)
-    sources = {
-        key: CiteSource(document=evidence.valid[key][0], anchor=evidence.valid[key][1])
-        for key in sorted(kept)
-    }
+    sources = {key: evidence.valid[key] for key in sorted(kept)}
     return AnswerEvent(
         blocks=list(output.get("blocks", [])),
         sources=sources,
@@ -159,7 +157,7 @@ def stream(
             session, request, router=router, embedder=embedder, client=client, route=route
         )
         yield "hits", outcome.response
-        evidence = gather(session, outcome.response)
+        evidence = gather(session, outcome.response, outcome.paper_evidence)
         if not evidence.items:
             yield "error", ErrorEvent(code="no_evidence", message="Nothing in the library matches.")
             return

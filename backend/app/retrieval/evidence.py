@@ -11,18 +11,19 @@ scope anchors of the distillations, and the anchors those distillations already 
 """
 
 import uuid
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Any, Literal
 
 from sqlmodel import Session, col, select
 
 from app.models import Artifact, Node
 from app.models.enums import NodeKind
 from app.pipeline.bodies import leaf_spans
+from app.retrieval.digests import PaperEvidence, slug_of
 from app.retrieval.parts import parts_of
 from app.retrieval.points import node_text
-from app.schemas.search import DocumentRef, SearchResponse
+from app.schemas.search import CiteSource, DocumentRef, SearchResponse
 from app.services.render_markdown import body_blocks
 from app.services.sql import anchor_under
 
@@ -44,7 +45,7 @@ def split_cite(cite: str) -> tuple[str | None, str]:
 
 @dataclass(slots=True)
 class EvidenceItem:
-    kind: Literal["distillation", "passage"]
+    kind: Literal["distillation", "passage", "paper"]
     document: DocumentRef
     anchor: str | None
     label: str  # the bracketed key the prompt shows: `slug:anchor`, or `slug` for a book
@@ -55,10 +56,11 @@ class EvidenceItem:
 @dataclass(slots=True)
 class Evidence:
     items: list[EvidenceItem] = field(default_factory=list)
-    valid: dict[str, tuple[DocumentRef, str]] = field(default_factory=dict)
+    valid: dict[str, CiteSource] = field(default_factory=dict)
 
     def allow(self, document: DocumentRef, anchor: str) -> None:
-        self.valid.setdefault(qualify(document.slug, anchor), (document, anchor))
+        source = CiteSource(document=document, anchor=anchor)
+        self.valid.setdefault(qualify(document.slug, anchor), source)
 
     @property
     def documents(self) -> list[DocumentRef]:
@@ -143,9 +145,24 @@ def _add_passage(evidence: Evidence, document: DocumentRef, node: Node) -> None:
     evidence.allow(document, node.anchor)
 
 
-def gather(session: Session, response: SearchResponse) -> Evidence:
+def _add_papers(evidence: Evidence, papers: Sequence[PaperEvidence]) -> None:
+    for found in papers:
+        ref = found.ref
+        slug = slug_of(ref)
+        document = DocumentRef(id=ref.id, slug=slug, title=ref.title, authors=ref.authors)
+        key = qualify(slug, found.anchor)
+        evidence.items.append(
+            EvidenceItem("paper", document, found.anchor, key, found.detail, found.text)
+        )
+        evidence.valid[key] = CiteSource(document=None, anchor=None, paper=ref)
+
+
+def gather(
+    session: Session, response: SearchResponse, papers: Sequence[PaperEvidence] = ()
+) -> Evidence:
     """Load the text behind the hits: artifact bodies for distillations, node text for
-    blocks (a container hit, as in an addressed query, contributes its leaves)."""
+    blocks (a container hit, as in an addressed query, contributes its leaves), and what digests
+    said about `papers`."""
     evidence = Evidence()
     distillations = passages = 0
     for group in response.groups:
@@ -185,4 +202,5 @@ def gather(session: Session, response: SearchResponse) -> Evidence:
             for leaf in leaves[: MAX_PASSAGES - passages]:
                 _add_passage(evidence, doc, leaf)
                 passages += 1
+    _add_papers(evidence, papers)
     return evidence
