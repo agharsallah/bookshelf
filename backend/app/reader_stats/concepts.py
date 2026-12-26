@@ -8,7 +8,6 @@ import uuid
 from collections import defaultdict
 from dataclasses import dataclass, field
 
-from app.reader_stats.books import under
 from app.reader_stats.facts import Facts, MentionFact
 from app.schemas.reader_stats import ConceptRow
 
@@ -24,22 +23,31 @@ class _Tally:
     books: set[uuid.UUID] = field(default_factory=set)
 
 
-def _mentions(facts: Facts) -> dict[uuid.UUID, list[MentionFact]]:
-    out: dict[uuid.UUID, list[MentionFact]] = defaultdict(list)
+def _mentions(facts: Facts) -> dict[tuple[uuid.UUID, str], list[MentionFact]]:
+    """Mentions by the exact place they sit on."""
+    out: dict[tuple[uuid.UUID, str], list[MentionFact]] = defaultdict(list)
     for m in facts.mentions:
-        out[m.document_id].append(m)
+        out[(m.document_id, m.anchor)].append(m)
     return out
 
 
+def _at_or_above(anchor: str) -> list[str]:
+    """`ch01/s02/p003` → `ch01`, `ch01/s02`, `ch01/s02/p003`."""
+    parts = anchor.split("/")
+    return ["/".join(parts[:i]) for i in range(1, len(parts) + 1)]
+
+
 def concept_rows(facts: Facts, limit: int = 25) -> list[ConceptRow]:
-    by_doc = _mentions(facts)
+    by_place = _mentions(facts)
     tallies: dict[uuid.UUID, _Tally] = {}
 
     def hit(document_id: uuid.UUID, anchor: str) -> set[uuid.UUID]:
-        found = {m.concept_id for m in by_doc.get(document_id, ()) if under(anchor, m.anchor)}
-        for m in by_doc.get(document_id, ()):
-            if m.concept_id in found and m.concept_id not in tallies:
-                tallies[m.concept_id] = _Tally(m.name, m.kind)
+        found: set[uuid.UUID] = set()
+        for place in _at_or_above(anchor):
+            for m in by_place.get((document_id, place), ()):
+                found.add(m.concept_id)
+                if m.concept_id not in tallies:
+                    tallies[m.concept_id] = _Tally(m.name, m.kind)
         return found
 
     for minute in facts.minutes:
