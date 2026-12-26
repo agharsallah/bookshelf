@@ -103,6 +103,7 @@ def test_the_latest_approved_synthesis_is_served_with_its_sources(
         f"{a.slug}:ch01/p001": {
             "document": {"id": str(a.id), "slug": a.slug, "title": "A", "authors": []},
             "anchor": "ch01/p001",
+            "paper": None,
         }
     }
     assert client.get(f"{URL}/{made['id']}").json()["synthesis"]["version"] == 1

@@ -5,6 +5,7 @@ relevance score, lexical hits `ts_rank_cd`, addressed hits a fixed 1.0.
 """
 
 import uuid
+from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
@@ -86,6 +87,38 @@ class SearchGroup(BaseModel):
     hits: list[SearchHit]
 
 
+class PaperRef(BaseModel):
+    """A paper of a Discover digest."""
+
+    id: uuid.UUID
+    title: str
+    authors: list[str]
+    url: str | None
+
+
+class ExplanationHit(BaseModel):
+    id: uuid.UUID
+    title: str
+
+
+class PaperHit(BaseModel):
+    """A paper you met on Discover: delivered in a digest, saved or explained."""
+
+    paper: PaperRef
+    published_on: date
+    snippet: str
+    explanations: list[ExplanationHit]  # those that match
+
+
+class AnswerHit(BaseModel):
+    """An answer you saved."""
+
+    id: uuid.UUID
+    question: str
+    snippet: str
+    created_at: datetime
+
+
 class ConceptEnd(BaseModel):
     id: uuid.UUID
     canonical: str
@@ -109,6 +142,14 @@ class SearchResponse(BaseModel):
     intent: Intent
     resolved: ResolvedAddress | None = None
     groups: list[SearchGroup]
+    papers: list[PaperHit] = Field(
+        default_factory=list,
+        description="Papers of your digests. None with filters, which are about documents, nor "
+        "for an addressed query.",
+    )
+    answers: list[AnswerHit] = Field(
+        default_factory=list, description="Answers you saved to questions like this one."
+    )
     relations: list[ConceptRelation] = Field(
         default_factory=list,
         description="Synthesis only: contradicts / supports / extends edges between concepts "
@@ -133,10 +174,12 @@ class StatusEvent(BaseModel):
 
 
 class CiteSource(BaseModel):
-    """What one qualified cite (`<slug>:<anchor>`) points at."""
+    """What one qualified cite (`<slug>:<anchor>`) points at: a passage of a document, or a
+    paper of a digest (then `document` and `anchor` are null)."""
 
-    document: DocumentRef
-    anchor: str
+    document: DocumentRef | None
+    anchor: str | None
+    paper: PaperRef | None = None
 
 
 class AnswerEvent(BaseModel):
