@@ -1,5 +1,6 @@
 """Copying one database into another: a mirror or an append, all or nothing."""
 
+import uuid
 from datetime import UTC, datetime
 
 import psycopg
@@ -185,6 +186,25 @@ def test_append_twice_adds_nothing_the_second_time(session, main_db, peer):
 
     assert sum(again.values()) == 0
     assert count(peer, "activity_minutes") == 1  # matched by its unique key, not its id
+
+
+def test_append_leaves_papers_both_sides_discovered_alone(session, main_db, peer):
+    for conn, number in ((main_db, 1), (peer, 2)):
+        paper = uuid.UUID(int=number)
+        conn.execute(
+            "insert into discovery_papers (id, arxiv_id, title, title_key, published_on) "
+            "values (%s, '2612.00001', 'T', 't', '2026-12-20')", (paper,)
+        )  # fmt: skip
+        conn.execute(
+            "insert into discovery_signals (paper_id, source, observed_on, upvotes) "
+            "values (%s, 'huggingface', '2026-12-22', 3)", (paper,)
+        )  # fmt: skip
+    make_document(session, title="New on main")
+
+    added = sync.append_missing(main_db, peer)
+
+    assert added["documents"] == 1 and "discovery_papers" not in added
+    assert count(peer, "discovery_papers") == 1
 
 
 def test_append_refuses_rows_pointing_at_a_document_made_on_both_sides(session, main_db, peer):

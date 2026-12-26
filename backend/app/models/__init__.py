@@ -5,6 +5,18 @@ from app.models.app_settings import AppSettings
 from app.models.artifact import Artifact
 from app.models.build import Build, BuildPlanRecord
 from app.models.collection import Collection, CollectionMember
+from app.models.discovery import (
+    DiscoveryAnswer,
+    DiscoveryCard,
+    DiscoveryExplanation,
+    DiscoveryFeedback,
+    DiscoveryPaper,
+    DiscoveryPick,
+    DiscoveryProfile,
+    DiscoveryReport,
+    DiscoveryRun,
+    DiscoverySignal,
+)
 from app.models.document import Document, Node
 from app.models.graph import Concept, Edge, node_ref
 from app.models.job import Job
@@ -35,6 +47,16 @@ __all__ = [
     "Collection",
     "CollectionMember",
     "Concept",
+    "DiscoveryAnswer",
+    "DiscoveryCard",
+    "DiscoveryExplanation",
+    "DiscoveryFeedback",
+    "DiscoveryPaper",
+    "DiscoveryPick",
+    "DiscoveryProfile",
+    "DiscoveryReport",
+    "DiscoveryRun",
+    "DiscoverySignal",
     "Document",
     "Edge",
     "Feed",
