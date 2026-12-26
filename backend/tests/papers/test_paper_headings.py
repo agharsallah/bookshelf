@@ -105,6 +105,24 @@ def test_a_skipped_number_is_accepted_but_counted_as_a_gap():
     assert (found.top_numbers, found.gaps) == ([1, 3, 4], 1)
 
 
+def test_a_numbered_section_with_a_known_name_keeps_its_place_in_the_numbering():
+    p = Page()
+    items = [
+        _heading(p, "Abstract"),
+        _heading(p, "1 Introduction"),
+        _heading(p, "2 Limitations"),
+        _heading(p, "3 Results"),
+        _heading(p, "3.1 Limitations", 10.5),
+        _heading(p, "4 References"),
+    ]
+
+    found = detect_paper_headings(items, BODY)
+
+    assert (found.top_numbers, found.gaps) == ([1, 2, 3, 4], 0)
+    assert (2, "3.1 Limitations") in _outline(items)
+    assert confidence(found)[0]
+
+
 def test_the_title_is_the_largest_type_on_page_one_and_not_a_heading():
     p = Page()
     items = [

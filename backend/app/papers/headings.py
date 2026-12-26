@@ -134,12 +134,15 @@ class _Walk:
     def level(self, index: int, block: Block) -> int | None:
         """The heading level of an emphasized block, or None when it is not a heading."""
         text = block.text.strip()
-        if sections.is_named(text):
-            return 1
         before_abstract = self.abstract_at is not None and index < self.abstract_at
         num = sections.numbering(text, lettered=self.in_appendix)
         if num is not None and not before_abstract and _short_title(num.title):
-            return self._numbered(num)
+            # Before the names: `7 Limitations` is section 7 and `5.2 Limitations` is in 5.
+            numbered = self._numbered(num)
+            if numbered is not None:
+                return numbered
+        if sections.is_named(text):
+            return 1
         if num is None and self.started and self.result.top_numbers and self._section_sized(block):
             return 1 if self.after_last_numbered else None
         return None
