@@ -7,6 +7,14 @@ from typing import Any
 from sqlalchemy import ColumnElement, Text, Uuid, cast, func, or_, select, tuple_
 from sqlalchemy.dialects.postgresql import ARRAY
 
+# Share (0 to 1) of the lexemes of `:q` that the tsvector `{words}` holds; null when `:q` has
+# none. Ranking by it puts a text with more of the question's words first, however short it is.
+WORD_SHARE = (
+    "(select avg((({words}) @@ quote_literal(l)::tsquery)::int) "
+    "from unnest(tsvector_to_array(to_tsvector('english', :q))) l)"
+)
+
+
 def escape_like(value: str) -> str:
     """Escape `%`, `_` and `\\` so user input matches literally inside a LIKE pattern."""
     return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")

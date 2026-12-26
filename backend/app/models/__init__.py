@@ -35,6 +35,7 @@ from app.models.paper import (
 from app.models.pill import Feed, Pill, PillEvent, PillSession
 from app.models.reading import ReadingPosition
 from app.models.recall import Recall, RecallGrade, ReviewItem, ReviewLog
+from app.models.saved_answer import SavedAnswer
 from app.models.worker import WorkerRow
 
 __all__ = [
@@ -79,6 +80,7 @@ __all__ = [
     "RecallGrade",
     "ReviewItem",
     "ReviewLog",
+    "SavedAnswer",
     "WorkerRow",
     "node_ref",
 ]
