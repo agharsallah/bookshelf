@@ -236,6 +236,7 @@ pnpm lint
 | [**Scientific Papers (`docs/PAPERS.md`)**](docs/PAPERS.md) | Dedicated paper pipeline, claim extraction, cross-paper comparisons & ratings |
 | [**Paper Builds (`docs/BUILDS.md`)**](docs/BUILDS.md) | Turning papers into runnable git repositories with [`agents/`](agents/README.md) |
 | [**Discover (`docs/DISCOVERY.md`)**](docs/DISCOVERY.md) | A daily digest of new and well-cited AI papers, never the same one twice, with explanations, drawings and reviews on demand |
+| [**Quality (`docs/QUALITY.md`)**](docs/QUALITY.md) | Test questions for search and answers, and what you marked as wrong |
 | [**Pills (`docs/PILLS.md`)**](docs/PILLS.md) | Bite-sized cited learning feed harvested from your shelf |
 | [**Job Queue (`docs/QUEUE.md`)**](docs/QUEUE.md) | Background workers, concurrency, retries & live SSE streaming |
 | [**Backend (`backend/README.md`)**](backend/README.md) | API endpoints, worker flags, audio narration & CLI commands |

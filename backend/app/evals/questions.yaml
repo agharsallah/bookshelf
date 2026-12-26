@@ -1,0 +1,197 @@
+# Real questions about the papers on the shelf, with what a good result holds (docs/QUALITY.md).
+#
+#   documents  slugs; finding any one of them is right
+#   passages   anchors in them that hold the answer; a hit at, above or below one counts
+#   facts      what a right answer says: each line lists wordings, any one of which will do
+#   refuse     true: the shelf does not say, and a good answer admits it
+#
+# Written in a reader's words, not the paper's. Add the questions your own search got wrong: they
+# are worth more than any other. A question about a document you do not have is left out of a run.
+
+- id: attention-cost
+  question: How long did the original Transformer take to train for English to French?
+  documents: [attention-is-all-you-need]
+  passages: [ch01]
+  facts:
+    - ["3.5 days", "three and a half days"]
+- id: positional-encodings
+  question: Do learned position embeddings work better than sine waves?
+  documents: [attention-is-all-you-need]
+  passages: [ch04]
+  facts:
+    - ["nearly identical", "almost identical", "about the same", "no real difference", "similar"]
+- id: bert-squad
+  question: How much does BERT lose on SQuAD without the extra TriviaQA data?
+  documents: [bert]
+  passages: [ch05]
+  facts:
+    - ["0.1", "0.4"]
+- id: cot-dots
+  question: Is chain of thought only helping because the model gets more tokens to compute with?
+  documents: [chain-of-thought-prompting-elicits-reasoning-in-large-language-models]
+  passages: [ch04/s03]
+  facts:
+    - ["dots", "variable compute"]
+    - ["baseline", "no better", "about the same"]
+- id: ppo-clip
+  question: Which clipping value worked best for PPO?
+  documents: [proximal-policy-optimization-algorithms]
+  passages: [ch07/s01]
+  facts:
+    - ["0.2"]
+- id: dpo-ppo-summaries
+  question: Does DPO beat PPO on summarisation according to human raters?
+  documents: [direct-preference-optimization-your-language-model-is-secretly-a-reward-model]
+  passages: [ch07/s02]
+  facts:
+    - ["58%", "58 %", "58 percent"]
+- id: qlora-memory
+  question: How can I fine-tune a 65B model on one GPU?
+  documents: [qlora-efficient-finetuning-of-quantized-llms]
+  passages: [ch01]
+  facts:
+    - ["4-bit", "4 bit"]
+    - ["48"]
+- id: qlora-layers
+  question: Is it enough to put LoRA adapters on the attention layers?
+  documents: [qlora-efficient-finetuning-of-quantized-llms, lora-low-rank-adaptation-of-large-language-models]
+  passages: [ch05, ch04, ch07]
+  facts:
+    - ["all linear", "every linear", "all layers"]
+- id: dapo-overlong
+  question: What do I do with truncated samples during reinforcement learning?
+  documents: [dapo-an-open-source-llm-reinforcement-learning-system-at-scale]
+  passages: [ch03]
+  facts:
+    - ["mask", "filter"]
+- id: react-hallucination
+  question: Why does looking things up reduce hallucination compared to reasoning alone?
+  documents: [react-synergizing-reasoning-and-acting-in-language-models]
+  passages: [ch03]
+  facts:
+    - ["6%", "14%", "56%", "0%"]
+- id: react-small-models
+  question: Does ReAct prompting work with small models?
+  documents: [react-synergizing-reasoning-and-acting-in-language-models, fireact-toward-language-agent-fine-tuning]
+  passages: [ch03, ch05]
+  facts:
+    - ["finetun", "fine-tun"]
+- id: fireact-noise
+  question: How do agents cope when the search tool returns nothing or rubbish?
+  documents: [fireact-toward-language-agent-fine-tuning]
+  passages: [ch05/s03]
+  facts:
+    - ["14.2", "33.8", "less"]
+- id: reflexion-boost
+  question: What does self-reflection add on top of just remembering past attempts?
+  documents: [reflexion-language-agents-with-verbal-reinforcement-learning]
+  passages: [ch05/s02]
+  facts:
+    - ["8%", "8 %"]
+- id: dense-vs-bm25
+  question: When does keyword search beat a learned retriever?
+  documents: [latent-retrieval-for-weakly-supervised-open-domain-question-answering]
+  passages: [ch09]
+  facts:
+    - ["already know", "SQuAD", "TriviaQA"]
+- id: agentless-localization
+  question: Should I find files with embeddings or by asking the model?
+  documents: [agentless-demystifying-llm-based-software-engineering-agents]
+  passages: [ch06]
+  facts:
+    - ["81.67", "combin", "both"]
+- id: autocoderover-tokens
+  question: How much cheaper is AutoCodeRover than SWE-agent per task?
+  documents: [autocoderover-autonomous-program-improvement]
+  passages: [ch07]
+  facts:
+    - ["0.43", "37k", "37,000"]
+- id: codemonkeys-context
+  question: How do they fit a whole code base into the context window at reasonable cost?
+  documents: [codemonkeys-scaling-test-time-compute-for-software-engineering]
+  passages: [ch02/s01]
+  facts:
+    - ["scan", "rank"]
+- id: observation-masking
+  question: Is summarising an agent's history better than simply hiding old tool output?
+  documents: [the-complexity-trap-simple-observation-masking-is-as-efficient-as-llm-summarizat]
+  passages: []
+  facts:
+    - ["mask"]
+- id: context-tool
+  question: What happens when an agent manages its own context as a tool?
+  documents: [context-as-a-tool-context-management-for-long-horizon-swe-agents]
+  passages: [ch01, ch04]
+  facts:
+    - ["57.6"]
+- id: dgm-dips
+  question: Why keep worse versions of an agent around while it improves itself?
+  documents: [darwin-godel-machine-open-ended-evolution-of-self-improving-agents]
+  passages: [ch04]
+  facts:
+    - ["open-ended", "stepping", "dip", "later", "ancestor"]
+- id: sica-score
+  question: How far did the self-improving agent get on SWE-bench Verified?
+  documents: [a-self-improving-coding-agent]
+  passages: [ch01, ch05]
+  facts:
+    - ["53%", "53 %"]
+- id: swe-agent-linting
+  question: Does a linter in the edit command matter for a coding agent?
+  documents: [swe-agent-agent-computer-interfaces-enable-automated-software-engineering]
+  passages: [ch06/s01]
+  facts:
+    - ["15.0", "15%", "18.0", "18%"]
+- id: swe-agent-search
+  question: Why can a search tool make an agent worse?
+  documents: [swe-agent-agent-computer-interfaces-enable-automated-software-engineering]
+  passages: [ch06/s01]
+  facts:
+    - ["12.0", "iterative", "one by one", "every match"]
+- id: swebench-first-results
+  question: What share of issues could the first models solve on SWE-bench?
+  documents: [swe-bench-can-language-models-resolve-real-world-github-issues]
+  passages: [fm01, ch04, ch05]
+  facts:
+    - ["1.96"]
+- id: synthetic-issues
+  question: Are synthetic issue descriptions as good as real ones for training?
+  documents: [r2e-gym-procedural-environments-and-hybrid-verifiers-for-scaling-open-weights-sw]
+  passages: [ch04/s01]
+  facts:
+    - ["27.8", "28.0", "nearly identical"]
+- id: on-policy-swe-gym
+  question: Did training an agent on its own trajectories help in SWE-Gym?
+  documents: [training-software-engineering-agents-and-verifiers-with-swe-gym]
+  passages: [ch05/s02]
+  facts:
+    - ["did not", "does not", "lower", "worse", "decreas"]
+- id: code-graph-cost
+  question: What does a repository graph cost an agent in extra tokens?
+  documents: [repograph-enhancing-ai-software-engineering-with-repository-level-code-graph]
+  passages: [ch04/s02]
+  facts:
+    - ["0.13", "0.18"]
+- id: code-actions
+  question: Should an agent act by writing code instead of JSON?
+  documents: [executable-code-actions-elicit-better-llm-agents]
+  passages: [ch01, ch02]
+  facts:
+    - ["20%", "20.7", "30%"]
+- id: git-peeking
+  question: Can an agent cheat on SWE-bench by reading the git history?
+  documents: [swe-lego-pushing-the-limits-of-supervised-fine-tuning-for-software-issue-resolvi]
+  passages: [ch03/s03]
+  facts:
+    - ["golden patch", "gold patch", "future commit", "history"]
+- id: exact-phrase
+  question: '"soft overlong punishment"'
+  documents: [dapo-an-open-source-llm-reinforcement-learning-system-at-scale]
+  passages: [ch03, ch04]
+  facts: []
+- id: not-here-vision
+  question: What do my papers say about training image diffusion models?
+  refuse: true
+- id: not-here-price
+  question: How much does a GPT-5 subscription cost per month?
+  refuse: true
