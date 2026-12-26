@@ -239,5 +239,6 @@ pnpm lint
 | [**Job Queue (`docs/QUEUE.md`)**](docs/QUEUE.md) | Background workers, concurrency, retries & live SSE streaming |
 | [**Backend (`backend/README.md`)**](backend/README.md) | API endpoints, worker flags, audio narration & CLI commands |
 | [**Skills (`skills/README.md`)**](skills/README.md) | Authoring distillation skills, and how Claude or Cursor runs them |
+| [**Private deployment (`docs/DEPLOY.md`)**](docs/DEPLOY.md) | bookshelf.ionloft.com: deploy, what runs on the server and what on your computer |
 | [**Read-Only Demo (`docs/DEMO.md`)**](docs/DEMO.md) | Deploying a public read-only showcase on Render + Vercel |
 

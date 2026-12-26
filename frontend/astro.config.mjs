@@ -6,8 +6,18 @@ import node from '@astrojs/node';
 import vercel from '@astrojs/vercel';
 import { cacheVercel } from '@astrojs/vercel/cache';
 
+// The server deploy (docs/DEPLOY.md) builds with SITE_HOST=<public host>. Behind its HTTPS
+// proxy Astro then trusts X-Forwarded-Proto for that host, which its own origin check on
+// writes needs. The dependencies are bundled, so dist/ runs without node_modules.
+const siteHost = process.env.SITE_HOST;
+
 // https://astro.build/config
 export default defineConfig({
+  ...(siteHost && {
+    security: { allowedDomains: [{ hostname: siteHost, protocol: 'https' }] },
+    vite: { ssr: { noExternal: true } },
+  }),
+
   env: {
     schema: {
       PUBLIC_APP_NAME: envField.string({
