@@ -190,6 +190,9 @@ frontpage · refparse · citations · grobid · structure`):
   itself (≥ 3 top-level sections numbered 1…n without gaps, Abstract and References found);
   the parse result carries a warning saying so. Otherwise it waits for a person, as books do.
   With an embedded outline and unproven detection, the embedded outline is used.
+- **Figures end at their clip** (`parse.pdf.mupdf.drawings`): MuPDF reports a vector path's
+  full extent even where the PDF clips it, and an embedded figure's white background is often
+  page-sized. Drawings are cut to their clip, or that figure would swallow the page's text.
 - **Bibliography blocks** (`papers.refblocks`): under the references heading, PDF lines are
   regrouped into one paragraph per entry (`[n]` markers, else the hanging indent, across
   columns and pages), tagged `meta.reference = true`; `refparse` takes those as entries.

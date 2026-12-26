@@ -18,6 +18,7 @@ from tests.pipeline.parse.builders import (
     TABLE_HEADER,
     TABLE_ROWS,
     boxed_diagram_pdf,
+    clipped_figure_pdf,
     decorated_text_pdf,
     diagram_pdf,
     figure_with_grid_pdf,
@@ -132,6 +133,19 @@ def test_vector_drawing_cluster_becomes_a_figure_that_swallows_its_labels(tmp_pa
     assert (tmp_path / figure.meta["image_path"]).is_file()
     assert [p.text for p in of_kind(parsed, NodeKind.PARAGRAPH)] == [
         "The diagram below shows a reinforcing loop."
+    ]
+
+
+def test_a_figure_ends_at_its_clip_and_leaves_the_text_below_it(tmp_path: Path):
+    path = clipped_figure_pdf(tmp_path / "c.pdf")
+    parsed = parse_pdf(path, slug="c", media_dir=tmp_path)
+
+    [figure] = of_kind(parsed, NodeKind.FIGURE)
+    assert figure.meta["caption"] == "Figure 1: Two boxes in a frame"
+    assert figure.meta["bbox"][3] <= 200  # the frame's bottom edge
+    assert "Chapter 2 Background" in [n.heading for n in parsed.walk()]
+    assert [p.text for p in of_kind(parsed, NodeKind.PARAGRAPH)] == [
+        "This paragraph sits well below the figure."
     ]
 
 

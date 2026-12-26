@@ -14,7 +14,7 @@ from typing import Any
 import pymupdf
 
 from app.pipeline.parse.model import Bbox
-from app.pipeline.parse.pdf.geometry import rounded
+from app.pipeline.parse.pdf.geometry import clip, intersects, rounded
 
 pymupdf.no_recommend_layout()  # find_tables() otherwise prints an ad to stdout
 
@@ -74,10 +74,29 @@ def tables(page: pymupdf.Page) -> list[Table]:
 
 
 def drawings(page: pymupdf.Page) -> list[Drawing]:
+    """The page's vector drawings, each cut to the part its clip lets show.
+
+    MuPDF reports a path's full extent even when a clip hides most of it. An embedded
+    figure often carries a white background far larger than its frame; unclipped, that one
+    rectangle covers the page and the figure swallows the text around it."""
     out = []
-    for path in page.get_drawings():
-        items = path.get("items") or []
+    clips: list[tuple[int, Bbox]] = []  # the clips open here, outermost first: (level, area)
+    for path in page.get_drawings(extended=True):
+        level = path["level"]
+        while clips and clips[-1][0] >= level:
+            clips.pop()
+        if path["type"] == "clip":
+            area = rounded(path["scissor"])
+            clips.append((level, clip(area, clips[-1][1]) if clips else area))
+            continue
+        if path["type"] == "group":
+            continue
         rect = rounded(path["rect"])
+        if clips:
+            if not intersects(rect, clips[-1][1]):
+                continue  # hidden altogether
+            rect = clip(rect, clips[-1][1])
+        items = path.get("items") or []
         painted = path.get("fill") is not None or path.get("color") is not None
         box = len(items) == 1 and items[0][0] in ("re", "qu") and painted
         out.append(Drawing(bbox=rect, items=len(items), box=box))

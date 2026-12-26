@@ -103,6 +103,26 @@ def diagram_pdf(path: Path) -> Path:
     return path
 
 
+def clipped_figure_pdf(path: Path) -> Path:
+    """An embedded figure as drawing tools export it: a white background nearly the size of
+    the page, clipped to the figure's frame. Text and a heading follow below the frame."""
+    art = pymupdf.open()
+    canvas = art.new_page(width=600, height=780)
+    canvas.draw_rect(pymupdf.Rect(5, 5, 555, 720), color=None, fill=(1, 1, 1))
+    canvas.draw_rect(pymupdf.Rect(60, 40, 180, 100), color=(0, 0, 0))
+    canvas.draw_rect(pymupdf.Rect(300, 40, 420, 100), color=(0, 0, 0))
+    canvas.draw_line((180, 70), (300, 70), color=(0, 0, 0))
+    doc = pymupdf.open()
+    page = doc.new_page()
+    frame = pymupdf.Rect(60, 60, 540, 200)
+    page.show_pdf_page(frame, art, 0, clip=pymupdf.Rect(0, 0, 480, 140))
+    _text(page, 72, 225, "Figure 1: Two boxes in a frame", 10)
+    _text(page, 72, 300, "Chapter 2 Background", 20, fontname="hebo")
+    _text(page, 72, 330, "This paragraph sits well below the figure.")
+    doc.save(path)
+    return path
+
+
 def sparse_grid_pdf(path: Path) -> Path:
     """A diagram drawn on a ruled grid (a model architecture of stacked token boxes): a 5x6
     ruled grid with a label in only a few cells, captioned as a figure."""
