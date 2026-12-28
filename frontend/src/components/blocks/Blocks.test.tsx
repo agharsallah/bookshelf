@@ -121,6 +121,7 @@ describe('<Blocks> renders each block type', () => {
   });
 
   it('diagram as a text version, then the Mermaid drawing once rendered', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined); // happy-dom's never reports: draw at once
     const { container } = renderOne({
       type: 'diagram',
       nodes: [

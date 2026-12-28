@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NOW_PLAYING_ATTR, NowPlayingBar } from './NowPlayingBar';
 import { NowPlaying, type Track } from './nowPlaying';
+import { PLAYING_EVENT } from './playing-event';
 
 const TRACK: Track = { src: '/a.mp3', title: 'Stocks and flows', bookTitle: 'Thinking in Systems', sections: [], duration: 120, storageKey: 'k:a', href: '/documents/tis/read/ch01' };
 
@@ -66,5 +67,15 @@ describe('NowPlayingBar', () => {
     expect(screen.queryByRole('complementary', { name: 'Now playing' })).toBeNull();
     expect(player.getState().track).toBeNull();
     expect(document.documentElement.hasAttribute(NOW_PLAYING_ATTR)).toBe(false);
+  });
+
+  it('says when something first plays, which is what brings the bar in', () => {
+    const played = vi.fn();
+    window.addEventListener(PLAYING_EVENT, played);
+    player.load(TRACK);
+    expect(played).not.toHaveBeenCalled();
+    player.play();
+    expect(played).toHaveBeenCalledOnce();
+    window.removeEventListener(PLAYING_EVENT, played);
   });
 });

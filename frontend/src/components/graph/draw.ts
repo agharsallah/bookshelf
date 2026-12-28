@@ -188,34 +188,89 @@ function terminal(ctx: CanvasRenderingContext2D, edge: AnyEdge, a: Point, c: Poi
   ctx.restore();
 }
 
+/** Lines stroked in one go: the map draws thousands a frame, most of them alike. */
+const BATCH = 48;
+
+/** A line with its ends found and its full look worked out, so a frame only has to draw it. */
+interface Line {
+  edge: AnyEdge;
+  a: SimNode;
+  b: SimNode;
+  /** Its opacity when nothing dims it. Weak lines recede: a passing mention should not drown out a typed link. */
+  opacity: number;
+  width: number;
+  /** Lines with the same look share a path. */
+  look: string;
+}
+
+const linesOf = new WeakMap<Layout, { model: AnyModel; lines: Line[] }>();
+
+const lookOf = (edge: AnyEdge, opacity: number, width: number) => `${edge.relation}|${edge.status}|${opacity.toFixed(2)}|${width.toFixed(1)}`;
+
+/** The model's lines in drawing order, weakest first; ends are the layout's own nodes, which move. */
+function drawnLines({ layout, model }: Scene): Line[] {
+  const known = linesOf.get(layout);
+  if (known?.model === model) return known.lines;
+  const strongest = model.strongest || 1;
+  const lines = model.edges.flatMap((edge): Line[] => {
+    const a = layout.byId.get(edge.source);
+    const b = layout.byId.get(edge.target);
+    if (!a || !b) return [];
+    const opacity = EDGE_ALPHA * (0.45 + 0.55 * Math.sqrt(Math.min(1, edge.strength / strongest)));
+    const width = edgeWidth(edge.strength, model.strongest);
+    return [{ edge, a, b, opacity, width, look: lookOf(edge, opacity, width) }];
+  });
+  lines.reverse();
+  linesOf.set(layout, { model, lines });
+  return lines;
+}
+
 function drawEdges(ctx: CanvasRenderingContext2D, s: Scene) {
   const k = s.cam.k;
-  for (const edge of [...s.model.edges].reverse()) {
-    const a = s.layout.byId.get(edge.source);
-    const b = s.layout.byId.get(edge.target);
-    if (!a || !b) continue;
+  // A run of lines of one look is a single path. Marks at the line ends wait for their run.
+  let look = '';
+  let run = 0;
+  let marks: (() => void)[] = [];
+  const stroke = () => {
+    if (run === 0) return;
+    ctx.stroke();
+    for (const mark of marks) mark();
+    marks = [];
+    run = 0;
+  };
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (const line of drawnLines(s)) {
+    const { edge, a, b } = line;
     const selected = s.selected?.kind === 'edge' && s.selected.id === edge.id;
-    const hovered = s.hoverEdge === edge.id;
+    const picked = selected || s.hoverEdge === edge.id;
     const hover = s.lit === null || (s.lit.has(edge.source) && s.lit.has(edge.target)) ? 1 : 0;
-    const level = selected || hovered ? 1 : Math.min(hover, lensLevel(s, 'edges', edge.id));
-    const dim = level < 0.5;
-    // Weak lines recede: a passing mention should not drown out a typed link.
-    const full = EDGE_ALPHA * (0.45 + 0.55 * Math.sqrt(Math.min(1, edge.strength / (s.model.strongest || 1))));
-    const color = alpha(s.palette.relations[edge.relation], selected || hovered ? 1 : mix(DIM_EDGE, full, level));
+    const level = picked ? 1 : Math.min(hover, lensLevel(s, 'edges', edge.id));
+    const plain = level === 1 && !picked;
+    const opacity = plain ? line.opacity : picked ? 1 : mix(DIM_EDGE, line.opacity, level);
+    const width = line.width + (picked ? 1 : 0);
+    const next = plain ? line.look : lookOf(edge, opacity, width);
+    if (next !== look || run === BATCH) {
+      stroke();
+      if (next !== look) {
+        ctx.strokeStyle = alpha(s.palette.relations[edge.relation], opacity);
+        ctx.lineWidth = width / k;
+        ctx.setLineDash((edge.status === 'proposed' ? PROPOSED_DASH : LINK_STYLES[edge.relation].dash).map((d) => d / k));
+        look = next;
+      }
+      ctx.beginPath();
+    }
     const c = controlPoint(a, b, edge.lane);
-    const style = LINK_STYLES[edge.relation];
-    ctx.save();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = (edgeWidth(edge.strength, s.model.strongest) + (selected || hovered ? 1 : 0)) / k;
-    ctx.setLineDash((edge.status === 'proposed' ? PROPOSED_DASH : style.dash).map((d) => d / k));
-    ctx.lineCap = 'round';
-    ctx.beginPath();
     ctx.moveTo(a.x, a.y);
     ctx.quadraticCurveTo(c.x, c.y, b.x, b.y);
-    ctx.stroke();
-    ctx.restore();
-    if (!dim || selected) terminal(ctx, edge, a, c, b, b, k, color);
+    run += 1;
+    if ((level >= 0.5 || selected) && LINK_STYLES[edge.relation].terminal !== 'none') {
+      const color = alpha(s.palette.relations[edge.relation], opacity);
+      marks.push(() => terminal(ctx, edge, a, c, b, b, k, color));
+    }
   }
+  stroke();
+  ctx.restore();
 }
 
 /** The path in the highlighter's hand: each hop drawn in turn, a dot at its head. */

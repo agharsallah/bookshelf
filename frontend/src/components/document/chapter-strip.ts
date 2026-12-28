@@ -4,7 +4,7 @@
  */
 import type { ReadingPosition, TreeNode } from '../../lib/api/types/documents';
 import { anchorLabel } from '../../lib/anchors';
-import { isFinished } from '../../lib/documents/reading';
+import { isFinished, percent } from '../../lib/documents/reading';
 import { inCollection } from '../collections/path';
 
 export interface StripSegment {
@@ -49,4 +49,14 @@ export function stripSegments(
       front: Boolean(unit.meta.front_matter),
     };
   });
+}
+
+/** What pointing at a segment says. */
+export function segmentTitle({ title, progress }: Pick<StripSegment, 'title' | 'progress'>): string {
+  return `${title}${progress > 0 ? `, ${percent(progress)}% read` : ''}`;
+}
+
+/** What a screen reader says of it: also whether it is finished, and where you are. */
+export function segmentText(s: StripSegment): string {
+  return `${s.finished ? `${s.title}, read` : segmentTitle(s)}${s.current ? ', you are here' : ''}`;
 }

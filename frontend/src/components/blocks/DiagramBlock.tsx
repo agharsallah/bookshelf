@@ -1,12 +1,13 @@
 /**
  * Flows and systems as Mermaid. Server output is the text version (every node and
  * edge as a list), which is also what screen readers get. In the browser Mermaid is
- * lazy-loaded only when a diagram is on the page and re-rendered on theme change.
+ * lazy-loaded once a diagram is near the screen, and re-rendered on theme change.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DiagramBlock as Diagram } from '../../lib/contract';
 import { renderDiagram, toMermaid } from '../../lib/mermaid';
 import { THEME_CHANGE_EVENT } from '../../lib/theme';
+import { whenNear } from '../../lib/when-near';
 import { BlockFigure } from './BlockFigure';
 import styles from './Diagram.module.css';
 
@@ -41,6 +42,7 @@ function TextVersion({ block }: { block: Diagram }) {
 export function DiagramBlock({ block }: { block: Diagram }) {
   const source = useMemo(() => toMermaid(block), [block]);
   const [svg, setSvg] = useState<string | null>(null);
+  const text = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -53,10 +55,15 @@ export function DiagramBlock({ block }: { block: Diagram }) {
           // The text version stays visible.
         });
     };
-    render();
-    window.addEventListener(THEME_CHANGE_EVENT, render);
+    const start = () => {
+      render();
+      window.addEventListener(THEME_CHANGE_EVENT, render);
+    };
+    // Watched by its text version: the canvas is hidden until it is drawn.
+    const callOff = text.current ? whenNear(text.current, start) : undefined;
     return () => {
       cancelled = true;
+      callOff?.();
       window.removeEventListener(THEME_CHANGE_EVENT, render);
     };
   }, [source]);
@@ -74,7 +81,7 @@ export function DiagramBlock({ block }: { block: Diagram }) {
         aria-hidden="true"
         dangerouslySetInnerHTML={svg ? { __html: svg } : undefined}
       />
-      <div className={styles.fallback}>
+      <div ref={text} className={styles.fallback}>
         <TextVersion block={block} />
       </div>
     </BlockFigure>

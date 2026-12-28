@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { positionsOf, settle } from '../graph/layout';
 import { ids, shelf } from './fixtures';
 import { DEFAULT_LENS } from './lens';
-import { atlasKit, atlasRadius, bookHomes, createAtlasLayout, fitAll, homesOf } from './layout';
+import { atlasKit } from './kit';
+import { atlasRadius, bookHomes, createAtlasLayout, fitAll, homesOf } from './layout';
 import { buildAtlasModel, indexAtlas } from './model';
 
 const model = buildAtlasModel(indexAtlas(shelf()), DEFAULT_LENS).model;

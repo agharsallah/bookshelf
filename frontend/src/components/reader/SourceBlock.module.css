@@ -9,9 +9,11 @@
   border-radius: var(--radius-s);
   background-clip: content-box;
   scroll-margin-block: 7rem 3rem;
-  /* Long chapters: skip layout and paint for blocks far off-screen. */
+  /* Long chapters: skip layout and paint for blocks far off-screen. The room kept for one is
+     worked out from its length (`roomFor`), or the page would grow under you as you arrive. */
+  --lines: calc(var(--chars, 130) / var(--line-chars, 58) + 0.4);
   content-visibility: auto;
-  contain-intrinsic-size: auto 5rem;
+  contain-intrinsic-size: auto calc(var(--lines) * var(--reader-size, 1rem) * var(--reader-leading, 1.6) + 0.2rem);
 }
 
 .block + .block {
@@ -20,7 +22,17 @@
 
 .block[data-kind='section'] {
   margin-block-start: var(--space-7);
-  contain-intrinsic-size: auto 3rem;
+  contain-intrinsic-size: auto 2rem;
+}
+
+.block[data-kind='figure'] {
+  contain-intrinsic-size: auto 16rem;
+}
+
+@media (max-width: 40rem) {
+  .block {
+    --line-chars: 42;
+  }
 }
 
 .block:focus {

@@ -236,7 +236,6 @@ export function wireFilters(root: HTMLElement): Render | null {
     render();
   };
 
-  form.querySelector<HTMLElement>('[data-apply]')?.setAttribute('hidden', '');
   // Typing waits for a pause; a picked option applies at once.
   form.addEventListener('input', (event) => {
     if (!(event.target instanceof HTMLSelectElement)) later();

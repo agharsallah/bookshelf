@@ -75,7 +75,7 @@ export function CalendarHeatmap({ days, from, to, format, label }: CalendarHeatm
   return (
     <Frame label={label} frameRef={ref}>
       <div className={styles.scrollX}>
-        <svg className={styles.svg} width={svgW} height={svgH} style={{ inlineSize: svgW }} role="img" aria-label={label} onPointerLeave={hide}>
+        <svg className={styles.svg} width={svgW} height={svgH} style={{ inlineSize: svgW }} role="group" aria-label={label} onPointerLeave={hide}>
           {months.map((c) => (
             <text key={c.date} className={styles.tick} x={LEFT + c.week * (CELL + GAP)} y={10}>
               {MONTHS[Number(c.date.slice(5, 7)) - 1]}
@@ -109,6 +109,7 @@ export function CalendarHeatmap({ days, from, to, format, label }: CalendarHeatm
                 rx={2}
                 fill={sequential(level(c.value, max))}
                 tabIndex={c.value ? 0 : -1}
+                role="img"
                 aria-label={`${title(c.date)}: ${c.value ? format(c.value) : 'nothing'}`}
                 onPointerEnter={open}
                 onFocus={open}

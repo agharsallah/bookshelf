@@ -37,7 +37,6 @@ function wireDialog(root: HTMLElement, signal?: AbortSignal): void {
 
 /** Wire the library page; `signal` ends its window listeners when the page is left. */
 export function initLibrary(root: HTMLElement, signal?: AbortSignal): void {
-  root.dataset.live = '';
   const render = wireFilters(root);
   wireDisplay(root, render);
   wireLectern(root);

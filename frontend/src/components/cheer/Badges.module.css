@@ -24,8 +24,11 @@
   background: transparent;
 }
 
-.card:not([data-earned]) .mark,
 .card:not([data-earned]) .name {
+  color: var(--ink-3);
+}
+
+.card:not([data-earned]) .mark {
   opacity: 0.55;
 }
 

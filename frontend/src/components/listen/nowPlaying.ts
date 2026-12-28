@@ -14,6 +14,7 @@
 import type { Where } from '../../lib/activity/log';
 import { activityTracker } from '../../lib/activity/tracker';
 import type { Mark } from '../../lib/api/types/audio';
+import { PLAYING_EVENT } from './playing-event';
 import { browserStorage, readPosition, sectionJump, SKIP_AHEAD, SKIP_BACK, writePosition } from './listening';
 
 export interface Track {
@@ -80,6 +81,7 @@ export class NowPlaying {
     element.addEventListener('play', () => {
       this.heardAt = Date.now();
       this.set({ playing: true, started: true });
+      window.dispatchEvent(new Event(PLAYING_EVENT));
     });
     element.addEventListener('pause', () => {
       this.countHeard();

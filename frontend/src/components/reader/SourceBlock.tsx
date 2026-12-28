@@ -212,6 +212,16 @@ function body(node: TreeNode, marks: readonly Mark[], salient: readonly Salient[
   }
 }
 
+/**
+ * How long the block is, for the room kept for it until it is drawn (`content-visibility`
+ * in the stylesheet): characters of running text, or a listing's own lines.
+ */
+function roomFor({ kind, text }: TreeNode): CSSProperties | undefined {
+  if (!text) return undefined;
+  if (TEXT_KINDS.has(kind)) return { '--chars': text.length } as CSSProperties;
+  return kind === 'code' ? ({ '--lines': text.split('\n').length } as CSSProperties) : undefined;
+}
+
 function SourceBlockImpl({ node, marks, salient = NO_SALIENT, page, codeHtml, hasBlockNote, level, margin }: SourceBlockProps) {
   const role = roleOf(node);
   return (
@@ -224,6 +234,7 @@ function SourceBlockImpl({ node, marks, salient = NO_SALIENT, page, codeHtml, ha
       data-passage={role && isPassage(role.role) ? '' : undefined}
       data-salient={salient.length ? '' : undefined}
       tabIndex={-1}
+      style={roomFor(node)}
     >
       {role ? <span className={styles.roleLabel}>{role.label}</span> : null}
       {page !== null ? (

@@ -11,6 +11,7 @@
  * Flow is a book, Talks a paper (genre), so little's law belongs to both genres.
  */
 import type { Atlas, AtlasEdge, AtlasNode } from '../../lib/api/types/graph';
+import type { WireAtlas } from './wire';
 
 export const F = '00000000-0000-4000-8000-00000000000f';
 export const T = '00000000-0000-4000-8000-00000000000e';
@@ -141,5 +142,19 @@ export function shelf(): Atlas {
       }),
     ],
     truncated: false,
+  };
+}
+
+/** An atlas as the server sends it: line ends by position, defaults left out (`./wire`). */
+export function wire({ nodes, edges, truncated }: Atlas): WireAtlas {
+  const at = (id: string) => nodes.findIndex((n) => n.id === id);
+  const set = ([, value]: [string, unknown]) => value !== null && value !== 0 && value !== 'accepted' && !(Array.isArray(value) && value.length === 0);
+  const sparse = <T extends object>(record: T) => Object.fromEntries(Object.entries(record).filter(set));
+  return {
+    truncated,
+    nodes: nodes.map((n) => sparse(n) as WireAtlas['nodes'][number]),
+    edges: edges.map(
+      (e) => ({ ...sparse(e), src: at(e.src), dst: at(e.dst), ...(e.concepts.length ? { concepts: e.concepts.map(at) } : {}) }) as WireAtlas['edges'][number],
+    ),
   };
 }

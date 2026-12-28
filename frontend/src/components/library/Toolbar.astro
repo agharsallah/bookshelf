@@ -266,9 +266,11 @@ const tagGroups = [
     border-color: transparent;
   }
 
-  /* `.btn` sets a display; the script hides the button once filters apply live. */
-  [data-apply][hidden] {
-    display: none;
+  /* With scripting, filters apply as you type (`live-filters.ts`). */
+  @media (scripting: enabled) {
+    [data-apply] {
+      display: none;
+    }
   }
 
   .display {

@@ -29,7 +29,7 @@ const { files, problem, open = false, genre = null } = Astro.props;
       </svg>
     </button>
   </form>
-  <IngestPanel client:idle initialFiles={files} initialProblem={problem} initialGenre={genre} />
+  <IngestPanel client:visible initialFiles={files} initialProblem={problem} initialGenre={genre} />
 </dialog>
 
 <style>

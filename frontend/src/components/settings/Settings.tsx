@@ -24,10 +24,9 @@ import { ApprovalSection } from './ApprovalSection';
 import { AutoRunSection } from './AutoRunSection';
 import { BuildsSection } from './BuildsSection';
 import { Check, Row, Section, Segmented, titled } from './Controls';
-import { DatabaseSection } from './DatabaseSection';
+import { DatabaseAdmin } from './DatabaseAdmin';
 import { PillsSection } from './PillsSection';
 import { QueueKindsSection } from './QueueKindsSection';
-import { SnapshotSection } from './SnapshotSection';
 import { THEME_CHOICES, type ThemeChoice } from './model';
 import styles from './Settings.module.css';
 
@@ -176,9 +175,7 @@ export function Settings({ demo = false }: { demo?: boolean }) {
 
           <QueueKindsSection />
 
-          <DatabaseSection />
-
-          <SnapshotSection />
+          <DatabaseAdmin />
         </>
       )}
     </div>

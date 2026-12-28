@@ -190,8 +190,10 @@ const facets = DIMENSIONS.map((dimension) => ({ dimension, key: FACET_FILTERS[di
     font-weight: 650;
   }
 
-  :global(.library:not([data-live])) .facet-title {
-    display: block;
+  @media (scripting: none) {
+    .facet-title {
+      display: block;
+    }
   }
 
   .bar {

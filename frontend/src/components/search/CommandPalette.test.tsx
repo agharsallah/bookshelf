@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { fakeApi } from '../review/testing/fakeApi';
 import { CommandPalette } from './CommandPalette';
 
@@ -8,6 +8,7 @@ const doc = { id: 'm', slug: 'meadows', title: 'Thinking in Systems', authors: [
 
 function setup() {
   const visited: string[] = [];
+  const onClose = vi.fn();
   const { api } = fakeApi({
     'GET search/suggest': () => ({
       items: [
@@ -16,25 +17,24 @@ function setup() {
       ],
     }),
   });
-  render(<CommandPalette api={api} navigate={(href) => visited.push(href)} debounceMs={0} />);
-  return visited;
+  render(<CommandPalette onClose={onClose} api={api} navigate={(href) => visited.push(href)} debounceMs={0} />);
+  return { visited, onClose };
 }
 
 describe('CommandPalette', () => {
-  it('opens on ctrl-K, lists matches as you type, and opens the active one on Enter', async () => {
-    const visited = setup();
-    await userEvent.keyboard('{Control>}k{/Control}');
+  it('is ready to type in, lists matches as you type, and opens the active one on Enter', async () => {
+    const { visited, onClose } = setup();
     const box = screen.getByRole('combobox');
+    expect(document.activeElement).toBe(box);
     await userEvent.type(box, 'stock');
     expect(await screen.findByRole('option', { name: /Stocks and flows/ })).toBeTruthy();
     await userEvent.keyboard('{ArrowDown}{Enter}');
     expect(visited).toEqual(['/concepts/c1']);
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it('opens a page of the site by name', async () => {
-    const visited = setup();
-    await userEvent.keyboard('{Control>}k{/Control}');
+    const { visited } = setup();
     await userEvent.type(screen.getByRole('combobox'), 'badg');
     await screen.findByRole('option', { name: /Search for “badg”/ });
     await userEvent.keyboard('{Enter}');
@@ -42,9 +42,9 @@ describe('CommandPalette', () => {
   });
 
   it('closes on Escape without going anywhere', async () => {
-    const visited = setup();
-    await userEvent.click(screen.getByRole('button', { name: /jump to/ }));
+    const { visited, onClose } = setup();
     await userEvent.keyboard('{Escape}');
-    expect([screen.queryByRole('dialog'), visited]).toEqual([null, []]);
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(visited).toEqual([]);
   });
 });

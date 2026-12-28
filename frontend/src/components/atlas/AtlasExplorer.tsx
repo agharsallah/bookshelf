@@ -28,13 +28,15 @@ import { usePrefersReducedMotion } from '../graph/palette';
 import { parseRef } from '../graph/refs';
 import { LINK_KINDS, LINK_STYLES } from '../graph/styles';
 import { AtlasDetail } from './AtlasDetail';
+import { AtlasHead, AtlasLoading, MAP_HINT } from './AtlasHead';
 import { AtlasList } from './AtlasList';
-import { atlasKit } from './layout';
-import { lensToParams, MODES, type LensState } from './lens';
+import { atlasKit } from './kit';
+import { lensToParams, type LensState } from './lens';
 import { LensPanel } from './LensPanel';
 import { buildAtlasModel, indexAtlas } from './model';
 import { PathPanel } from './PathPanel';
 import { pathIds, shortestPath } from './paths';
+import { decodeAtlas, type WireAtlas } from './wire';
 import graph from '../graph/Graph.module.css';
 import styles from './Atlas.module.css';
 
@@ -61,8 +63,8 @@ function isNodeRef(id: string): boolean {
   return /^(concept|document|node):/.test(id);
 }
 
-function fetchAtlas(api: ApiClient, { proposed, collection }: Pick<LensState, 'proposed' | 'collection'>): Promise<Atlas> {
-  return api.get<Atlas>('graph/atlas', { query: { include_proposed: proposed, collection: collection ?? undefined } });
+async function fetchAtlas(api: ApiClient, { proposed, collection }: Pick<LensState, 'proposed' | 'collection'>): Promise<Atlas> {
+  return decodeAtlas(await api.get<WireAtlas>('graph/atlas', { query: { include_proposed: proposed, collection: collection ?? undefined } }));
 }
 
 type LoadedProps = AtlasExplorerProps & { initial: Atlas };
@@ -73,6 +75,8 @@ function Explorer({ initial, lens: initialLens, scope: initialScope = null, api 
   const [lens, setLens] = useState(initialLens);
   const [edgeSelected, setEdgeSelected] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<string | null>(null);
+  /** A thousand entries, so they are only written once the list is opened. */
+  const [listed, setListed] = useState(false);
   const [glide, setGlide] = useState<{ id: string } | null>(null);
   const [problem, setProblem] = useState<ProblemInfo | null>(null);
   const reducedMotion = usePrefersReducedMotion();
@@ -178,46 +182,12 @@ function Explorer({ initial, lens: initialLens, scope: initialScope = null, api 
 
   return (
     <div className={graph.explorer}>
-      <header className={styles.head}>
-        <div className={styles.titleBlock}>
-          <h1>{scope ? `Map of ${scope.name}` : 'Map'}</h1>
-          {scope ? (
-            <p className={styles.lede}>
-              Only the books, papers and articles in <a href={`/collections/${scope.slug}`}>{scope.name}</a>, their chapters and the ideas
-              they touch.{' '}
-              <button type="button" className={styles.scopeClear} onClick={wholeShelf}>
-                Show the whole shelf
-              </button>
-            </p>
-          ) : (
-            <p className={styles.lede}>
-              Your shelf at a glance: each book, the chapters that take part in the graph, and the ideas they share. Select anything to see how
-              it connects and read it in context.
-            </p>
-          )}
-        </div>
-        <div className={styles.tools}>
-          <fieldset className={graph.segmented}>
-            <legend>View</legend>
-            {MODES.map((m) => (
-              <label key={m}>
-                <input type="radio" name="mode" checked={mode === m} onChange={() => change({ ...lens, mode: m })} />
-                <span>{m === 'map' ? 'Map' : 'Lens'}</span>
-              </label>
-            ))}
-          </fieldset>
-          <label className={styles.search}>
-            <span className={styles.srOnly}>Highlight names</span>
-            <input type="search" placeholder="Highlight a name…" value={query} onChange={(e) => change({ ...lens, query: e.target.value })} />
-          </label>
-        </div>
-        <p className={graph.count} aria-live="polite">
-          {view.shown.nodes === view.total.nodes && view.shown.edges === view.total.edges
-            ? `${view.total.nodes} marks, ${view.total.edges} connections`
-            : `${view.shown.nodes} of ${view.total.nodes} marks and ${view.shown.edges} of ${view.total.edges} connections in view`}
-          {atlas.truncated ? ', the best connected only' : ''}
-        </p>
-      </header>
+      <AtlasHead scope={scope} lens={lens} onChange={change} onWholeShelf={wholeShelf}>
+        {view.shown.nodes === view.total.nodes && view.shown.edges === view.total.edges
+          ? `${view.total.nodes} marks, ${view.total.edges} connections`
+          : `${view.shown.nodes} of ${view.total.nodes} marks and ${view.shown.edges} of ${view.total.edges} connections in view`}
+        {atlas.truncated ? ', the best connected only' : ''}
+      </AtlasHead>
 
       {problem ? <Problem inline title="The map could not be refreshed; showing the previous one." problem={problem} /> : null}
 
@@ -272,9 +242,7 @@ function Explorer({ initial, lens: initialLens, scope: initialScope = null, api 
                 />
               ) : (
                 <div className={graph.panelBody}>
-                  <p className={graph.hint}>
-                    Select a mark or a line to see its connections. Double-click a mark to open it. Scroll to zoom, drag to move.
-                  </p>
+                  <p className={graph.hint}>{MAP_HINT}</p>
                   {mode === 'map' ? (
                     <button type="button" className={graph.action} onClick={() => change({ ...lens, mode: 'lens' })}>
                       Focus with the lens
@@ -313,9 +281,9 @@ function Explorer({ initial, lens: initialLens, scope: initialScope = null, api 
         </ul>
       </div>
 
-      <details className={graph.listBox}>
+      <details className={graph.listBox} onToggle={(e) => setListed(e.currentTarget.open)}>
         <summary>The map as a list</summary>
-        <AtlasList model={view.model} lens={view.lens} selected={selectedNode?.id ?? null} onSelect={pick} onHighlight={setHighlight} />
+        {listed ? <AtlasList model={view.model} lens={view.lens} selected={selectedNode?.id ?? null} onSelect={pick} onHighlight={setHighlight} /> : null}
       </details>
     </div>
   );
@@ -341,10 +309,11 @@ export function AtlasExplorer({ initial, ...props }: AtlasExplorerProps) {
   }, [api, arrival, initial]);
 
   if (!atlas) {
+    if (!problem) return <AtlasLoading scope={scope ?? null} lens={lens} />;
     return (
-      <div className={graph.explorer} aria-busy={!problem}>
+      <div className={graph.explorer}>
         <h1>{scope ? `Map of ${scope.name}` : 'Map'}</h1>
-        {problem ? <Problem title="The map could not be loaded." problem={problem} /> : <p className={graph.loading}>Drawing the map…</p>}
+        <Problem title="The map could not be loaded." problem={problem} />
       </div>
     );
   }

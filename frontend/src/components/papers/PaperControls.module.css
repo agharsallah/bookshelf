@@ -252,7 +252,6 @@
 .stepWhen {
   grid-area: when;
   font-size: var(--text-xs);
-  opacity: 0.8;
 }
 
 .stepHint {

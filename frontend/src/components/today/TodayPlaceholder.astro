@@ -25,7 +25,10 @@
 <style>
   .placeholder {
     display: grid;
+    align-content: start;
     gap: var(--space-6);
+    /* The day runs past the window, so the footer starts out of sight and stays there. */
+    min-block-size: 100dvh;
   }
 
   .columns {

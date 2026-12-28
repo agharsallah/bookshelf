@@ -1,5 +1,17 @@
-.strip {
+/* The strip with a band around it tall enough to tap, which takes no room in the page. */
+.frame {
   --strip-h: 0.625rem;
+  --reach: max(0px, (1.5rem - var(--strip-h)) / 2);
+  position: relative;
+  margin-block: calc(var(--reach) * -1);
+  padding-block: var(--reach);
+}
+
+.frame[data-size='lg'] {
+  --strip-h: 1.25rem;
+}
+
+.strip {
   display: flex;
   gap: 2px;
   margin: 0;
@@ -7,19 +19,20 @@
   list-style: none;
 }
 
-.strip[data-size='lg'] {
-  --strip-h: 1.25rem;
+.frame[data-size='lg'] .strip {
   gap: 3px;
 }
 
-.segment {
-  flex-basis: 0;
-  min-inline-size: 3px;
+.open {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-s);
 }
 
-.segment a {
+.segment {
   position: relative;
-  display: block;
+  flex-basis: 0;
+  min-inline-size: 3px;
   block-size: var(--strip-h);
   overflow: hidden;
   border-radius: 2px;
@@ -29,7 +42,11 @@
     background var(--dur-1) var(--ease-out);
 }
 
-.segment[data-front] a {
+.frame[data-size='lg'] .segment {
+  border-radius: 3px;
+}
+
+.segment[data-front] {
   background: color-mix(in oklab, var(--rule) 55%, transparent);
 }
 
@@ -45,21 +62,16 @@
 }
 
 /* Where you are: the highlighter over the whole chapter, the read part inked on top. */
-.segment[data-current] a {
+.segment[data-current] {
   background: var(--marker);
   box-shadow: 0 0 0 1.5px var(--ink);
 }
 
-.segment a:hover,
-.segment a:focus-visible {
+.segment[data-pointed] {
   translate: 0 -2px;
   background: var(--accent-wash);
 }
 
-.segment[data-current] a:hover {
+.segment[data-current][data-pointed] {
   background: var(--marker);
-}
-
-.strip[data-size='lg'] .segment a {
-  border-radius: 3px;
 }

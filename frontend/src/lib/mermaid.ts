@@ -8,6 +8,7 @@
  */
 import type { DiagramBlock } from './contract';
 import { THEME_CHANGE_EVENT } from './theme';
+import { whenNear } from './when-near';
 
 /** Mermaid-safe label: quoted, with quotes and angle brackets as entities. */
 function label(text: string): string {
@@ -75,6 +76,8 @@ export async function renderDiagram(source: string): Promise<string> {
   const { default: mermaid } = await import('mermaid');
   mermaid.initialize({
     startOnLoad: false,
+    // Mermaid 12 lays out with ELK by default: 1.4 MB more to fetch, for plain flowcharts.
+    layout: 'dagre',
     securityLevel: 'strict',
     theme: 'base',
     themeVariables: themeVariables(),
@@ -88,7 +91,7 @@ export async function renderDiagram(source: string): Promise<string> {
 /**
  * Render every diagram in static markup (outside islands, which render their own).
  * Re-renders when the theme changes, until `signal` aborts (the page is swapped out).
- * Mermaid is only fetched if a diagram exists.
+ * Mermaid is only fetched once a diagram is near the screen.
  */
 export function enhanceStaticDiagrams(root: ParentNode = document, signal?: AbortSignal): void {
   const targets = [...root.querySelectorAll<HTMLElement>('[data-mermaid]')].filter(
@@ -96,18 +99,20 @@ export function enhanceStaticDiagrams(root: ParentNode = document, signal?: Abor
   );
   if (targets.length === 0) return;
 
-  const renderAll = async () => {
-    for (const el of targets) {
-      const source = el.dataset.mermaid;
-      if (!source) continue;
-      try {
-        el.innerHTML = await renderDiagram(source);
-        el.closest('figure')?.setAttribute('data-rendered', '');
-      } catch {
-        // Leave the text fallback visible; it carries the same nodes and edges.
-      }
+  const drawn = new Set<HTMLElement>();
+  const draw = async (el: HTMLElement) => {
+    const source = el.dataset.mermaid;
+    if (!source) return;
+    drawn.add(el);
+    try {
+      el.innerHTML = await renderDiagram(source);
+      el.closest('figure')?.setAttribute('data-rendered', '');
+    } catch {
+      // Leave the text fallback visible; it carries the same nodes and edges.
     }
   };
-  void renderAll();
-  window.addEventListener(THEME_CHANGE_EVENT, () => void renderAll(), { signal });
+  // Watched by its figure: the canvas itself is hidden until it is drawn.
+  const calls = targets.map((el) => whenNear(el.closest('figure') ?? el, () => void draw(el)));
+  signal?.addEventListener('abort', () => calls.forEach((off) => off()));
+  window.addEventListener(THEME_CHANGE_EVENT, () => drawn.forEach((el) => void draw(el)), { signal });
 }

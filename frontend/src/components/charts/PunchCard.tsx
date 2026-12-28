@@ -31,7 +31,7 @@ export function PunchCard({ cells, format, label }: PunchCardProps) {
   return (
     <Frame label={label} frameRef={ref}>
       <div className={styles.scrollX}>
-        <svg className={styles.svg} width={svgW} height={svgH} style={{ inlineSize: svgW }} role="img" aria-label={label} onPointerLeave={hide}>
+        <svg className={styles.svg} width={svgW} height={svgH} style={{ inlineSize: svgW }} role="group" aria-label={label} onPointerLeave={hide}>
           {[0, 6, 12, 18].map((h) => (
             <text key={h} className={styles.tick} x={LEFT + h * (cell + GAP)} y={11}>
               {String(h).padStart(2, '0')}:00
@@ -68,6 +68,7 @@ export function PunchCard({ cells, format, label }: PunchCardProps) {
                     rx={3}
                     fill={sequential(level(seconds, max))}
                     tabIndex={seconds ? 0 : -1}
+                    role="img"
                     aria-label={`${d} ${h}:00: ${seconds ? format(seconds) : 'nothing'}`}
                     onPointerEnter={open}
                     onFocus={open}

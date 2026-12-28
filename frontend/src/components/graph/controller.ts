@@ -16,7 +16,7 @@
  * middle; after a change that reshapes the picture the camera refits once it settles,
  * unless you have moved it yourself in the meantime.
  */
-import { centerOn, edgeAt, nodeAt, toWorld, zoomAt, type Camera, type Point } from './geometry';
+import { centerOn, edgeAt, nodeAt, toWorld, zoomAt, type Camera, type HitEdge, type Point } from './geometry';
 import { createLayout, positionsOf, recentre, RING, seedPositions, settle, type Layout, type Positions } from './layout';
 import { neighbours, type GraphModel } from './model';
 import type { GraphPalette } from './palette';
@@ -35,6 +35,11 @@ export interface LayoutKit {
   rings: boolean;
   /** Grow the first picture out from the centre instead of drawing it finished. */
   bloom: boolean;
+  /**
+   * Settle the first picture off the page's thread: where every node comes to rest. Null
+   * (or no `settle`) settles it here instead, which is fine for a small picture.
+   */
+  settle?(model: AnyModel): Promise<Positions> | null;
 }
 
 /** One focal node pinned at the origin, its rings at depth × RING. */
@@ -87,6 +92,10 @@ export class GraphController {
   private pendingFrame: string[] | null = null;
   /** Frame the picture again once the simulation cools (cleared by a pan or zoom). */
   private refit = false;
+  /** The first picture's places being worked out elsewhere; a newer model or kit replaces it. */
+  private settling: Promise<Positions> | null = null;
+  /** `hit`'s view of the edges, built once per layout: the pointer asks on every move. */
+  private hitEdges: { layout: Layout; edges: HitEdge[] } | null = null;
   private readonly ctx: CanvasRenderingContext2D | null;
   private readonly detach: () => void;
 
@@ -103,6 +112,7 @@ export class GraphController {
 
   destroy(): void {
     cancelAnimationFrame(this.frame);
+    this.settling = null;
     this.layout?.simulation.stop();
     this.detach();
   }
@@ -135,6 +145,7 @@ export class GraphController {
   setKit(kit: LayoutKit): void {
     if (kit === this.kit) return;
     this.kit = kit;
+    if (this.model && this.settling) this.setModel(this.model, this.reduced);
     if (!this.model || !this.layout) return;
     const known = positionsOf(this.layout);
     this.layout.simulation.stop();
@@ -201,16 +212,19 @@ export class GraphController {
     this.layout?.simulation.stop();
     this.model = model;
     this.reduced = reducedMotion;
-    this.layout = this.kit.create(model, known);
     this.hoverNode = null;
     this.hoverEdge = null;
+    this.settling = previous.size === 0 ? (this.kit.settle?.(model) ?? null) : null;
+    if (this.settling) {
+      this.layout = null;
+      this.showOnceSettled(model, this.settling);
+      return;
+    }
+    this.layout = this.kit.create(model, known);
     if (reducedMotion || previous.size === 0) {
       // First paint (and reduced motion): settle off-screen, draw the finished picture…
       settle(this.layout);
-      this.cam = this.fit();
-      this.tween = null;
-      // …or, for a kit that blooms, grow it out from the centre into those places.
-      if (!reducedMotion && previous.size === 0 && this.kit.bloom) this.startBloom();
+      this.showFirst(previous.size === 0);
     } else if (refocus) {
       // …then glide to the new centre while the layout reflows.
       this.tween = { from: this.cam, to: this.fit(), start: performance.now() };
@@ -218,6 +232,28 @@ export class GraphController {
       this.refit = true; // show more, a filter: frame the new picture once it settles
     }
     this.request();
+  }
+
+  /** …drawn finished or, for a kit that blooms, grown out from the centre into place. */
+  private showFirst(first: boolean): void {
+    this.cam = this.fit();
+    this.tween = null;
+    if (!this.reduced && first && this.kit.bloom) this.startBloom();
+  }
+
+  /** The first picture once its places arrive, unless something newer was asked for since. */
+  private showOnceSettled(model: AnyModel, places: Promise<Positions>): void {
+    const show = (known: Positions | null) => {
+      if (this.settling !== places) return;
+      this.settling = null;
+      this.layout = this.kit.create(model, known ?? new Map());
+      if (known) this.layout.simulation.alpha(0); // already at rest
+      else settle(this.layout);
+      this.showFirst(true);
+      if (this.pendingFrame) this.frameNodes(this.pendingFrame);
+      this.request();
+    };
+    places.then(show, () => show(null));
   }
 
   private reflow(): void {
@@ -352,13 +388,20 @@ export class GraphController {
     const world = toWorld(screen, this.cam);
     const node = nodeAt(world, this.layout.nodes, 6 / this.cam.k);
     if (node) return { kind: 'node', id: node };
-    const edges = this.model.edges.flatMap((e) => {
-      const a = this.layout?.byId.get(e.source);
-      const b = this.layout?.byId.get(e.target);
-      return a && b ? [{ id: e.id, a, b, lane: e.lane }] : [];
-    });
-    const edge = edgeAt(world, edges, 6 / this.cam.k);
+    const edge = edgeAt(world, this.edgesToHit(this.layout, this.model), 6 / this.cam.k);
     return edge ? { kind: 'edge', id: edge } : null;
+  }
+
+  private edgesToHit(layout: Layout, model: AnyModel): HitEdge[] {
+    if (this.hitEdges?.layout !== layout) {
+      const edges = model.edges.flatMap((e) => {
+        const a = layout.byId.get(e.source);
+        const b = layout.byId.get(e.target);
+        return a && b ? [{ id: e.id, a, b, lane: e.lane }] : [];
+      });
+      this.hitEdges = { layout, edges };
+    }
+    return this.hitEdges.edges;
   }
 
   private listen(): () => void {

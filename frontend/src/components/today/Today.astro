@@ -59,7 +59,8 @@ const cheer = bookCheer(heroStanding(hero), today);
   }
   <div class="columns">
     <div class="main">
-      <DueToday client:load initial={due} />
+      {/* Idle: the cards are readable at once; their buttons wait for the text to be shown. */}
+      <DueToday client:idle initial={due} />
       {margin && <Margins client:visible initial={margin.note} total={margin.total} books={titles} now={new Date().toISOString()} />}
     </div>
     <aside class="side" aria-label="Your reading">

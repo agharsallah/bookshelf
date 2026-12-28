@@ -21,8 +21,7 @@ import NavigationProgress from '../components/shell/NavigationProgress.astro';
 import NavigationSkeleton from '../components/shell/NavigationSkeleton.astro';
 import PrimaryNav from '../components/shell/PrimaryNav.astro';
 import ThemeToggle from '../components/shell/ThemeToggle.astro';
-import CommandPalette from '../components/search/CommandPalette';
-import NowPlayingBar from '../components/listen/NowPlayingBar';
+import PaletteButton from '../components/search/PaletteButton.astro';
 import { navPath } from '../components/shell/nav';
 import { cheerBootstrapScript } from '../components/cheer/prefs';
 import { themeBootstrapScript } from '../lib/theme';
@@ -54,7 +53,8 @@ const afterSwapScript = `document.addEventListener('astro:after-swap', () => { $
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
-    <Font cssVariable="--font-source-serif" preload />
+    {/* The italic comes when a page uses it: it is seldom in the first screen. */}
+    <Font cssVariable="--font-source-serif" preload={[{ style: 'normal' }]} />
     <Font cssVariable="--font-hanken" preload />
     <Font cssVariable="--font-plex-mono" />
     <title>{pageTitle}</title>
@@ -78,7 +78,7 @@ const afterSwapScript = `document.addEventListener('astro:after-swap', () => { $
         <PrimaryNav path={navPath(Astro.url)} />
         <div class="actions">
           <slot name="actions" />
-          <CommandPalette client:idle />
+          <PaletteButton />
           <ThemeToggle />
         </div>
       </div>
@@ -97,7 +97,7 @@ const afterSwapScript = `document.addEventListener('astro:after-swap', () => { $
       <NavigationSkeleton />
     </main>
 
-    <NowPlayingBar client:only="react" transition:persist="now-playing" />
+    <div data-now-playing-bar transition:persist="now-playing"></div>
 
     <footer class="colophon">
       <div class="colophon-inner">
@@ -111,8 +111,21 @@ const afterSwapScript = `document.addEventListener('astro:after-swap', () => { $
       import { enhanceStaticDiagrams } from '../lib/mermaid';
       import { followSystemTheme } from '../lib/theme';
       import { onPage } from '../lib/page';
+      import { followStrips } from '../components/document/strip-link';
+      import { PLAYING_EVENT } from '../components/listen/playing-event';
 
       followSystemTheme();
+      followStrips();
+      // The bar loads with the first recording you play; the element, and the bar in it, then
+      // stays from page to page.
+      window.addEventListener(
+        PLAYING_EVENT,
+        () => {
+          const host = document.querySelector<HTMLElement>('[data-now-playing-bar]');
+          if (host) void import('../components/listen/mountNowPlaying').then((m) => m.mountNowPlaying(host));
+        },
+        { once: true },
+      );
       onPage((signal) => enhanceStaticDiagrams(document, signal));
     </script>
   </body>

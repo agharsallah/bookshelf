@@ -58,7 +58,7 @@ export function Treemap({ groups, format, label, height = 320 }: TreemapProps) {
   return (
     <Frame label={label} frameRef={ref}>
       <Legend series={shown.map((g) => ({ key: g.key, label: g.label, color: g.color }))} />
-      <svg className={styles.svg} width={width} height={height} role="img" aria-label={label} onPointerLeave={hide}>
+      <svg className={styles.svg} width={width} height={height} role="group" aria-label={label} onPointerLeave={hide}>
         {leaves.map((leaf) => {
           const group = leaf.parent?.data;
           const w = leaf.x1 - leaf.x0;
@@ -77,7 +77,7 @@ export function Treemap({ groups, format, label, height = 320 }: TreemapProps) {
             });
           const fits = w > leaf.data.label.length * CHAR_PX + 12 && h > 30;
           const tile = (
-            <g className={styles.mark} tabIndex={0} aria-label={`${leaf.data.label}: ${format(value)}`} onPointerEnter={open} onFocus={open} onBlur={hide}>
+            <g className={styles.mark} tabIndex={0} role="img" aria-label={`${leaf.data.label}: ${format(value)}`} onPointerEnter={open} onFocus={open} onBlur={hide}>
               <rect x={leaf.x0} y={leaf.y0} width={w} height={h} rx={3} fill={group?.color} />
               {fits ? (
                 <>

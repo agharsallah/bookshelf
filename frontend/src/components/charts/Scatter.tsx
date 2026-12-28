@@ -47,7 +47,7 @@ export function Scatter({ points, xLabel, yLabel, xFormat, yFormat, label, refer
 
   return (
     <Frame label={label} frameRef={ref}>
-      <svg className={styles.svg} width={width} height={height} role="img" aria-label={label} onPointerLeave={hide}>
+      <svg className={styles.svg} width={width} height={height} role="group" aria-label={label} onPointerLeave={hide}>
         <g transform={`translate(${MARGIN.left},${MARGIN.top})`}>
           <g className={styles.grid}>
             {y.ticks(4).map((t) => (
@@ -84,7 +84,7 @@ export function Scatter({ points, xLabel, yLabel, xFormat, yFormat, label, refer
             const cy = y(p.y);
             const open = () => show({ x: MARGIN.left + cx, y: MARGIN.top + cy, title: p.title, rows: [{ label: yLabel, value: yFormat(p.y) }, { label: xLabel, value: xFormat(p.x) }, ...(p.rows ?? [])] });
             const dot = <circle className={`${styles.dot} ${styles.mark}`} cx={cx} cy={cy} r={r(p.size ?? 0)} fill={p.color ?? 'var(--series-1)'} fillOpacity={0.85} />;
-            const hit = <circle className={styles.hit} cx={cx} cy={cy} r={Math.max(12, r(p.size ?? 0) + 4)} tabIndex={0} aria-label={`${p.title}: ${yFormat(p.y)}, ${xFormat(p.x)}`} onPointerEnter={open} onFocus={open} onBlur={hide} />;
+            const hit = <circle className={styles.hit} cx={cx} cy={cy} r={Math.max(12, r(p.size ?? 0) + 4)} tabIndex={0} role="img" aria-label={`${p.title}: ${yFormat(p.y)}, ${xFormat(p.x)}`} onPointerEnter={open} onFocus={open} onBlur={hide} />;
             return (
               <g key={p.key}>
                 {dot}

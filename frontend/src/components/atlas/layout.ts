@@ -1,5 +1,5 @@
 /**
- * How the map lays out (a `LayoutKit` for `GraphController`): a free force layout over
+ * How the map lays out (`./kit` hands it to `GraphController`): a free force layout over
  * books, chapters and concepts, with no pinned centre and no rings.
  *
  * - Each book has a **home** on a circle; its chapters start beside it, and a concept
@@ -15,13 +15,16 @@
  * `fit` frames whatever the layout covers.
  */
 import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY, type Simulation } from 'd3-force';
-import type { AtlasEdge, AtlasNode } from '../../lib/api/types/graph';
-import type { LayoutKit } from '../graph/controller';
+import type { AtlasNode, GraphDocument } from '../../lib/api/types/graph';
 import { centerOn, type Point } from '../graph/geometry';
 import { seeded, type Layout, type Positions, type SimLink, type SimNode } from '../graph/layout';
 import type { GraphModel } from '../graph/model';
 
 export type Grouping = 'free' | 'book';
+
+/** What the layout reads of a node and a line: all a worker needs to be sent (`./settle`). */
+export type LayoutNode = Pick<AtlasNode, 'id' | 'kind' | 'degree'> & { document: Pick<GraphDocument, 'id'> | null };
+export type LayoutEdge = unknown;
 
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 const PAD = 60;
@@ -50,7 +53,7 @@ export function bookHomes(books: readonly string[]): Map<string, Point> {
 }
 
 /** Each node's home: its book's, or for a concept the average home of its books. */
-export function homesOf(model: GraphModel<AtlasNode, AtlasEdge>, books: Map<string, Point>): Map<string, Point> {
+export function homesOf(model: GraphModel<LayoutNode, LayoutEdge>, books: Map<string, Point>): Map<string, Point> {
   const byId = new Map(model.nodes.map((n) => [n.id, n]));
   const pulls = new Map<string, Point[]>();
   for (const e of model.edges) {
@@ -61,7 +64,10 @@ export function homesOf(model: GraphModel<AtlasNode, AtlasEdge>, books: Map<stri
       [b, a],
     ] as const) {
       const home = other?.kind === 'chapter' && other.document ? books.get(other.document.id) : undefined;
-      if (concept?.kind === 'concept' && home) pulls.set(concept.id, [...(pulls.get(concept.id) ?? []), home]);
+      if (concept?.kind !== 'concept' || !home) continue;
+      const known = pulls.get(concept.id);
+      if (known) known.push(home);
+      else pulls.set(concept.id, [home]);
     }
   }
   const out = new Map<string, Point>();
@@ -88,7 +94,7 @@ const LINK_DISTANCE: Record<string, number> = {
   defines: 58,
 };
 
-export function createAtlasLayout(model: GraphModel<AtlasNode, AtlasEdge>, known: Positions, group: Grouping): Layout {
+export function createAtlasLayout(model: GraphModel<LayoutNode, LayoutEdge>, known: Positions, group: Grouping): Layout {
   const books = bookHomes(model.nodes.filter((n) => n.data.kind === 'document').map((n) => n.data.document?.id ?? n.id));
   const homes = homesOf(model, books);
   const rand = seeded(model.nodes.length + 7);
@@ -156,21 +162,4 @@ export function fitAll(layout: Layout, width: number, height: number) {
   const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const k = Math.max(0.3, Math.min(1.4, Math.min(width / (maxX - minX + 2 * PAD), height / (maxY - minY + 2 * PAD))));
   return centerOn({ x: (minX + maxX) / 2, y: (minY + maxY) / 2 }, width, height, k);
-}
-
-/** One kit per grouping, so switching back and forth is a stable identity. */
-const kits = new Map<Grouping, LayoutKit>();
-
-export function atlasKit(group: Grouping): LayoutKit {
-  let kit = kits.get(group);
-  if (!kit) {
-    kit = {
-      create: (model, known) => createAtlasLayout(model as GraphModel<AtlasNode, AtlasEdge>, known, group),
-      fit: (_model, layout, width, height) => fitAll(layout, width, height),
-      rings: false,
-      bloom: true,
-    };
-    kits.set(group, kit);
-  }
-  return kit;
 }

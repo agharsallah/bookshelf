@@ -59,14 +59,14 @@ export function kindKey(node: AtlasNode): KindKey {
 
 export function indexAtlas(atlas: Atlas): AtlasIndex {
   const byId = new Map(atlas.nodes.map((n) => [n.id, n]));
-  const lines = new Map<string, AtlasEdge[]>();
+  const lines = new Map<string, AtlasEdge[]>(atlas.nodes.map((n) => [n.id, []]));
   const books = new Map<string, Set<string>>();
   const own = (n: AtlasNode) => (n.kind !== 'concept' && n.document ? [n.document.id] : []);
   for (const n of atlas.nodes) books.set(n.id, new Set(own(n)));
   for (const e of atlas.edges) {
     if (!byId.has(e.src) || !byId.has(e.dst)) continue;
-    lines.set(e.src, [...(lines.get(e.src) ?? []), e]);
-    lines.set(e.dst, [...(lines.get(e.dst) ?? []), e]);
+    lines.get(e.src)?.push(e);
+    lines.get(e.dst)?.push(e);
     const [a, b] = [byId.get(e.src), byId.get(e.dst)];
     for (const [concept, other] of [
       [a, b],

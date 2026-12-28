@@ -26,4 +26,6 @@ export interface SettingsPublic {
   /** Defaults of a new build (docs/BUILDS.md §4). */
   builds: BuildDefaults;
   pills: PillsSettings;
+  /** This server has `/database`: switching and syncing databases, snapshots. */
+  database_admin: boolean;
 }

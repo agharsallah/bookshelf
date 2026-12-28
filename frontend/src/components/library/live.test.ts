@@ -112,12 +112,6 @@ afterEach(() => {
 });
 
 describe('filters', () => {
-  it('hide the Filter button and show the script-only controls, since filters apply as you type', () => {
-    const root = mount();
-    expect(root.querySelector<HTMLButtonElement>('[data-apply]')?.hidden).toBe(true);
-    expect(root.hasAttribute('data-live')).toBe(true);
-  });
-
   it('apply after a pause in typing, match authors too, and keep the URL shareable', () => {
     const root = mount();
     type(root, 'q', 'reinertsen');

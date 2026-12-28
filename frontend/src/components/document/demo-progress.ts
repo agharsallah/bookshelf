@@ -12,7 +12,7 @@ import { bookProgress, continueTarget, percent, positionsByUnit } from '../../li
 import { defaultUnit } from '../../lib/documents/tree';
 import { inCollection } from '../collections/path';
 import { plural } from '../library/spine';
-import { stripSegments } from './chapter-strip';
+import { segmentText, segmentTitle, stripSegments } from './chapter-strip';
 
 export interface ReadingBlockData {
   slug: string;
@@ -66,15 +66,21 @@ export function showLocalProgress(root: ParentNode, data: ReadingBlockData, loca
   strip.dataset.progress = String(percent(book.progress));
   segments.forEach((s, i) => {
     const li = items[i];
-    const a = li?.querySelector('a');
-    if (!li || !a) return;
+    if (!li) return;
     li.toggleAttribute('data-current', s.current);
     li.toggleAttribute('data-finished', s.finished);
-    a.href = s.href;
-    a.title = `${s.title}${s.progress > 0 ? `, ${percent(s.progress)}% read` : ''}`;
-    const fill = a.querySelector<HTMLElement>('[aria-hidden="true"]');
+    li.dataset.href = s.href;
+    li.dataset.title = segmentTitle(s);
+    const fill = li.querySelector<HTMLElement>('[aria-hidden="true"]');
     if (fill) fill.style.inlineSize = `${Math.round(s.progress * 100)}%`;
-    const hidden = a.querySelector('.visually-hidden');
-    if (hidden) hidden.textContent = `${s.title}${s.finished ? ', read' : s.progress > 0 ? `, ${percent(s.progress)}% read` : ''}${s.current ? ', you are here' : ''}`;
+    const hidden = li.querySelector('.visually-hidden');
+    if (hidden) hidden.textContent = segmentText(s);
   });
+  const here = segments.find((s) => s.current);
+  const open = strip.querySelector<HTMLAnchorElement>('[data-chapter-strip] > a');
+  if (open && here) {
+    open.href = here.href;
+    const name = open.querySelector('.visually-hidden');
+    if (name) name.textContent = `Open ${here.title}`;
+  }
 }

@@ -79,7 +79,7 @@ export function StackedColumns({ columns, series, format, tickFormat = format, t
   return (
     <Frame label={label} frameRef={ref}>
       <Legend series={series} values={values} />
-      <svg className={styles.svg} width={width} height={height} role="img" aria-label={label} onPointerLeave={hide}>
+      <svg className={styles.svg} width={width} height={height} role="group" aria-label={label} onPointerLeave={hide}>
         <g transform={`translate(${MARGIN.left},${MARGIN.top})`}>
           <g className={styles.grid}>
             {tickValues.map((t) => (
@@ -121,6 +121,7 @@ export function StackedColumns({ columns, series, format, tickFormat = format, t
                   width={x.bandwidth()}
                   height={innerH}
                   tabIndex={0}
+                  role="img"
                   aria-label={`${column.title ?? column.label}: ${format(totals[i] ?? 0)}`}
                   onPointerEnter={() => hover(i)}
                   onFocus={() => hover(i)}

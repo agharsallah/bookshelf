@@ -21,7 +21,7 @@ const shown = items.find((item) => item.doc.slug === selected);
 
 <aside class={styles.lectern} id={LECTERN} aria-label="The book taken off the shelf" data-lectern>
   <div class={styles.slot} data-lectern-slot data-book={shown?.doc.slug}>
-    {shown && <LecternBook {...shown} />}
+    {shown && <LecternBook {...shown} first />}
   </div>
   <p class={styles.hint} data-needs-script>Point at a spine to see it here. Click it to open the book.</p>
   <p class="visually-hidden" aria-live="polite" data-lectern-status></p>

@@ -45,7 +45,7 @@ export function SessionStrip({ days, sittings, series, label }: SessionStripProp
   return (
     <Frame label={label} frameRef={ref}>
       <Legend series={used} />
-      <svg className={styles.svg} width={width} height={height} role="img" aria-label={label} onPointerLeave={hide}>
+      <svg className={styles.svg} width={width} height={height} role="group" aria-label={label} onPointerLeave={hide}>
         <g className={styles.grid}>
           {[0, 6, 12, 18, 24].map((h) => (
             <g key={h}>
@@ -79,6 +79,7 @@ export function SessionStrip({ days, sittings, series, label }: SessionStripProp
               rx={3}
               fill={color.get(s.series) ?? 'var(--series-other)'}
               tabIndex={0}
+              role="img"
               aria-label={`${s.title}`}
               onPointerEnter={open}
               onFocus={open}

@@ -38,6 +38,7 @@ describe('showLocalProgress', () => {
     expect(first?.hasAttribute('data-finished')).toBe(true);
     expect(second?.hasAttribute('data-current')).toBe(true);
     expect(second?.querySelector<HTMLElement>('[aria-hidden="true"]')?.style.inlineSize).toBe('50%');
+    expect(root.querySelector('.strip a')?.getAttribute('href')).toBe('/documents/m/read/ch02/p3');
   });
 
   it('leaves the page alone when nothing is kept in the browser', () => {

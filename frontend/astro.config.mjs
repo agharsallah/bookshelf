@@ -11,12 +11,28 @@ import { cacheVercel } from '@astrojs/vercel/cache';
 // writes needs. The dependencies are bundled, so dist/ runs without node_modules.
 const siteHost = process.env.SITE_HOST;
 
+// Left alone, every module two pages share becomes a file of its own: 40 to 120 of them a
+// page, each found only once the one importing it has arrived. So React's pieces travel
+// together, and so does what the layout's scripts need on every page. Components are left to
+// the bundler: their CSS modules must stay with the pages that use them.
+const codeSplitting = {
+  groups: [
+    { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|@astrojs[\\/]react)[\\/]|rolldown[\\/]runtime/ },
+    {
+      name: 'shell',
+      test: /[\\/]src[\\/](lib[\\/](api[\\/](client|errors|health|index)|page|theme|workshop|mermaid|activity[\\/]\w+|navigation-loading)|components[\\/](shell[\\/]\w+|search[\\/](palette|palette-trigger|links|recent|url-state|modes)|listen[\\/]playing-event))\.ts$|[\\/]astro[\\/]dist[\\/](transitions|prefetch)[\\/]|vite[\\/]preload-helper/,
+    },
+  ],
+};
+
 // https://astro.build/config
 export default defineConfig({
-  ...(siteHost && {
-    security: { allowedDomains: [{ hostname: siteHost, protocol: 'https' }] },
-    vite: { ssr: { noExternal: true } },
-  }),
+  ...(siteHost && { security: { allowedDomains: [{ hostname: siteHost, protocol: 'https' }] } }),
+
+  vite: {
+    ...(siteHost && { ssr: { noExternal: true } }),
+    environments: { client: { build: { rolldownOptions: { output: { codeSplitting } } } } },
+  },
 
   env: {
     schema: {
@@ -62,13 +78,17 @@ export default defineConfig({
     },
   },
 
-  // Self-hosted at build time by the Fonts API (no runtime call to Google).
+  // Self-hosted at build time by the Fonts API (no runtime call to Google). `optional`: a font
+  // that is in the browser's cache is used from the first paint, and one that is not leaves
+  // the page as first drawn, in a stand-in of the same measure, instead of repainting it. So
+  // only a first ever visit can show the stand-ins; the files are cached for a year.
   fonts: [
     {
       provider: fontProviders.google(),
       name: 'Source Serif 4',
       cssVariable: '--font-source-serif',
       weights: ['300 800'],
+      display: 'optional',
       styles: ['normal', 'italic'],
       fallbacks: ['Georgia', 'serif'],
     },
@@ -77,6 +97,7 @@ export default defineConfig({
       name: 'Hanken Grotesk',
       cssVariable: '--font-hanken',
       weights: ['400 800'],
+      display: 'optional',
       styles: ['normal'],
       fallbacks: ['system-ui', 'sans-serif'],
     },
@@ -85,6 +106,7 @@ export default defineConfig({
       name: 'IBM Plex Mono',
       cssVariable: '--font-plex-mono',
       weights: [400, 500],
+      display: 'optional',
       styles: ['normal'],
       fallbacks: ['ui-monospace', 'monospace'],
     },

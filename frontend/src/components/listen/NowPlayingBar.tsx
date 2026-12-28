@@ -1,6 +1,6 @@
 /**
- * What is still playing, on every page (mounted once in the layout, kept across
- * navigations): the recording you started elsewhere — an episode, a chapter read aloud —
+ * What is still playing, on every page (mounted in the layout by `mountNowPlaying` with
+ * the first recording you play, kept across navigations): the recording you started elsewhere — an episode, a chapter read aloud —
  * with play/pause, skip, a link back to where you started it, and stop.
  *
  * Shown once you have pressed play, and only where no player on the page shows the same
@@ -72,5 +72,3 @@ export function NowPlayingBar({ player = nowPlaying() }: NowPlayingBarProps) {
     </aside>
   );
 }
-
-export default NowPlayingBar;

@@ -2,45 +2,6 @@
  * The palette is an index card laid over the page: one line to type on (the tool's
  * voice), then places to go; books and concepts keep their serif, as everywhere.
  */
-.trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 0.3rem var(--space-2) 0.3rem var(--space-3);
-  white-space: nowrap;
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius-m);
-  background: var(--paper-raised);
-  color: var(--ink-2);
-  font-family: var(--font-ui);
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-
-.trigger:hover {
-  border-color: var(--ink-3);
-  color: var(--ink);
-}
-
-.lens {
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-}
-
-.kbd {
-  padding: 0 0.35em;
-  border: 1px solid var(--rule-strong);
-  border-block-end-width: 2px;
-  border-radius: var(--radius-s);
-  background: var(--paper);
-  color: var(--ink-3);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-}
-
 .backdrop {
   position: fixed;
   inset: 0;
@@ -158,17 +119,6 @@
 }
 
 @media (max-width: 40rem) {
-  /* A lens alone, at a comfortable size to tap. */
-  .trigger {
-    min-block-size: 2.25rem;
-    padding-inline: var(--space-3);
-  }
-
-  .trigger span,
-  .kbd {
-    display: none;
-  }
-
   .backdrop {
     padding-block-start: var(--space-4);
   }

@@ -18,3 +18,11 @@
   font-size: var(--text-ui);
   text-align: center;
 }
+
+/* A cite that ends a formula's gloss stands apart from the words: large enough to tap. */
+.meaning a {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+}

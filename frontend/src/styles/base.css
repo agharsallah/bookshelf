@@ -15,6 +15,9 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   background: var(--paper);
+  /* Room for the scrollbar from the start: a page that grows past the window as it loads
+     would otherwise move sideways when the bar appears. */
+  scrollbar-gutter: stable;
 }
 
 body {

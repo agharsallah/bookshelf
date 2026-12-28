@@ -238,6 +238,12 @@ const onShelf = shelfSentence(facet(palette, 'kind', items.map((i) => i.buckets)
     .desk > :global(aside) {
       order: -1;
     }
+
+    /* It goes above the shelf but comes after it in the page: until it is here, the shelf
+       waits, or it would be pushed down the screen under your eyes. */
+    .desk:not(:has(> :global(aside))) > .main {
+      visibility: hidden;
+    }
   }
 
   @media (max-width: 40rem) {

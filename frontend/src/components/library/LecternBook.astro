@@ -17,9 +17,12 @@ import { DEFAULT_SORT } from './sort';
 import { pagesOf, plural, shortTitle, spineLook, waitingReview } from './spine';
 import styles from './Lectern.module.css';
 
-type Props = LibraryItem;
+type Props = LibraryItem & {
+  /** On the lectern as the page opens: its cover is the first thing to load, not the last. */
+  first?: boolean;
+};
 
-const { doc, reading, materials, buckets, colours, current } = Astro.props;
+const { doc, reading, materials, buckets, colours, current, first = false } = Astro.props;
 const href = `/documents/${doc.slug}`;
 const pages = pagesOf(doc);
 const titleId = `lectern-${doc.id}`;
@@ -60,7 +63,7 @@ const subtitle = doc.title.slice(shortTitle(doc.title).length).replace(/^\s*[:â€
       <span class={styles.coverTitle}>{shortTitle(doc.title)}</span>
       {subtitle && <span class={styles.coverSubtitle}>{subtitle}</span>}
       <span class={styles.coverAuthor}>{doc.authors.join(', ')}</span>
-      {cover && <img class={styles.coverImage} src={cover} alt="" loading="lazy" decoding="async" />}
+      {cover && <img class={styles.coverImage} src={cover} alt="" loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : undefined} decoding="async" />}
       <span class={styles.coverRead} style={`--share:${reading.lastRead ? reading.share : 0}`}></span>
     </a>
 

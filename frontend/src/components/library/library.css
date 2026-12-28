@@ -69,9 +69,12 @@
   display: inline;
 }
 
-/* Choices that only work with the script. */
-.library:not([data-live]) [data-needs-script] {
-  display: none !important;
+/* Choices that only work with scripting. They are there from the first paint where it is
+   on, so nothing moves when the page's script starts. */
+@media (scripting: none) {
+  [data-needs-script] {
+    display: none !important;
+  }
 }
 
 /* ── Re-arranging (live-motion.ts): books glide, leave down and arrive from above ── */
