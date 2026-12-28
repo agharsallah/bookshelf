@@ -13,6 +13,7 @@ from app.jobs.background import BackgroundWorker, stop_all
 from app.jobs.build_runner import BuildRunner
 from app.jobs.discovery_schedule import DiscoverySchedule
 from app.jobs.embedded import EmbedRunner
+from app.jobs.model_free import MODEL_FREE_KINDS
 from app.jobs.narration import NarrateRunner
 from app.jobs.steering import own_slot_kinds
 from app.jobs.worker import Worker, autodiscover
@@ -24,11 +25,13 @@ logger = logging.getLogger(__name__)
 def _job_worker(settings: Settings) -> BackgroundWorker | None:
     """The API's own pipeline worker (`app.jobs.background`): every kind with a handler,
     except `embed` while embedded Qdrant's runner owns it, and `narrate` and `build_run`,
-    which run on slots of their own (`app.jobs.narration`, `app.jobs.build_runner`)."""
+    which run on slots of their own (`app.jobs.narration`, `app.jobs.build_runner`). With
+    `api_worker_models_only`, also except the kinds a server runs without a model."""
     if not settings.api_worker:
         return None
     autodiscover()
-    worker = Worker(exclude=own_slot_kinds(settings), label="api")
+    elsewhere = MODEL_FREE_KINDS if settings.api_worker_models_only else ()
+    worker = Worker(exclude=(*own_slot_kinds(settings), *elsewhere), label="api")
     return BackgroundWorker(worker, name="job-worker")
 
 

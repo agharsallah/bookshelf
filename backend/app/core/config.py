@@ -91,6 +91,12 @@ class Settings(BaseSettings):
     run_logs_dir: Path = REPO_ROOT / ".run-logs"
     run_log_days: Annotated[int, Field(ge=1)] = 14
 
+    # The server that shares this database and has the library's files
+    # (app/services/shared_files.py), as `user@host:/data folder` with `library/` and `media/`
+    # in it, and ssh's options for it.
+    files_remote: str | None = None
+    files_ssh: str = ""
+
     # --- Qdrant (§10) -----------------------------------------------------
     # With a URL: remote cluster. Without: embedded on-disk store at `qdrant_path`.
     qdrant_url: str | None = Field(
@@ -135,6 +141,9 @@ class Settings(BaseSettings):
     # The API also runs a pipeline worker (`app.jobs.background`), so starting the API is
     # enough for queued jobs to run. Off: run `python -m app.jobs.worker` yourself.
     api_worker: bool = True
+    # That worker takes only the jobs that need a model (app/jobs/model_free.py), because a server
+    # on the same database runs the others.
+    api_worker_models_only: bool = False
     # The API starts the daily Discover run at the time set on its Interests page
     # (docs/DISCOVERY.md §8). Needs `api_worker`; the page's own switch turns it off too.
     api_discovery_schedule: bool = True
@@ -269,7 +278,7 @@ class Settings(BaseSettings):
     @field_validator(
         "qdrant_url", "qdrant_api_key", "api_key", "model_explore", "model_distil",
         "model_reason", "cursor_model_explore", "cursor_model_distil",
-        "cursor_model_reason", "openalex_mailto", "openalex_api_key", "grobid_url",
+        "cursor_model_reason", "openalex_mailto", "openalex_api_key", "grobid_url", "files_remote",
         mode="before",
     )  # fmt: skip
     @classmethod

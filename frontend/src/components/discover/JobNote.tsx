@@ -11,7 +11,7 @@ export function JobNote({ making, progress }: JobNoteProps) {
   if (progress.phase === 'paused' || progress.phase === 'stalled') {
     return (
       <>
-        {making} has to wait: {progress.phase === 'paused' ? 'your queue is paused' : 'no worker is running'}. <a href="/pipeline">Open the pipeline</a> to {progress.phase === 'paused' ? 'resume it' : 'see why'}.
+        {making} has to wait: {progress.phase === 'paused' ? 'your queue is paused' : 'the app that runs your AI skills is not open'}. <a href="/pipeline">Open the pipeline</a> to {progress.phase === 'paused' ? 'resume it' : 'see why'}.
       </>
     );
   }

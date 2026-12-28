@@ -13,8 +13,14 @@ export function QueueBanner({ queue }: { queue: QueueStatus | null }) {
   return (
     <div className={styles.banner} role="alert">
       <strong>{none ? 'No worker is running.' : `No worker runs ${kinds} jobs.`}</strong>{' '}
-      {none ? 'Queued jobs will wait until one starts.' : 'Those jobs will wait until one does.'} Restart the API (it runs a worker unless{' '}
-      <code>BOOKSHELF_API_WORKER=false</code>) or run <code>uv run python -m app.jobs.worker</code> in <code>backend/</code>.
+      {none ? (
+        <>
+          Queued jobs will wait until one starts. Restart the API (it runs a worker unless <code>BOOKSHELF_API_WORKER=false</code>) or run{' '}
+          <code>uv run python -m app.jobs.worker</code> in <code>backend/</code>.
+        </>
+      ) : (
+        <>They need your AI skills, so they wait until the app runs on the computer that has them (<code>scripts/dev.sh</code>).</>
+      )}
     </div>
   );
 }

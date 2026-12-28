@@ -57,7 +57,8 @@ export function describeJob(job: JobPublic, now: number, queue: QueueStatus | nu
       if (isStalled(job, queue))
         return {
           phase: 'stalled',
-          text: 'Waiting: no worker is running',
+          // A server without an AI sign-in runs its own kinds and leaves these to the app elsewhere.
+          text: queue?.workers.length ? 'Waiting for the app that runs your AI skills' : 'Waiting: no worker is running',
           live: true,
         };
       const place = job.queue_position ? `, ${placeInLine(job.queue_position)}` : '';

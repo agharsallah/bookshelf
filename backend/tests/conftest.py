@@ -53,6 +53,8 @@ os.environ.update(
         "BOOKSHELF_VOICES_DIR": str(_TMP / "voices"),
         "BOOKSHELF_RUN_LOGS_DIR": str(_TMP / "run-logs"),
         "BOOKSHELF_SNAPSHOTS_DIR": str(_TMP / "snapshots"),
+        "BOOKSHELF_FILES_REMOTE": "",  # a developer's server must never see test files
+        "BOOKSHELF_API_WORKER_MODELS_ONLY": "false",
         "BOOKSHELF_QDRANT_URL": "",
         "BOOKSHELF_QDRANT_PATH": str(_TMP / "qdrant"),
         "BOOKSHELF_API_EMBED_RUNNER": "false",  # tests drive jobs themselves

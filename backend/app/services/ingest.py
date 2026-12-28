@@ -20,6 +20,7 @@ from app.services import fetch, library
 from app.services.documents import human_genre_meta
 from app.services.files import write_atomic
 from app.services.jobs import enqueue_or_live
+from app.services.shared_files import send
 
 ARTICLES_SUBDIR = "articles"
 
@@ -42,6 +43,7 @@ def ingest_path(
     file = library.resolve_library_file(library_dir, raw_path)
     sha = library.sha256_file(file)
     _reject_duplicate(session, sha)
+    send(file)
     title = meta.title or library.title_from_filename(file)
     document = Document(
         kind=library.kind_for(file),
@@ -77,6 +79,7 @@ def ingest_url(
     target = articles / f"{slug}.html"
     if not target.exists():
         write_atomic(target, page.content)
+    send(target)
     document = Document(
         kind=DocumentKind.ARTICLE,
         slug=slug,

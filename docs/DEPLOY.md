@@ -10,9 +10,13 @@ make bookshelf-data     # library/, .media/ and .audio/
 
 - **Database**: the `bookshelf` database that `backend/.env` points at (`PGHOST`). `scripts/dev.sh` uses only that one,
   so your computer and the site show the same library. The old local copy in `.pgdata/` is only for tests. The site signs in as `bookshelf_app`, which cannot change the schema.
-- **Jobs**: the server has no Claude or Cursor sign-in. It only runs `embed` jobs; the others wait in the queue until the
-  app on your computer runs against the same database. Add books and papers there, then push the files.
-- **Search**: the server has its own Qdrant, filled from Postgres by a worker that runs only `embed` jobs. `scripts/dev.sh`
+- **Jobs**: the server has no Claude or Cursor sign-in. It runs every job that needs none; the others wait in the
+  queue until the app on your computer runs against the same database.
+- **Adding papers**: works on the site and on your computer. The server fetches, parses and indexes them
+  (`worker --model-free`, `app/jobs/model_free.py`); the summaries and explanations wait for your computer's app. With
+  `BOOKSHELF_FILES_REMOTE` in `backend/.env` that app fetches the files it lacks from the server and sends it new originals,
+  and with `BOOKSHELF_API_WORKER_MODELS_ONLY=true` it leaves the server's kinds to the server.
+- **Search**: the server has its own Qdrant, filled from Postgres by its worker. `scripts/dev.sh`
   reaches the same index through SSH (`BOOKSHELF_QDRANT_TUNNEL` in `backend/.env`).
 - **Discover**: the daily digest is made by the app on your computer while it runs, and shows on the site at once.
 - **Speed**: nginx sends the web build's files itself, and the API and the web app go ahead of the server's background

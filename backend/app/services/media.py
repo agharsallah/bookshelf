@@ -4,6 +4,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from app.core.errors import NotFoundError
+from app.services.shared_files import fetch_missing
 
 # Raster images only: SVG can carry script and is never produced by the parser.
 IMAGE_TYPES: dict[str, str] = {
@@ -26,7 +27,10 @@ def resolve_media_file(media_dir: Path, raw: str) -> tuple[Path, str]:
     if not raw or Path(raw).is_absolute() or "\x00" in raw:
         raise missing
     try:
-        resolved = (root / raw).resolve(strict=True)
+        wanted = (root / raw).resolve()
+        if wanted.suffix.lower() in IMAGE_TYPES and wanted.is_relative_to(root):
+            fetch_missing(wanted)
+        resolved = wanted.resolve(strict=True)
     except (OSError, RuntimeError):
         raise missing from None
     media_type = IMAGE_TYPES.get(resolved.suffix.lower())

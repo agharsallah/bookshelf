@@ -25,6 +25,12 @@ describe('describeJob', () => {
     expect(describeJob(job(), NOW, queue(['parse'])).phase).toBe('waiting');
   });
 
+  it('says a job waits for the app with the AI skills when a worker runs only the other kinds', () => {
+    const worker = { id: 'w', name: 'server', kinds: ['parse' as const], concurrency: 1, running: 0, started_at: '', seen_at: '' };
+    expect(describeJob(job(), NOW, { ...queue(['derive']), workers: [worker] }).text).toBe('Waiting for the app that runs your AI skills');
+    expect(describeJob(job(), NOW, queue(['derive'])).text).toBe('Waiting: no worker is running');
+  });
+
   it('says a job whose kind is on hold or skipped waits for that, unless a person sent it to run now', () => {
     const held = { ...queue(), kinds: { derive: 'hold' as const } };
     expect(describeJob(job({ queue_position: 4 }), NOW, held).text).toBe('On hold: its kind waits until released');

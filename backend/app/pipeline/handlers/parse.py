@@ -27,6 +27,7 @@ from app.pipeline.parse import (
 )
 from app.services.library import resolve_source_path
 from app.services.media import prune_document_media
+from app.services.shared_files import fetch_missing
 
 MAX_REPORTED_WARNINGS = 50
 _NON_SLUG = re.compile(r"[^a-z0-9]+")
@@ -80,6 +81,7 @@ def run_parse(ctx: JobContext) -> HandlerResult:
     override = document.outline_override
     try:
         path = resolve_source_path(settings.library_dir, document.source_path)
+        fetch_missing(path)
         parsed = parse_file(
             path,
             slug=document.slug,

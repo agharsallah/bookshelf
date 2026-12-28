@@ -3,6 +3,7 @@
     uv run python -m app.jobs.worker            # poll forever (SIGINT/SIGTERM to stop)
     uv run python -m app.jobs.worker --once     # drain what is runnable now, then exit
     uv run python -m app.jobs.worker --kinds parse,summarize --exclude-kinds brief
+    uv run python -m app.jobs.worker --model-free   # only the kinds that need no AI model
 
 Handlers register themselves on import; the worker imports every module under
 `app.pipeline.handlers`, then claims only the kinds that have a handler, so work for a
@@ -49,6 +50,7 @@ from sqlmodel import Session
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.jobs import presence, queue, steering
+from app.jobs.model_free import MODEL_FREE_KINDS
 from app.jobs.registry import (
     Handler,
     HandlerResult,
@@ -413,8 +415,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.jobs.worker", description=__doc__)
     parser.add_argument("--once", action="store_true", help="drain runnable jobs, then exit")
     parser.add_argument("--concurrency", type=int, default=None, help="parallel jobs")
-    parser.add_argument(
+    chosen = parser.add_mutually_exclusive_group()
+    chosen.add_argument(
         "--kinds", type=parse_kinds, default=None, help="only these job kinds (comma-separated)"
+    )
+    chosen.add_argument(
+        "--model-free",
+        dest="kinds",
+        action="store_const",
+        const=list(MODEL_FREE_KINDS),
+        help="only the kinds that need no AI model (app.jobs.model_free)",
     )
     parser.add_argument(
         "--exclude-kinds", type=parse_kinds, default=[], help="never these job kinds"

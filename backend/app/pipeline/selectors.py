@@ -22,6 +22,7 @@ from app.pipeline.bodies import count_words, plain_text
 from app.pipeline.book_inputs import book_synthesis, key_passages, quote_blocks
 from app.pipeline.catalogue import shelf_themes
 from app.pipeline.tree import Tree, block, document_envelope, scope_envelope
+from app.services.shared_files import fetch_missing
 
 _OUTLINE_PAGES, _OUTLINE_LINES = 30, 25
 # An element's context: on each side, the nearest blocks up to `_CONTEXT_BLOCKS` that say
@@ -227,6 +228,7 @@ def element_context(ctx: Context) -> Selection:
         # Hashed inputs carry the path relative to the media dir (as the parser stores it),
         # so `input_hash` does not depend on where the checkout lives.
         element["image_path"] = _media_relative(path, ctx.media_dir)
+        fetch_missing(path)
         images = (path,)
     words = count_words(node.text or "") or count_words(str(node.meta.get("caption", "")))
     return ctx.selection(

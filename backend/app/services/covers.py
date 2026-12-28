@@ -19,6 +19,7 @@ from app.pipeline.parse.model import ParseError
 from app.pipeline.parse.pdf.mupdf import as_jpeg, jpeg_bytes, open_pdf
 from app.services.library import SourcePathError, resolve_source_path
 from app.services.media import IMAGE_TYPES
+from app.services.shared_files import fetch_missing
 
 # Wide enough for a sharp face-out cover on a retina screen, small enough to stay light.
 COVER_WIDTH = 640
@@ -82,7 +83,7 @@ def cover_file(document: Document, *, library_dir: Path, media_dir: Path) -> tup
         source = resolve_source_path(library_dir, document.source_path)
     except SourcePathError:
         raise _no_cover() from None
-    if not source.is_file():
+    if not fetch_missing(source):
         raise _no_cover()
     root = media_dir.resolve()
     folder = (root / document.slug).resolve()
