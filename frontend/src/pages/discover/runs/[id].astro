@@ -1,14 +1,13 @@
 ---
 /** One digest as it was, then how it was made. */
-import DigestHead from '../../../components/discover/DigestHead.astro';
+import DigestReader from '../../../components/discover/DigestReader';
 import DiscoverShell from '../../../components/discover/DiscoverShell.astro';
 import HowMade from '../../../components/discover/HowMade.astro';
-import PaperList from '../../../components/discover/PaperList';
 import RunControl from '../../../components/discover/RunControl';
+import SourceNotes from '../../../components/discover/SourceNotes.astro';
 import { Problem } from '../../../components/common/Problem';
 import { serverApi } from '../../../lib/api/server';
 import { getRun } from '../../../lib/discover/api';
-import { pickItems } from '../../../lib/discover/card';
 import { runName } from '../../../lib/discover/format';
 import { isLive, shortError } from '../../../lib/discover/run';
 import { load } from '../../../lib/documents/server';
@@ -21,10 +20,9 @@ const loaded = known ? await load(() => getRun(serverApi(), id)) : null;
 const missing = !loaded || (!loaded.ok && loaded.notFound);
 if (missing) Astro.response.status = 404;
 const run = loaded?.ok ? loaded.value : null;
-const items = run ? pickItems(run.picks) : [];
 ---
 
-<DiscoverShell page="runs" title={run ? runName(run) : missing ? 'No such digest' : 'Past digest'} description="One digest, its papers and how they were chosen.">
+<DiscoverShell page="runs" title={run ? runName(run) : missing ? 'No such digest' : 'Past digest'} description="One digest, its papers and how they were chosen." compact={Boolean(run?.picks.length)}>
   {
     missing ? (
       <p>
@@ -40,16 +38,11 @@ const items = run ? pickItems(run.picks) : [];
             It stopped before it was done: {shortError(run.error)} <a href="/discover">Start again on the Discover page</a>
           </p>
         )}
-        {run.state === 'done' && items.length === 0 && <p>Nothing new was good enough that day, so this digest has no papers.</p>}
-        {items.length > 0 && (
+        {run.state === 'done' && run.picks.length === 0 && <p>Nothing new was good enough that day, so this digest has no papers.</p>}
+        {run.picks.length > 0 && (
           <>
-            <DigestHead run={run} items={items} />
-            <section aria-labelledby="papers-title">
-              <h2 id="papers-title" class="visually-hidden">
-                Papers
-              </h2>
-              <PaperList client:load items={items} label="Papers in this digest" keepDismissed />
-            </section>
+            <DigestReader client:load run={run} keepDismissed />
+            <SourceNotes errors={run.source_errors} />
           </>
         )}
         <HowMade run={run} />

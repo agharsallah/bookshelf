@@ -4,8 +4,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
-  max-inline-size: 52rem;
-  padding: var(--space-5);
+  padding: var(--space-4);
   border: 1px solid var(--rule);
   border-inline-start: 3px solid var(--accent);
   border-radius: 0 var(--radius-l) var(--radius-l) 0;
@@ -17,7 +16,7 @@
   max-inline-size: var(--measure);
   overflow-wrap: anywhere;
   font-family: var(--font-read);
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   font-weight: 600;
   line-height: 1.4;
 }
@@ -102,8 +101,7 @@
 
 .compare > div {
   display: grid;
-  grid-template-columns: 8.5rem minmax(0, 1fr);
-  gap: var(--space-1) var(--space-4);
+  gap: var(--space-1);
 }
 
 .compare dt {
@@ -133,12 +131,3 @@
   font-size: var(--text-sm);
 }
 
-@media (max-width: 44rem) {
-  .question {
-    padding: var(--space-4);
-  }
-
-  .compare > div {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}

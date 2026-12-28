@@ -1,0 +1,136 @@
+/* A front page: the headline across the top, the themes, and the day's question beside them. */
+
+.front {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-5) var(--space-6);
+  min-inline-size: 0;
+}
+
+.front[hidden] {
+  display: none;
+}
+
+.lead {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-3);
+}
+
+/* The digest speaks in the book's voice. */
+.lead h2 {
+  max-inline-size: 54rem;
+  overflow-wrap: anywhere;
+  font-family: var(--font-read);
+  font-size: clamp(var(--text-lg), 3.6vw, 2.9rem);
+  font-weight: 480;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
+}
+
+.lead p {
+  max-inline-size: 46rem;
+  color: var(--ink-2);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.themes {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.themes li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-4);
+  align-items: center;
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--rule);
+}
+
+.themes h3 {
+  font-size: var(--text-ui);
+  letter-spacing: 0;
+}
+
+.themes .text {
+  grid-column: 1 / -1;
+  color: var(--ink-2);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.numbers a {
+  display: grid;
+  place-items: center;
+  min-inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--marker-soft);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.numbers a[data-tone='proven'] {
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.numbers a:hover {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.aside {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.primer {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+}
+
+.primer summary {
+  color: var(--accent);
+  font-weight: 600;
+  line-height: var(--leading-ui);
+  cursor: pointer;
+}
+
+.primer p {
+  margin-block-start: var(--space-2);
+  font-family: var(--font-read);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.notes {
+  grid-column: 1 / -1;
+  align-self: end;
+}
+
+@media (max-width: 64rem) {
+  .front {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+}

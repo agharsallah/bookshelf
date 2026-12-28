@@ -1,0 +1,36 @@
+---
+/** The sources a digest had to do without, one line each; nothing when all of them answered. */
+import type { RunDetail } from '../../lib/api/types/discover';
+import { sourceNotes } from '../../lib/discover/run';
+
+interface Props {
+  errors: RunDetail['source_errors'];
+}
+
+const notes = sourceNotes(Astro.props.errors);
+---
+
+{
+  notes.length > 0 && (
+    <ul aria-label="Missing sources">
+      {notes.map((n) => (
+        <li>
+          {n.text} {n.detail}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  ul {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    color: var(--ink-3);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    list-style: none;
+  }
+</style>

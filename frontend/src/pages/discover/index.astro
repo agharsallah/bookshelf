@@ -1,19 +1,17 @@
 ---
 /**
- * Discover (docs/DISCOVERY.md): the newest digest, its headline and themes, then its
- * papers, with the state of a run in progress above it.
+ * Discover (docs/DISCOVERY.md): the newest digest, a front page and one sheet per
+ * paper, with the state of a run in progress above it.
  */
-import DailyQuestion from '../../components/discover/DailyQuestion';
-import DigestHead from '../../components/discover/DigestHead.astro';
+import DigestReader from '../../components/discover/DigestReader';
 import DiscoverShell from '../../components/discover/DiscoverShell.astro';
 import EmptyNote from '../../components/discover/EmptyNote.astro';
-import PaperList from '../../components/discover/PaperList';
 import RunControl from '../../components/discover/RunControl';
+import SourceNotes from '../../components/discover/SourceNotes.astro';
 import { Problem } from '../../components/common/Problem';
 import { localDate } from '../../components/today/today';
 import { serverApi } from '../../lib/api/server';
 import { getInterests, getToday } from '../../lib/discover/api';
-import { pickItems } from '../../lib/discover/card';
 import { nextRunText, plural, runName } from '../../lib/discover/format';
 import { runHref } from '../../lib/discover/run';
 import { load } from '../../lib/documents/server';
@@ -23,43 +21,35 @@ export const prerender = false;
 const [loaded, aims] = await Promise.all([load(() => getToday(serverApi())), getInterests(serverApi()).then((i) => i.interests, () => null)]);
 const data = loaded.ok ? loaded.value : null;
 const run = data?.run ?? null;
-const items = run ? pickItems(run.picks) : [];
 const next = data ? nextRunText(data.next_run_at) : null;
 const isToday = run?.run_date === localDate();
 ---
 
-<DiscoverShell page="today" title={run ? runName(run) : 'Papers worth your time'} tabTitle="Discover" description="New and proven AI papers, picked for your interests.">
+<DiscoverShell page="today" title={run ? runName(run) : 'Papers worth your time'} tabTitle="Discover" description="New and proven AI papers, picked for your interests." compact={run !== null}>
+  {run && <RunControl slot="controls" client:load live={data?.live ?? null} label={isToday ? 'Find more' : 'Get today’s papers'} />}
   {
     !loaded.ok ? (
       <Problem title="The digest could not be loaded." problem={loaded.problem} />
     ) : run ? (
-      <>
-        <div class="controls">
-          <RunControl client:load live={data?.live ?? null} label={isToday ? 'Find more' : 'Get today’s papers'} />
+      <DigestReader client:load run={run} question={data?.question ?? null}>
+        <div class="notes">
           {aims?.goals.length === 0 && (
-            <p class="next">
+            <p>
               <a href="/discover/interests">Say what you are working on</a>, and papers that help come first.
             </p>
           )}
-          <p class="next">{next ?? <>The daily digest is off. <a href="/discover/interests">Turn it on</a></>}</p>
           {data && data.cards_due > 0 && (
-            <p class="next">
+            <p>
               <a href="/#due-title">{plural(data.cards_due, 'question')} to review</a>
             </p>
           )}
+          <p>{next ?? <>The daily digest is off. <a href="/discover/interests">Turn it on</a></>}</p>
+          <p>
+            <a href={runHref(run.id)}>How this digest was made</a>
+          </p>
+          <SourceNotes errors={run.source_errors} />
         </div>
-        {data?.question && <DailyQuestion client:load question={data.question} />}
-        <DigestHead run={run} items={items} />
-        <section aria-labelledby="papers-title">
-          <h2 id="papers-title" class="visually-hidden">
-            Papers
-          </h2>
-          <PaperList client:load items={items} label="Papers in this digest" />
-        </section>
-        <p class="next">
-          <a href={runHref(run.id)}>How this digest was made</a>
-        </p>
-      </>
+      </DigestReader>
     ) : (
       <>
         {data?.live && <RunControl client:load live={data.live} />}
@@ -81,13 +71,13 @@ const isToday = run?.run_date === localDate();
 </DiscoverShell>
 
 <style>
-  .controls {
+  .notes {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
-    align-items: center;
+    gap: var(--space-1) var(--space-5);
   }
 
+  .notes,
   .next {
     color: var(--ink-2);
     font-family: var(--font-ui);

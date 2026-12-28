@@ -164,7 +164,7 @@ export function DailyQuestion({ question, api = browserApi }: DailyQuestionProps
           <label className="visually-hidden" htmlFor="daily-answer">
             Your answer
           </label>
-          <textarea id="daily-answer" rows={3} maxLength={4000} value={draft} placeholder="A sentence or two, from memory" data-demo-off onChange={(event) => setDraft(event.target.value)} onKeyDown={onKey} />
+          <textarea id="daily-answer" rows={2} maxLength={4000} value={draft} placeholder="A sentence or two, from memory" data-demo-off onChange={(event) => setDraft(event.target.value)} onKeyDown={onKey} />
           <div className={styles.actions}>
             <button type="submit" className="btn btn-primary" data-demo-off aria-disabled={!ready || sending || undefined}>
               {sending ? 'Sending…' : 'Check my answer'}

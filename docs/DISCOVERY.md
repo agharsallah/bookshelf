@@ -232,3 +232,19 @@ See [QUALITY.md](QUALITY.md).
 
 **Search.** The library's search also returns digest papers you met (`papers`), and answers may cite
 them (`digest-<id>:p1` overview, `:a1` abstract, `:x1` explanation).
+
+## 13. Reading a digest
+
+A digest is leafed through, not scrolled: a front page (headline, the day's question, themes), then
+one paper at a time, beside an index in which every paper has a tab (`DigestReader`, used by today's
+digest and by past ones). On a phone the index is a strip of numbers along the top.
+
+- Papers are numbered as they are read, theme by theme. One that two themes name is listed under the first.
+- `#paper-<id>` opens a paper; ← and → turn the page, except while you type or are on a paper's tabs.
+- A sheet (`PaperSheet`, also the page of one paper) sets the takeaway largest, then has four tabs:
+  **The point** (overview), **For you** (why it was picked, connections), **Understand it** (self-check,
+  explanations, your question, terms) and **Evidence** (quotes, numbers, score, abstract).
+- Every sheet and tab stays mounted, so an explanation goes on being made while you read another paper.
+- Which papers you opened is kept in the browser, for the digest read last (`lib/discover/reading.ts`).
+
+The lists (best, find, saved) keep the card (`PaperCard`).

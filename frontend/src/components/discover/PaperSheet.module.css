@@ -1,0 +1,245 @@
+/* One paper on one sheet. The sentence to keep is the largest thing on it. */
+
+.sheet {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.sheet[hidden],
+.panel[hidden] {
+  display: none;
+}
+
+.head {
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: 54rem;
+}
+
+.title {
+  overflow-wrap: anywhere;
+  font-family: var(--font-read);
+  font-size: var(--text-base);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.3;
+}
+
+/* Without a sentence to keep, the title leads. */
+.title[data-alone] {
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.title a {
+  color: inherit;
+  text-decoration-color: var(--rule-strong);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  color: var(--ink-3);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+}
+
+.takeaway {
+  margin-block-start: var(--space-2);
+  overflow-wrap: anywhere;
+  font-family: var(--font-read);
+  font-size: clamp(var(--text-md), 2.5vw, 2rem);
+  font-weight: 480;
+  letter-spacing: -0.015em;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+
+/* ── Tabs ── */
+.tabs {
+  display: flex;
+  gap: var(--space-5);
+  overflow-x: auto;
+  border-block-end: 1px solid var(--rule);
+  scrollbar-width: none;
+}
+
+.tabs button {
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-block-end: 2px solid transparent;
+  background: none;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--text-ui);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tabs button:hover {
+  color: var(--ink);
+}
+
+.tabs button[aria-selected='true'] {
+  border-block-end-color: var(--accent);
+  color: var(--accent);
+}
+
+.tabs button:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ── Panels ── */
+.panel {
+  display: grid;
+  gap: var(--space-4) var(--space-6);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.panel > section {
+  margin-block: 0;
+}
+
+.panel h3 {
+  margin-block-end: var(--space-2);
+  font-size: var(--text-ui);
+  letter-spacing: 0;
+}
+
+/* Two answers a row: the four that matter fit without scrolling. */
+.panel[data-panel='point'] dl {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+
+.panel[data-panel='point'] dl > div {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.panel[data-panel='point'] dl > [data-part='for_whom'] {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: baseline;
+}
+
+.panel[data-panel='point'] [data-part='for_whom'] dd {
+  flex: 1 1 20rem;
+}
+
+.picked ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-read);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.words dl {
+  margin-block: 0;
+}
+
+.numbers {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.numbers h3 {
+  margin: 0;
+}
+
+.quiet {
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+}
+
+.gone {
+  color: var(--ink-3);
+  font-family: var(--font-read);
+  font-size: var(--text-md);
+  font-weight: 500;
+  text-decoration: line-through;
+}
+
+.error {
+  color: var(--tone-important);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  margin-block-start: auto;
+  padding-block-start: var(--space-3);
+}
+
+@media (min-width: 60rem) {
+  /* The tabs and what you can do with the paper share one line; the actions come last in the
+     document, after what they are about. */
+  .sheet:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto 1fr;
+    align-content: start;
+    column-gap: 0;
+  }
+
+  .sheet > * {
+    grid-column: 1 / -1;
+  }
+
+  .sheet > .tabs {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .sheet > .actions {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+    padding: 0 0 var(--space-2);
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .actions :global(.btn) {
+    min-block-size: 2.125rem;
+    padding-inline: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .panel:is([data-panel='you'], [data-panel='learn'], [data-panel='proof']) {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+
+  /* Why it was picked is short, so it takes the narrow side. */
+  .picked {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 40rem) {
+  .panel[data-panel='point'] dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .tabs {
+    gap: var(--space-4);
+  }
+}

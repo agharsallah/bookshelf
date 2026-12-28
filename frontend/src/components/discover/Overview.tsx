@@ -15,44 +15,67 @@ const PARTS: readonly { key: OverviewPart | 'for_whom'; label: string }[] = [
 ];
 const PART_LABEL = new Map<string, string>(PARTS.map((p) => [p.key, p.label]));
 
+/** Problem, idea, result, limits and readers, each under its name. */
+export function Parts({ overview }: { overview: PaperOverview }) {
+  return (
+    <dl className={styles.parts}>
+      {PARTS.filter((p) => overview[p.key]).map((p) => (
+        <div key={p.key} data-part={p.key}>
+          <dt>{p.label}</dt>
+          <dd>{overview[p.key]}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function Terms({ overview }: { overview: PaperOverview }) {
+  return (
+    <dl className={styles.terms}>
+      {overview.terms.map((t) => (
+        <div key={t.term}>
+          <dt>{t.term}</dt>
+          <dd>{t.meaning}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function Quotes({ overview }: { overview: PaperOverview }) {
+  return (
+    <ul className={styles.quotes}>
+      {overview.quotes.map((q, i) => (
+        <li key={i}>
+          <blockquote>{q.text}</blockquote>
+          <span>Supports: {(PART_LABEL.get(q.supports) ?? q.supports).toLowerCase()}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Basis({ overview }: { overview: PaperOverview }) {
+  return overview.basis === 'abstract' ? <p className={styles.basis}>Written from the abstract only: the full text could not be read.</p> : null;
+}
+
 function OverviewBody({ overview }: { overview: PaperOverview }) {
   return (
     <div className={styles.overview}>
-      <dl className={styles.parts}>
-        {PARTS.filter((p) => overview[p.key]).map((p) => (
-          <div key={p.key} data-part={p.key}>
-            <dt>{p.label}</dt>
-            <dd>{overview[p.key]}</dd>
-          </div>
-        ))}
-      </dl>
+      <Parts overview={overview} />
       {overview.terms.length > 0 ? (
         <details className={styles.more}>
           <summary>{plural(overview.terms.length, 'term')} explained</summary>
-          <dl className={styles.terms}>
-            {overview.terms.map((t) => (
-              <div key={t.term}>
-                <dt>{t.term}</dt>
-                <dd>{t.meaning}</dd>
-              </div>
-            ))}
-          </dl>
+          <Terms overview={overview} />
         </details>
       ) : null}
       {overview.quotes.length > 0 ? (
         <details className={styles.more}>
           <summary>{plural(overview.quotes.length, 'quote')} from the paper</summary>
-          <ul className={styles.quotes}>
-            {overview.quotes.map((q, i) => (
-              <li key={i}>
-                <blockquote>{q.text}</blockquote>
-                <span>Supports: {(PART_LABEL.get(q.supports) ?? q.supports).toLowerCase()}</span>
-              </li>
-            ))}
-          </ul>
+          <Quotes overview={overview} />
         </details>
       ) : null}
-      {overview.basis === 'abstract' ? <p className={styles.basis}>Written from the abstract only: the full text could not be read.</p> : null}
+      <Basis overview={overview} />
     </div>
   );
 }

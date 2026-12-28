@@ -13,14 +13,16 @@ interface Props {
   tabTitle?: string;
   description: string;
   lede?: string;
+  /** A small heading: the page is one sheet that should fit the screen. */
+  compact?: boolean;
 }
 
-const { page, title, tabTitle = title, description, lede } = Astro.props;
+const { page, title, tabTitle = title, description, lede, compact = false } = Astro.props;
 const here = Astro.url.pathname.replace(/\/+$/, '');
 ---
 
 <BaseLayout title={tabTitle} description={description} width="wide">
-  <div class="discover">
+  <div class="discover" data-compact={compact ? '' : undefined}>
     <nav class="pages" aria-label="Discover">
       <ul>
         {
@@ -37,8 +39,11 @@ const here = Astro.url.pathname.replace(/\/+$/, '');
     <header class="head">
       <h1>{title}</h1>
       {lede && <p class="lede">{lede}</p>}
+      <slot name="controls" />
     </header>
-    <slot />
+    <div class="body">
+      <slot />
+    </div>
   </div>
 </BaseLayout>
 
@@ -47,6 +52,12 @@ const here = Astro.url.pathname.replace(/\/+$/, '');
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: inherit;
   }
 
   .pages {
@@ -101,6 +112,50 @@ const here = Astro.url.pathname.replace(/\/+$/, '');
     overflow-wrap: anywhere;
   }
 
+  /* The heading and the page's one control share a line; the masthead's gap is closed up. */
+  .discover[data-compact] {
+    gap: var(--space-4);
+    margin-block: calc(-1 * var(--space-5)) calc(-1 * var(--space-6));
+  }
+
+  [data-compact] .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    max-inline-size: none;
+  }
+
+  [data-compact] h1 {
+    font-size: var(--text-md);
+    letter-spacing: -0.01em;
+  }
+
+  @media (min-width: 72rem) {
+    .discover[data-compact] {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 0;
+    }
+
+    [data-compact] > .head {
+      border-block-end: 1px solid var(--rule);
+    }
+
+    [data-compact] > .body {
+      grid-column: 1 / -1;
+      gap: var(--space-4);
+    }
+
+    /* A run has more to say than fits beside the navigation. */
+    [data-compact]:has(.head :global([data-phase]:not([data-phase='idle']))) > * {
+      grid-column: 1 / -1;
+    }
+
+    [data-compact] h1 {
+      font-size: var(--text-base);
+    }
+  }
+
   .lede {
     color: var(--ink-2);
     font-family: var(--font-read);
@@ -109,6 +164,10 @@ const here = Astro.url.pathname.replace(/\/+$/, '');
   @media (max-width: 40rem) {
     h1 {
       font-size: var(--text-lg);
+    }
+
+    [data-compact] h1 {
+      font-size: var(--text-ui);
     }
   }
 </style>
