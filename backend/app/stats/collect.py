@@ -12,6 +12,7 @@ from typing import Any
 from sqlalchemy import text
 from sqlmodel import Session
 
+from app.db.derived import derived
 from app.models import Document
 from app.models.enums import JobKind, JobState, Review
 from app.stats.facts import ArtifactFact, BookFacts, CallFact, ChapterFact, JobFact, Shape
@@ -229,6 +230,15 @@ def _shapes(rows: list[Any]) -> dict[uuid.UUID, Shape]:
     }
 
 
+def _structure(
+    session: Session, ids: Sequence[uuid.UUID]
+) -> tuple[dict[uuid.UUID, list[ChapterFact]], dict[uuid.UUID, Shape]]:
+    chapters = _chapters(
+        _rows(session, _CHAPTERS, ids), reading_order(_rows(session, _CONTAINERS, ids))
+    )
+    return chapters, _shapes(_rows(session, _SHAPE, ids))
+
+
 def load_books(session: Session, documents: Sequence[Document]) -> list[BookFacts]:
     """Every fact about `documents`, in their order."""
     ids = [d.id for d in documents]
@@ -237,10 +247,13 @@ def load_books(session: Session, documents: Sequence[Document]) -> list[BookFact
     jobs = _jobs(_rows(session, _JOBS, ids))
     calls = _calls(_rows(session, _CALLS, ids))
     artifacts = _artifacts(_rows(session, _ARTIFACTS, ids))
-    chapters = _chapters(
-        _rows(session, _CHAPTERS, ids), reading_order(_rows(session, _CONTAINERS, ids))
+    # Counted over every block, and settled once a book is parsed: kept while jobs come and go.
+    chapters, shapes = derived(
+        session,
+        ("pipeline structure", tuple(ids)),
+        ("documents", "nodes"),
+        lambda: _structure(session, ids),
     )
-    shapes = _shapes(_rows(session, _SHAPE, ids))
     return [
         BookFacts(
             document=d,

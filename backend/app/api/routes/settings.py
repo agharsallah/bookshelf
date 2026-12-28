@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from fastapi import APIRouter, Depends
 from sqlmodel import Session
 
-from app.api.deps import SessionDep
+from app.api.deps import SessionDep, SettingsDep
 from app.api.pipeline import SkillsDirDep
 from app.core.security import require_api_key
 from app.papers.profile import PAPER_DERIVES
@@ -28,7 +28,9 @@ router = APIRouter(prefix="/settings", tags=["settings"])
 PAPER_DEFAULT = [d.skill for d in PAPER_DERIVES]
 
 
-def _view(session: Session, catalogue: Mapping[str, Skill]) -> SettingsPublic:
+def _view(
+    session: Session, catalogue: Mapping[str, Skill], *, database_admin: bool
+) -> SettingsPublic:
     stored = app_settings.stored_auto_derive(session)
     groups = {}
     for group in app_settings.GROUPS:
@@ -42,12 +44,15 @@ def _view(session: Session, catalogue: Mapping[str, Skill]) -> SettingsPublic:
         auto_approve=app_settings.auto_approve(session),
         builds=BuildsSettings.model_validate(app_settings.build_defaults(session)),
         pills=PillsSettings.model_validate(app_settings.pills_settings(session)),
+        database_admin=database_admin,
     )
 
 
 @router.get("", response_model=SettingsPublic, summary="Get the settings")
-def get_settings(session: SessionDep, skills_dir: SkillsDirDep) -> SettingsPublic:
-    return _view(session, load_catalogue(skills_dir))
+def get_settings(
+    session: SessionDep, settings: SettingsDep, skills_dir: SkillsDirDep
+) -> SettingsPublic:
+    return _view(session, load_catalogue(skills_dir), database_admin=settings.database_admin)
 
 
 @router.patch(
@@ -64,7 +69,7 @@ def get_settings(session: SessionDep, skills_dir: SkillsDirDep) -> SettingsPubli
     "`auto_generate` (a low feed queues make-pills on its own) and `max_chapters_per_day`.",
 )
 def update_settings(
-    body: SettingsUpdate, session: SessionDep, skills_dir: SkillsDirDep
+    body: SettingsUpdate, session: SessionDep, settings: SettingsDep, skills_dir: SkillsDirDep
 ) -> SettingsPublic:
     catalogue = load_catalogue(skills_dir)
     if body.auto_derive is not None:
@@ -76,4 +81,4 @@ def update_settings(
         app_settings.set_build_defaults(session, body.builds.changes())
     if body.pills is not None:
         app_settings.set_pills_settings(session, body.pills.model_dump(exclude_none=True))
-    return _view(session, catalogue)
+    return _view(session, catalogue, database_admin=settings.database_admin)

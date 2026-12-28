@@ -144,3 +144,26 @@ def image_to_png(data: bytes, target: Path, *, svg: bool, dpi: int = 144) -> Non
         return
     with pymupdf.open(stream=data, filetype="svg") as doc:
         doc.load_page(0).get_pixmap(dpi=dpi).save(target)
+
+
+JPEG_QUALITY = 82
+
+
+def jpeg_bytes(image: pymupdf.Pixmap) -> bytes:
+    return bytes(image.tobytes("jpeg", jpg_quality=JPEG_QUALITY))
+
+
+def as_jpeg(data: bytes, *, wider_than: int) -> bytes | None:
+    """An image as a JPEG `wider_than` pixels wide, or None when it is no wider than that
+    or not one MuPDF can read."""
+    try:
+        image = pymupdf.Pixmap(data)
+        if image.width <= wider_than:
+            return None
+        if image.alpha or image.n != 3:  # a JPEG here is plain RGB
+            image = pymupdf.Pixmap(pymupdf.csRGB, image)
+            image = pymupdf.Pixmap(image, 0) if image.alpha else image
+        height = round(image.height * wider_than / image.width)
+        return jpeg_bytes(pymupdf.Pixmap(image, wider_than, height, None))
+    except (RuntimeError, ValueError):
+        return None

@@ -1,15 +1,15 @@
 """Book covers: the EPUB's cover image or the PDF's first page, cached in the media folder."""
 
 import os
-import struct
 from pathlib import Path
 
+import pymupdf
 import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.models.enums import DocumentKind, Genre
-from app.services.covers import COVER_WIDTH
+from app.services.covers import COVER_STEM, COVER_WIDTH
 from app.services.library import display_path
 from tests.api.factories import make_document
 from tests.pipeline.parse.builders import book_pdf
@@ -18,14 +18,17 @@ from tests.pipeline.parse.epub_builders import book_epub, opf, page, png, untitl
 URL = "/api/v1/documents"
 
 
-def png_width(data: bytes) -> int:
-    assert data[:8] == b"\x89PNG\r\n\x1a\n"
-    return struct.unpack(">I", data[16:20])[0]
-
-
 def cover_sized(data: bytes) -> bool:
-    """Rendered at about COVER_WIDTH pixels wide (the dpi is a whole number)."""
-    return abs(png_width(data) - COVER_WIDTH) <= COVER_WIDTH * 0.02
+    """A JPEG about COVER_WIDTH pixels wide (a page's dpi is a whole number)."""
+    assert data[:2] == b"\xff\xd8"
+    return abs(pymupdf.Pixmap(data).width - COVER_WIDTH) <= COVER_WIDTH * 0.02
+
+
+def print_sized(*, alpha: bool) -> bytes:
+    """A publisher's cover: far wider than any screen shows it."""
+    image = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 1800, 2400), alpha)
+    image.clear_with(120)
+    return bytes(image.tobytes("png"))
 
 
 def shelve(session: Session, library_dir: Path, file: Path, kind: DocumentKind, **overrides):
@@ -46,7 +49,33 @@ def test_an_epub_book_shows_its_own_cover_image(
     assert response.content == png()
     assert "max-age=86400" in response.headers["cache-control"]
     assert response.headers["cross-origin-resource-policy"] == "cross-origin"
-    assert (media_dir / book.slug / "cover.png").read_bytes() == png()
+    assert (media_dir / book.slug / f"{COVER_STEM}.png").read_bytes() == png()
+
+
+@pytest.mark.parametrize("alpha", [False, True])
+def test_a_print_sized_cover_is_served_at_screen_size(
+    client: TestClient, session: Session, library_dir: Path, media_dir: Path, alpha: bool
+):
+    metadata = '<dc:title>Tools</dc:title><meta name="cover" content="cover.png"/>'
+    manifest = '<item id="one" href="one.xhtml" media-type="application/xhtml+xml"/>'
+    file = write_epub(
+        library_dir / "print.epub",
+        {
+            "OEBPS/content.opf": opf(metadata, manifest, '<itemref idref="one"/>'),
+            "OEBPS/one.xhtml": page("<h1>One</h1><p>Words.</p>"),
+            "OEBPS/cover.png": print_sized(alpha=alpha),
+        },
+    )
+    book = shelve(session, library_dir, file, DocumentKind.EPUB)
+    folder = media_dir / book.slug
+    folder.mkdir(parents=True)
+    (folder / "cover.png").write_bytes(b"the full-size copy an older version kept")
+
+    response = client.get(f"{URL}/{book.slug}/cover")
+
+    assert response.headers["content-type"] == "image/jpeg"
+    assert cover_sized(response.content)
+    assert [f.name for f in folder.iterdir()] == [f"{COVER_STEM}.jpg"]
 
 
 def test_an_epub_2_cover_named_by_its_path_is_found_too(
@@ -76,7 +105,7 @@ def test_a_pdf_book_shows_its_first_page_rendered(
     response = client.get(f"{URL}/{book.id}/cover")
 
     assert response.status_code == 200
-    assert response.headers["content-type"] == "image/png"
+    assert response.headers["content-type"] == "image/jpeg"
     assert cover_sized(response.content)
 
 
@@ -86,8 +115,8 @@ def test_the_cover_is_made_once_and_remade_when_the_book_changes(
     source = book_pdf(library_dir / "book.pdf")
     book = shelve(session, library_dir, source, DocumentKind.PDF)
     client.get(f"{URL}/{book.slug}/cover")
-    cached = media_dir / book.slug / "cover.png"
-    cached.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\0" * 24)  # marks the cached copy
+    cached = media_dir / book.slug / f"{COVER_STEM}.jpg"
+    cached.write_bytes(b"\xff\xd8 kept")  # marks the cached copy
 
     assert client.get(f"{URL}/{book.slug}/cover").content == cached.read_bytes()
 
@@ -116,4 +145,4 @@ def test_a_book_without_a_cover_or_its_file_is_404(
 
     for doc in (bare, gone, outside):
         assert client.get(f"{URL}/{doc.slug}/cover").status_code == 404
-    assert not (media_dir / bare.slug / "cover.png").exists()
+    assert not list((media_dir / bare.slug).glob("cover*"))

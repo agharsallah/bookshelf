@@ -116,6 +116,9 @@ class SettingsPublic(BaseModel):
     auto_approve: AutoApproveField
     builds: BuildsSettings
     pills: PillsSettings
+    database_admin: Annotated[
+        bool, Field(description="This server has `/database` (switch, sync, snapshots).")
+    ]
 
 
 class AutoDeriveUpdate(BaseModel):

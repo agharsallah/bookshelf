@@ -48,6 +48,9 @@ SHARE_PARTNERS = 3
 MAX_EVIDENCE = 6
 BLURB_CHARS = 280
 
+# Every table the atlas reads (`app.db.derived` keeps it until one of them changes).
+TABLES = ("documents", "nodes", "concepts", "claims", "edges")
+
 Kind = Literal["document", "chapter", "concept"]
 CONTAINS = "contains"
 SHARES = "shares"
@@ -238,7 +241,7 @@ class _Builder:
                 col(Edge.status),
             ).where(col(Edge.status).in_(self.statuses))
         ).all()
-        for edge in sorted(rows, key=lambda e: (-(e.weight * max(len(e.evidence), 1)), str(e.id))):
+        for edge in sorted(rows, key=lambda e: (-(e.weight * max(len(e.evidence), 1)), e.id)):
             a = self._endpoint(edge.src_kind, edge.src_id)
             b = self._endpoint(edge.dst_kind, edge.dst_id)
             if a is None or b is None or a.ref == b.ref:

@@ -316,6 +316,7 @@ def neighborhood_out(hood: Hood) -> Neighborhood:
 
 
 def atlas_out(view: AtlasView) -> Atlas:
+    at = {n.ref: i for i, n in enumerate(view.nodes)}
     docs = {i: DocumentRef(id=d.id, slug=d.slug, title=d.title) for i, d in view.documents.items()}
     return Atlas(
         nodes=[
@@ -338,16 +339,17 @@ def atlas_out(view: AtlasView) -> Atlas:
         ],
         edges=[
             AtlasEdge(
-                id=e.id,
-                src=e.src,
-                dst=e.dst,
+                # A derived line is named by its ends; a stored one keeps its edge's id.
+                id=e.id if e.edge_ids else f"{e.relation}:{at[e.src]}-{at[e.dst]}",
+                src=at[e.src],
+                dst=at[e.dst],
                 relation=e.relation,
                 weight=round(e.weight, 4),
                 evidence_count=e.evidence_count,
                 status=e.status,
-                edge_ids=e.edge_ids,
+                edge_ids=e.edge_ids if len(e.edge_ids) > 1 else [],
                 evidence=e.evidence,
-                concepts=e.concepts,
+                concepts=[at[c] for c in e.concepts],
             )
             for e in view.edges
         ],

@@ -9,6 +9,7 @@ from sqlalchemy import text
 from sqlmodel import Session, col, select
 
 from app.core.config import Settings
+from app.db.derived import derived
 from app.models import Document
 from app.models.enums import JobKind
 from app.pipeline.skills import load_catalogue
@@ -150,7 +151,28 @@ def _book_row(facts: BookFacts, slots: int, medians: dict[JobKind, float]) -> Bo
     )
 
 
+# Every table `_library_stats` reads.
+_LIBRARY_TABLES = ("documents", "nodes", "jobs", "model_runs", "artifacts")
+
+
 def library_stats(session: Session, *, settings: Settings, skills_dir: Path) -> LibraryStats:
+    """Every book side by side; worked out again only after a job or a book changed."""
+    key = (
+        "library stats",
+        settings.worker_concurrency,
+        settings.claude_timeout_seconds,
+        str(skills_dir),
+    )
+    stats = derived(
+        session,
+        key,
+        _LIBRARY_TABLES,
+        lambda: _library_stats(session, settings=settings, skills_dir=skills_dir),
+    )
+    return stats.model_copy(update={"generated_at": datetime.now(UTC)})
+
+
+def _library_stats(session: Session, *, settings: Settings, skills_dir: Path) -> LibraryStats:
     documents = list(session.exec(select(Document).order_by(col(Document.created_at))))
     books = _load(session, documents)
     jobs = [j for b in books for j in b.jobs]

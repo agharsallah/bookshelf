@@ -14,20 +14,23 @@ from sqlalchemy import Engine
 from sqlmodel import Session, create_engine
 
 from app.core.config import get_settings
+from app.db.changes import watch
 from app.db.targets import DatabaseTarget, stored_target, url_for
 
 settings = get_settings()
 
 
 def make_engine(url: str) -> Engine:
-    return create_engine(
-        url,
-        echo=settings.database_echo,
-        pool_pre_ping=True,
-        pool_size=5,
-        max_overflow=5,
-        # Supabase's transaction pooler (port 6543) does not support prepared statements.
-        connect_args={"prepare_threshold": None},
+    return watch(
+        create_engine(
+            url,
+            echo=settings.database_echo,
+            pool_pre_ping=True,
+            pool_size=5,
+            max_overflow=5,
+            # Supabase's transaction pooler (port 6543) does not support prepared statements.
+            connect_args={"prepare_threshold": None},
+        )
     )
 
 

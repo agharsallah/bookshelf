@@ -256,16 +256,24 @@ class AtlasNode(BaseModel):
 
 
 class AtlasEdge(BaseModel):
-    id: str
-    src: str
-    dst: str
+    """One line. There are thousands, so its ends are positions in `nodes`, and a field at
+    its default is left out of the response."""
+
+    id: Annotated[str, Field(description="Its strongest stored edge's id, or a derived one.")]
+    src: Annotated[int, Field(ge=0, description="Position in `nodes`.")]
+    dst: Annotated[int, Field(ge=0, description="Position in `nodes`.")]
     relation: AtlasRelation
     weight: float
-    evidence_count: int
-    status: EdgeStatus
-    edge_ids: Annotated[list[uuid.UUID], Field(description="Stored edges folded into it.")]
-    evidence: Annotated[list[str], Field(description="A few qualified anchors to open.")]
-    concepts: Annotated[list[str], Field(description="`shares` only: the concepts in common.")]
+    evidence_count: int = 0
+    status: EdgeStatus = EdgeStatus.ACCEPTED
+    edge_ids: Annotated[
+        list[uuid.UUID], Field(description="Stored edges folded into it, when more than one.")
+    ] = []
+    evidence: Annotated[list[str], Field(description="A few qualified anchors to open.")] = []
+    concepts: Annotated[
+        list[int],
+        Field(description="`shares` only: the concepts in common, as positions in `nodes`."),
+    ] = []
 
 
 class Atlas(BaseModel):

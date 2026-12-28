@@ -9,12 +9,14 @@ by hand (with evidence), or delete one.
 
 import uuid
 
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Depends, Query, Request, Response, status
 from sqlmodel import select
 
 from app.api.deps import SessionDep
+from app.api.encoded import EncodedJson, encode, send
 from app.core.errors import NotFoundError
 from app.core.security import require_api_key
+from app.db.derived import derived
 from app.graph import atlas, curation, views
 from app.graph.neighborhood import MAX_DEPTH, neighborhood
 from app.graph.pipeline import bridge_spec
@@ -75,18 +77,25 @@ def get_neighborhood(
 
 @router.get("/graph/atlas", response_model=Atlas, summary="The whole shelf at chapter grain")
 def get_atlas(
+    request: Request,
     session: SessionDep,
     include_proposed: bool = Query(default=False, description="Also fold proposed edges."),
     collection: str | None = Query(default=None, max_length=200, description=COLLECTION),
-) -> Atlas:
+) -> Response:
     """Every book, every chapter taking part in the graph, and every live concept, with
     `contains` (book → chapter), the stored relations folded up to chapters, and derived
     `shares` lines between chapters that lean on the same concepts. With `collection`: only
-    its documents, their chapters and the concepts those chapters touch."""
+    its documents, their chapters and the concepts those chapters touch.
+
+    It reads the whole graph, so the answer is kept until the graph changes, with an ETag."""
     scope = collections.scope(session, collection)
-    return views.atlas_out(
-        atlas.atlas(session, include_proposed=include_proposed, document_ids=scope)
-    )
+    key = ("atlas", include_proposed, None if scope is None else tuple(sorted(scope)))
+
+    def compute() -> EncodedJson:
+        view = atlas.atlas(session, include_proposed=include_proposed, document_ids=scope)
+        return encode(views.atlas_out(view), exclude_defaults=True)
+
+    return send(request, derived(session, key, atlas.TABLES, compute))
 
 
 @router.post(

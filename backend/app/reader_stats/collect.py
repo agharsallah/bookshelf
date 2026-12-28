@@ -13,6 +13,7 @@ from typing import Any
 from sqlalchemy import text
 from sqlmodel import Session
 
+from app.db.derived import derived
 from app.models.enums import Surface
 from app.reader_stats.facts import (
     BookFact,
@@ -144,6 +145,16 @@ def _chapters(session: Session, params: dict[str, Any]) -> dict[uuid.UUID, list[
     return out
 
 
+def _mentions(session: Session, params: dict[str, Any]) -> tuple[MentionFact, ...]:
+    return tuple(MentionFact(*r) for r in session.execute(_MENTIONS, params).all())
+
+
+# What the books themselves hold reads every block and edge, and only changes when a book is
+# parsed or its concepts are linked: kept between requests, unlike your minutes and notes.
+_CHAPTER_TABLES = ("documents", "nodes")
+_MENTION_TABLES = ("documents", "edges", "concepts")
+
+
 def load(session: Session, *, since: datetime, document_id: uuid.UUID | None = None) -> Facts:
     """Everything dated on or after `since` (progress and cards: as of now), for one book or all."""
     params: dict[str, Any] = {"since": since, "doc": str(document_id) if document_id else None}
@@ -151,7 +162,13 @@ def load(session: Session, *, since: datetime, document_id: uuid.UUID | None = N
     def rows(query: Any) -> list[Any]:
         return list(session.execute(query, params).all())
 
-    chapters = _chapters(session, params)
+    doc = params["doc"]
+    chapters = derived(
+        session, ("reader chapters", doc), _CHAPTER_TABLES, lambda: _chapters(session, params)
+    )
+    mentions = derived(
+        session, ("reader mentions", doc), _MENTION_TABLES, lambda: _mentions(session, params)
+    )
     books = tuple(
         BookFact(
             id=r[0],
@@ -178,7 +195,7 @@ def load(session: Session, *, since: datetime, document_id: uuid.UUID | None = N
         ),
         reviews=tuple(ReviewFact(r[0], r[1], r[2], int(r[3]), r[4]) for r in rows(_REVIEWS)),
         cards=tuple(CardFact(*r) for r in rows(_CARDS)),
-        mentions=tuple(MentionFact(*r) for r in rows(_MENTIONS)),
+        mentions=mentions,
     )
 
 

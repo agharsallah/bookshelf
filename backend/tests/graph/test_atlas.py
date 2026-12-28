@@ -127,9 +127,36 @@ def test_books_and_chapters_carry_their_documents_genre(
     session.commit()
 
     body = client.get("/api/v1/graph/atlas").json()
-    genre = {(node["kind"], node["label"]): node["genre"] for node in body["nodes"]}
+    genre = {(node["kind"], node["label"]): node.get("genre") for node in body["nodes"]}
     assert genre[("document", "Meadows Systems")] == "paper"
     assert genre[("chapter", "Stocks")] == "paper"
     assert genre[("document", "Okafor Queueing")] == "book"
     assert genre[("chapter", "Queues")] == "book"
     assert genre[("concept", "little's law")] is None
+
+
+def test_the_atlas_names_line_ends_by_position_and_leaves_defaults_out(client: TestClient, shelf):
+    body = client.get("/api/v1/graph/atlas").json()
+    label = [node["label"] for node in body["nodes"]]
+    lines = {(label[e["src"]], e["relation"], label[e["dst"]]): e for e in body["edges"]}
+    line = lines[("Queues", "defines", "little's law")]
+    assert line["evidence"] and "status" not in line and "edge_ids" not in line
+    shares = next(e for e in body["edges"] if e["relation"] == "shares")
+    assert {label[i] for i in shares["concepts"]} <= {"little's law", "wip limit"}
+
+
+def test_the_atlas_is_not_sent_again_until_the_graph_changes(
+    client: TestClient, session: Session, shelf
+):
+    first = client.get("/api/v1/graph/atlas")
+    seen = {"If-None-Match": first.headers["etag"]}
+    again = client.get("/api/v1/graph/atlas", headers=seen)
+    assert (again.status_code, again.content) == (304, b"")
+
+    law = concept_named(session, "little's law")
+    law.canonical = "Little's Law"
+    session.add(law)
+    session.commit()
+    changed = client.get("/api/v1/graph/atlas", headers=seen)
+    assert changed.status_code == 200
+    assert "Little's Law" in {node["label"] for node in changed.json()["nodes"]}

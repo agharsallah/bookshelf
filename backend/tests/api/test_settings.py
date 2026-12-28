@@ -3,6 +3,8 @@
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
+from app.core.config import get_settings
+from app.main import create_app
 from app.models import Job
 from app.models.enums import ArtifactType, JobKind, Review
 from app.pipeline import orchestrator
@@ -124,3 +126,14 @@ def test_pills_settings_merge_and_are_validated(client):
     for bad in ({"max_chapters_per_day": 0}, {"max_chapters_per_day": 51}, {"often": True}):
         response = client.patch("/api/v1/settings", json={"pills": bad}, headers=AUTH)
         assert response.status_code == 422
+
+
+def test_it_says_whether_this_server_has_the_database_page(client: TestClient):
+    assert client.get("/api/v1/settings").json()["database_admin"] is True
+
+    without = get_settings().model_copy(update={"database_admin": False})
+    app = create_app(without)
+    app.dependency_overrides[get_settings] = lambda: without
+    with TestClient(app) as public:
+        assert public.get("/api/v1/settings").json()["database_admin"] is False
+        assert public.get("/api/v1/database").status_code == 404
