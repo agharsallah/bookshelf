@@ -11,6 +11,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.api.deps import SessionDep
+from app.api.encoded import kept
 from app.core.security import require_api_key
 from app.models import Collection
 from app.schemas.collections import (
@@ -63,6 +64,7 @@ def create_collection(body: CollectionCreate, session: SessionDep) -> Collection
     summary="Every collection, by name",
     description="With `document_id`: only the collections that hold that document.",
 )
+@kept
 def list_collections(
     session: SessionDep, document_id: Annotated[uuid.UUID | None, Query()] = None
 ) -> list[CollectionPublic]:
@@ -78,6 +80,7 @@ def list_collections(
     summary="A collection with its members",
     description="`members` carry the library row of each document, in reading order.",
 )
+@kept
 def get_collection(ref: str, session: SessionDep) -> CollectionDetail:
     collection = collections.get_collection(session, ref)
     rows = collections.members_with_documents(session, collection.id)

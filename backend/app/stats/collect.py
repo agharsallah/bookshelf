@@ -251,7 +251,6 @@ def load_books(session: Session, documents: Sequence[Document]) -> list[BookFact
     chapters, shapes = derived(
         session,
         ("pipeline structure", tuple(ids)),
-        ("documents", "nodes"),
         lambda: _structure(session, ids),
     )
     return [

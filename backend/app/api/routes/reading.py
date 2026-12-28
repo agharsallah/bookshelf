@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends
 from fastapi import Path as PathParam
 
 from app.api.deps import SessionDep
+from app.api.encoded import kept
 from app.core.security import require_api_key
 from app.schemas.document import DocumentPublic
 from app.schemas.reading import PositionUpdate, ReadingPositionPublic
@@ -27,6 +28,7 @@ DocumentRef = Annotated[
     description="One position per chapter opened in the reader, most recently read first: "
     "the first is where to continue the book.",
 )
+@kept
 def list_positions(ref: DocumentRef, session: SessionDep) -> list[ReadingPositionPublic]:
     document = documents.get_document(session, ref)
     return [

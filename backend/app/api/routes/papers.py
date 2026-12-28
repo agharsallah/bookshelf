@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from fastapi import Path as PathParam
 
 from app.api.deps import LimitDep, OffsetDep, SessionDep
+from app.api.encoded import kept
 from app.api.routes.documents import DocumentRef
 from app.core.security import require_api_key
 from app.models.enums import CitationIntent, DocumentStatus, PaperVerdict
@@ -48,6 +49,7 @@ PassDep = Annotated[int, PathParam(alias="pass", ge=1, le=3, description="Readin
     description="Papers with their venue, your latest rating, highest pass, which paper "
     "artifacts exist, and counts. `facets` count venues and years over every paper.",
 )
+@kept
 def list_papers(
     session: SessionDep,
     limit: LimitDep = 50,
@@ -88,6 +90,7 @@ def list_papers(
 
 
 @router.get("/{ref}", response_model=PaperDetail, summary="One paper, with meta and passes")
+@kept
 def get_paper(ref: DocumentRef, session: SessionDep) -> PaperDetail:
     return PaperDetail.build(papers.get_facts(session, ref))
 

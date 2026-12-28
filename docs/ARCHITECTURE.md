@@ -1270,14 +1270,16 @@ backend calls before Astro sends it. These rules keep that from showing:
   (`GET /reading`), not one per book. `fetchAll` reads the first page for the total, then
   the rest together. Word counts are a stored column (`nodes.words`), not a regex over every
   node's text on each statistics request.
-- **What reads whole tables is kept until they change.** The atlas, the pipeline statistics and
-  the shape of every book cost seconds on a busy server and change only when a job or an edit
-  does. `derived` (`app/db/derived.py`) keeps the result in the API's memory under a version of
-  the tables it read (`app/db/changes.py`): this process's own commits per table, so your edit
-  shows on the next read, and Postgres's row counters, which also see the worker and the app on
-  another computer, up to about ten seconds late. What depends on the clock or on your reading
-  minutes is still worked out per request. The atlas is kept as compressed bytes with an ETag
-  (`app/api/encoded.py`): a browser that has it gets a 304.
+- **What the database answers is kept until it changes.** The server's processors are shared, so
+  even a small query can take a second. `derived` (`app/db/derived.py`) keeps a result in the
+  API's memory with the version of each table it read, noted from the statements it ran.
+  Versions (`app/db/changes.py`) are this process's commits per table plus Postgres's row
+  counters; a commit by any of our processes has Postgres report its rows at once, so your edit
+  and a finished job, on the server or on another computer, both show on the next read. `@kept`
+  (`app/api/encoded.py`) does this for a whole route and sends it compressed with an ETag: the
+  shelf, a document and its outline, papers, collections, artifact lists, a digest. The atlas
+  and the statistics use `derived` directly. A route that depends on the time, a file or a
+  setting must not be `@kept`; Today's digest is, but not the cards due around it.
 - **Large data stays out of the HTML.** Island props are escaped into the page, which grows them
   by more than half and holds back the first paint. The map's atlas runs to megabytes, so
   `/map` sends its heading and an empty stage, and the island fetches `GET /graph/atlas` itself.

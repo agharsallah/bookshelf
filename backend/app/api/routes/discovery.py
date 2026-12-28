@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from pydantic import AfterValidator
 
 from app.api.deps import LimitDep, OffsetDep, SessionDep
+from app.api.encoded import kept
 from app.core.security import require_api_key
 from app.discovery.application import feedback, library
 from app.discovery.application.profile import get_profile, save_interests, update_interests
@@ -70,6 +71,7 @@ def create_run(session: SessionDep) -> RunProgress:
 
 
 @router.get("/runs/{run_id}", response_model=RunDetail, summary="One digest and how it was made")
+@kept
 def get_run(run_id: uuid.UUID, session: SessionDep) -> RunDetail:
     return detail(session, library.get_run(session, run_id))
 

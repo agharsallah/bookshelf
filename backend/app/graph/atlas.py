@@ -48,9 +48,6 @@ SHARE_PARTNERS = 3
 MAX_EVIDENCE = 6
 BLURB_CHARS = 280
 
-# Every table the atlas reads (`app.db.derived` keeps it until one of them changes).
-TABLES = ("documents", "nodes", "concepts", "claims", "edges")
-
 Kind = Literal["document", "chapter", "concept"]
 CONTAINS = "contains"
 SHARES = "shares"

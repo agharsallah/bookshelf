@@ -151,8 +151,6 @@ def _mentions(session: Session, params: dict[str, Any]) -> tuple[MentionFact, ..
 
 # What the books themselves hold reads every block and edge, and only changes when a book is
 # parsed or its concepts are linked: kept between requests, unlike your minutes and notes.
-_CHAPTER_TABLES = ("documents", "nodes")
-_MENTION_TABLES = ("documents", "edges", "concepts")
 
 
 def load(session: Session, *, since: datetime, document_id: uuid.UUID | None = None) -> Facts:
@@ -163,12 +161,8 @@ def load(session: Session, *, since: datetime, document_id: uuid.UUID | None = N
         return list(session.execute(query, params).all())
 
     doc = params["doc"]
-    chapters = derived(
-        session, ("reader chapters", doc), _CHAPTER_TABLES, lambda: _chapters(session, params)
-    )
-    mentions = derived(
-        session, ("reader mentions", doc), _MENTION_TABLES, lambda: _mentions(session, params)
-    )
+    chapters = derived(session, ("reader chapters", doc), lambda: _chapters(session, params))
+    mentions = derived(session, ("reader mentions", doc), lambda: _mentions(session, params))
     books = tuple(
         BookFact(
             id=r[0],

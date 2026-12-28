@@ -16,6 +16,7 @@ from sqlalchemy.orm import QueryableAttribute, aliased, defer
 from sqlmodel import col, select
 
 from app.api.deps import LimitDep, OffsetDep, SessionDep
+from app.api.encoded import kept
 from app.api.pipeline import SkillsDirDep, pipeline_errors
 from app.core.errors import NotFoundError
 from app.core.security import require_api_key
@@ -78,6 +79,7 @@ def _light(confidence: str | None) -> dict[str, Any]:
 
 
 @router.get("", response_model=Page[ArtifactListItem], summary="List artifacts (review queue)")
+@kept
 def list_artifacts(
     session: SessionDep,
     limit: LimitDep = 50,

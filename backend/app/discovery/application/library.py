@@ -9,6 +9,7 @@ from sqlalchemy import Text, cast, or_
 from sqlmodel import Session, col, func, select
 
 from app.core.errors import NotFoundError
+from app.db.derived import derived
 from app.discovery.application import proven as proven_view
 from app.discovery.application.cards import count_due
 from app.discovery.application.profile import get_interests, get_profile, is_set_up
@@ -32,6 +33,7 @@ from app.schemas.discovery import (
     InterestsProposal,
     InterestsPublic,
     ProvenPaper,
+    RunDetail,
     TodayPublic,
 )
 from app.services.jobs import enqueue_or_live
@@ -51,6 +53,11 @@ def get_paper(session: Session, paper_id: uuid.UUID) -> DiscoveryPaper:
     return paper
 
 
+def _digest(session: Session, run: DiscoveryRun) -> RunDetail:
+    session.refresh(run)  # read again here: the digest is kept until what it reads changes
+    return detail(session, run)
+
+
 def today(session: Session, now: datetime) -> TodayPublic:
     """The newest finished run with papers; `live` is a newer one without papers to show yet:
     in progress, failed, or finished with nothing good enough."""
@@ -64,7 +71,9 @@ def today(session: Session, now: datetime) -> TodayPublic:
     newest = latest_run(session)
     live = newest if newest and (shown is None or newest.id != shown.id) else None
     return TodayPublic(
-        run=detail(session, shown) if shown else None,
+        run=derived(session, ("digest", shown.id), lambda: _digest(session, shown))
+        if shown
+        else None,
         live=progress(session, live) if live else None,
         next_run_at=next_run_at(get_interests(session), newest.run_date if newest else None, now)
         if is_set_up(session, newest)

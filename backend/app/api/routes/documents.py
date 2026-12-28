@@ -9,6 +9,7 @@ from fastapi import Path as PathParam
 from fastapi.responses import FileResponse
 
 from app.api.deps import LimitDep, OffsetDep, SessionDep, SettingsDep
+from app.api.encoded import kept
 from app.api.routes.media import MEDIA_HEADERS
 from app.core.security import require_api_key
 from app.models import Document
@@ -80,6 +81,7 @@ def create_document(
 
 
 @router.get("", response_model=Page[DocumentSummary], summary="List documents")
+@kept
 def list_documents(
     session: SessionDep,
     limit: LimitDep = 50,
@@ -127,6 +129,7 @@ def _detail(session: SessionDep, document: Document) -> DocumentDetail:
 
 
 @router.get("/{ref}", response_model=DocumentDetail, summary="Get a document and pipeline state")
+@kept
 def get_document(ref: DocumentRef, session: SessionDep) -> DocumentDetail:
     return _detail(session, documents.get_document(session, ref))
 
@@ -257,6 +260,7 @@ def restore_document(ref: DocumentRef, session: SessionDep) -> DocumentRestored:
 
 
 @router.get("/{ref}/tree", response_model=DocumentTree, summary="Get the document outline")
+@kept
 def get_tree(
     ref: DocumentRef,
     session: SessionDep,

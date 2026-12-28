@@ -95,7 +95,7 @@ def get_atlas(
         view = atlas.atlas(session, include_proposed=include_proposed, document_ids=scope)
         return encode(views.atlas_out(view), exclude_defaults=True)
 
-    return send(request, derived(session, key, atlas.TABLES, compute))
+    return send(request, derived(session, key, compute))
 
 
 @router.post(

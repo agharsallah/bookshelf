@@ -151,10 +151,6 @@ def _book_row(facts: BookFacts, slots: int, medians: dict[JobKind, float]) -> Bo
     )
 
 
-# Every table `_library_stats` reads.
-_LIBRARY_TABLES = ("documents", "nodes", "jobs", "model_runs", "artifacts")
-
-
 def library_stats(session: Session, *, settings: Settings, skills_dir: Path) -> LibraryStats:
     """Every book side by side; worked out again only after a job or a book changed."""
     key = (
@@ -166,7 +162,6 @@ def library_stats(session: Session, *, settings: Settings, skills_dir: Path) -> 
     stats = derived(
         session,
         key,
-        _LIBRARY_TABLES,
         lambda: _library_stats(session, settings=settings, skills_dir=skills_dir),
     )
     return stats.model_copy(update={"generated_at": datetime.now(UTC)})

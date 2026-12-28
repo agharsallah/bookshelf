@@ -1,29 +1,31 @@
-"""Results computed from whole tables, kept in memory until one of those tables changes.
+"""Results worked out from the database, kept in memory until a table they read changes.
 
-For reads that are costly and change rarely: the atlas, the shape of every book. Name every
-table the result reads; `documents` belongs in each list, since deleting one cascades. A
-result that also depends on the time or on settings needs them in its key.
+The tables are not declared: they are noted while the result is worked out (every table
+whose name appears in a statement it runs), so a query added later is covered too. Keep only
+what depends on nothing but the database and the key; the time, a file or a setting would
+need to be in the key. Load everything inside `compute`: a row read before it is not noted.
 
 Kept values are shared between requests: treat them as read-only.
 """
 
 import threading
 from collections import OrderedDict
-from collections.abc import Callable, Hashable, Sequence
+from collections.abc import Callable, Hashable
 from dataclasses import dataclass, field
 from typing import Any, cast
 
 from sqlmodel import Session
 
-from app.db.changes import Version, version
+from app.db.changes import Versions, also_read, recording, versions
 
-CAPACITY = 32
+CAPACITY = 256
 
 
 @dataclass(slots=True)
 class _Entry:
     lock: threading.Lock = field(default_factory=threading.Lock)
-    version: Version | None = None
+    # The version of each table it read, from just before it was worked out. None: not yet.
+    read: Versions | None = None
     value: Any = None
 
 
@@ -40,15 +42,16 @@ def _entry(key: Hashable) -> _Entry:
         return entry
 
 
-def derived[T](
-    session: Session, key: Hashable, tables: Sequence[str], compute: Callable[[], T]
-) -> T:
-    """`compute()`, or what it returned last time if no row of `tables` changed since.
+def derived[T](session: Session, key: Hashable, compute: Callable[[], T]) -> T:
+    """`compute()`, or what it returned last time if no table it read changed since.
     Requests for the same key wait for one computation instead of each starting their own."""
-    now = version(session, tables)
-    entry = _entry(key)
+    now = versions(session)
+    entry = _entry((str(session.get_bind().engine.url), key))
     with entry.lock:
-        if entry.version != now:
-            entry.value = compute()
-            entry.version = now
+        if entry.read is None or any(now.get(t) != seen for t, seen in entry.read.items()):
+            entry.read = None  # should `compute` fail, the next request tries again
+            with recording() as words:
+                entry.value = compute()
+            entry.read = {t: seen for t, seen in now.items() if t in words}
+        also_read(entry.read)
         return cast(T, entry.value)
