@@ -1233,7 +1233,7 @@ Escape, on a click outside and when focus leaves.
 ### Rendering and speed
 
 Every page is rendered on demand (`@astrojs/node`, standalone), and a page waits on its
-backend calls before Astro sends it. Eight rules keep that from showing:
+backend calls before Astro sends it. These rules keep that from showing:
 
 - **A slow navigation shows where it is going.** `ClientRouter` waits for the whole next page
   before swapping, so `lib/navigation-loading.ts` follows its lifecycle: after 120 ms a bar
@@ -1270,9 +1270,29 @@ backend calls before Astro sends it. Eight rules keep that from showing:
   (`GET /reading`), not one per book. `fetchAll` reads the first page for the total, then
   the rest together. Word counts are a stored column (`nodes.words`), not a regex over every
   node's text on each statistics request.
+- **What reads whole tables is kept until they change.** The atlas, the pipeline statistics and
+  the shape of every book cost seconds on a busy server and change only when a job or an edit
+  does. `derived` (`app/db/derived.py`) keeps the result in the API's memory under a version of
+  the tables it read (`app/db/changes.py`): this process's own commits per table, so your edit
+  shows on the next read, and Postgres's row counters, which also see the worker and the app on
+  another computer, up to about ten seconds late. What depends on the clock or on your reading
+  minutes is still worked out per request. The atlas is kept as compressed bytes with an ETag
+  (`app/api/encoded.py`): a browser that has it gets a 304.
 - **Large data stays out of the HTML.** Island props are escaped into the page, which grows them
   by more than half and holds back the first paint. The map's atlas runs to megabytes, so
-  `/map` sends its shell and the island fetches `GET /graph/atlas` itself.
+  `/map` sends its heading and an empty stage, and the island fetches `GET /graph/atlas` itself.
+  Its lines name their ends by position and leave defaults out (`components/atlas/wire.ts`).
+- **Long work leaves the page's thread.** The map settles its first layout in a Web Worker
+  (`components/atlas/settle.ts`); the canvas strokes lines of one look as one path.
+- **A page fetches few files, and only what it shows.** `astro.config.mjs` puts React, and the
+  modules the layout's scripts share, in one file each; split per module, a page took 40 to 120
+  requests. The layout itself needs no React: the command palette loads when the page is idle or
+  you reach for it (`search/palette-trigger.ts`), the now-playing bar with the first recording
+  you play, Mermaid once a diagram is near the screen (`lib/when-near.ts`). Only the upright
+  fonts are preloaded. A cover is kept 640 px wide (`app/services/covers.py`).
+- **Nothing moves while a page loads.** `scrollbar-gutter` keeps the scrollbar's room, script-only
+  controls are hidden with `@media (scripting: none)` instead of shown by the script, and a
+  placeholder is as tall as what replaces it, or taller than the window.
 - **Work per request does not grow with the shelf's square.** A list aggregates once and joins
   (`_EDGE_COUNTS` in `app/graph/views.py`) rather than running a subquery per row; pairs of
   `(document, anchor)` go to Postgres as two arrays (`pair_in`, `app/services/sql.py`); skill

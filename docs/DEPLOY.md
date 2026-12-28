@@ -15,5 +15,7 @@ make bookshelf-data     # library/, .media/ and .audio/
 - **Search**: the server has its own Qdrant, filled from Postgres by a worker that runs only `embed` jobs. `scripts/dev.sh`
   reaches the same index through SSH (`BOOKSHELF_QDRANT_TUNNEL` in `backend/.env`).
 - **Discover**: the daily digest is made by the app on your computer while it runs, and shows on the site at once.
+- **Speed**: nginx sends the web build's files itself, and the API and the web app go ahead of the server's background
+  jobs (`bookshelf_public`'s `static`, `bookshelf_cpu_weight` in the role).
 - **Web build**: `SITE_HOST=<host> pnpm build` (`frontend/astro.config.mjs`) trusts the HTTPS proxy for that host and
   bundles the dependencies, so `dist/` runs with Node.js alone.
