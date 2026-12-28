@@ -7,6 +7,8 @@
  */
 import type { PreparedBlock } from '../../lib/prepare';
 import type { Spans as SpansData } from '../../lib/contract';
+import type { MarkedWord } from '../../lib/api/types/glossary';
+import { WordsProvider } from '../glossary/Explained';
 import { Blocks } from '../blocks/Blocks';
 import { CiteProvider } from '../blocks/CiteContext';
 import { Spans } from '../blocks/Spans';
@@ -21,6 +23,8 @@ export interface PaperCardBodyProps {
   /** `method` and `results` passed through `prepareBlocks`. */
   card: PaperCard & { method: PreparedBlock[]; results: PreparedBlock[] };
   units: PassageUnit[];
+  /** The glossary's words the summary and the question use. */
+  words: readonly MarkedWord[];
 }
 
 function SpanList({ items, label }: { items: SpansData[]; label: string }) {
@@ -57,7 +61,7 @@ function NamedList({ title, items }: { title: string; items: Named[] }) {
   );
 }
 
-export function PaperCardBody({ slug, card, units }: PaperCardBodyProps) {
+export function PaperCardBody({ slug, card, units, words }: PaperCardBodyProps) {
   const { cite, onMagnify, overlays } = useCitedPassages(slug, units, 'From the paper card');
   const groups = contributionsByKind(card);
   const { datasets, baselines, metrics } = card.setup;
@@ -68,6 +72,7 @@ export function PaperCardBody({ slug, card, units }: PaperCardBodyProps) {
     <CiteProvider value={cite}>
       <div className={styles.body}>
         {card.tldr.length > 0 || card.question.length > 0 ? (
+          <WordsProvider words={words}>
           <section className={styles.lead} aria-label="In short">
             {card.tldr.length > 0 ? (
               <p className={styles.tldr}>
@@ -83,6 +88,7 @@ export function PaperCardBody({ slug, card, units }: PaperCardBodyProps) {
               </div>
             ) : null}
           </section>
+          </WordsProvider>
         ) : null}
 
         {card.numbers.length > 0 ? (

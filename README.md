@@ -235,6 +235,7 @@ pnpm lint
 | [**Architecture (`docs/ARCHITECTURE.md`)**](docs/ARCHITECTURE.md) | Core data model, addressable blocks, two-tier retrieval & quality gates |
 | [**Scientific Papers (`docs/PAPERS.md`)**](docs/PAPERS.md) | Dedicated paper pipeline, claim extraction, cross-paper comparisons & ratings |
 | [**Paper Builds (`docs/BUILDS.md`)**](docs/BUILDS.md) | Turning papers into runnable git repositories with [`agents/`](agents/README.md) |
+| [**Glossary (`docs/GLOSSARY.md`)**](docs/GLOSSARY.md) | The hard words of your papers, explained for someone with no background, on hover and on one page |
 | [**Discover (`docs/DISCOVERY.md`)**](docs/DISCOVERY.md) | A daily digest of new and well-cited AI papers, never the same one twice, with explanations, drawings and reviews on demand |
 | [**Quality (`docs/QUALITY.md`)**](docs/QUALITY.md) | Test questions for search and answers, and what you marked as wrong |
 | [**Pills (`docs/PILLS.md`)**](docs/PILLS.md) | Bite-sized cited learning feed harvested from your shelf |

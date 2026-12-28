@@ -43,6 +43,8 @@ export const JOB_KINDS = [
   'explain_pick',
   'refresh_pick',
   'grade_answer',
+  // The glossary (docs/GLOSSARY.md)
+  'explain_words',
 ] as const;
 export type JobKind = (typeof JOB_KINDS)[number];
 

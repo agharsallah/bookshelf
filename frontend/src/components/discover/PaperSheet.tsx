@@ -5,11 +5,13 @@
  */
 import { useEffect, useId, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { browserApi } from '../../lib/api/client';
+import type { MarkedWord } from '../../lib/api/types/glossary';
 import type { DiscoverApi } from '../../lib/discover/api';
 import { paperAnchor, type CardItem } from '../../lib/discover/card';
 import { placeLine } from '../../lib/discover/format';
 import { OVERVIEW } from '../../lib/discover/learn';
 import { scoreScale } from '../../lib/discover/score';
+import { Explained, WordsProvider } from '../glossary/Explained';
 import { authorLine } from '../papers/labels';
 import { Connections } from './Connections';
 import discover from './Discover.module.css';
@@ -107,7 +109,9 @@ export function PaperSheet({ item, scale = scoreScale([item.scoreParts]), hidden
         </div>
         {overview?.takeaway ? (
           <p className={styles.takeaway}>
-            <span className="marker">{overview.takeaway}</span>
+            <span className="marker">
+              <Explained text={overview.takeaway} />
+            </span>
           </p>
         ) : null}
       </header>
@@ -151,7 +155,7 @@ export function PaperSheet({ item, scale = scoreScale([item.scoreParts]), hidden
             />
           </>
         ) : (
-          <p className={discover.abstract}>{paper.abstract ?? 'This paper has no summary and no abstract yet.'}</p>
+          <p className={discover.abstract}>{paper.abstract ? <Explained text={paper.abstract} /> : 'This paper has no summary and no abstract yet.'}</p>
         ),
       )}
       {panel(
@@ -200,7 +204,9 @@ export function PaperSheet({ item, scale = scoreScale([item.scoreParts]), hidden
             {overview && paper.abstract ? (
               <details className={discover.more}>
                 <summary>Abstract</summary>
-                <p className={discover.abstract}>{paper.abstract}</p>
+                <p className={discover.abstract}>
+                  <Explained text={paper.abstract} />
+                </p>
               </details>
             ) : null}
           </section>
@@ -214,4 +220,11 @@ export function PaperSheet({ item, scale = scoreScale([item.scoreParts]), hidden
   );
 }
 
-export default PaperSheet;
+/** A sheet on a page of its own, with the glossary's words its texts use. */
+export function WordedSheet({ words, ...sheet }: PaperSheetProps & { words: readonly MarkedWord[] }) {
+  return (
+    <WordsProvider words={words}>
+      <PaperSheet {...sheet} />
+    </WordsProvider>
+  );
+}

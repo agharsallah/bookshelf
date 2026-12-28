@@ -14,11 +14,16 @@ import { serverApi } from '../../lib/api/server';
 import { getInterests, getToday } from '../../lib/discover/api';
 import { nextRunText, plural, runName } from '../../lib/discover/format';
 import { runHref } from '../../lib/discover/run';
+import { loadWords, paperWords } from '../../lib/glossary/api';
 import { load } from '../../lib/documents/server';
 
 export const prerender = false;
 
-const [loaded, aims] = await Promise.all([load(() => getToday(serverApi())), getInterests(serverApi()).then((i) => i.interests, () => null)]);
+const [loaded, aims, words] = await Promise.all([
+  load(() => getToday(serverApi())),
+  getInterests(serverApi()).then((i) => i.interests, () => null),
+  loadWords(serverApi()),
+]);
 const data = loaded.ok ? loaded.value : null;
 const run = data?.run ?? null;
 const next = data ? nextRunText(data.next_run_at) : null;
@@ -31,7 +36,7 @@ const isToday = run?.run_date === localDate();
     !loaded.ok ? (
       <Problem title="The digest could not be loaded." problem={loaded.problem} />
     ) : run ? (
-      <DigestReader client:load run={run} question={data?.question ?? null}>
+      <DigestReader client:load run={run} question={data?.question ?? null} words={paperWords(run.picks.map((p) => p.paper), words)}>
         <div class="notes">
           {aims?.goals.length === 0 && (
             <p>

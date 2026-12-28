@@ -27,6 +27,7 @@ TIERS = {
     "ask-paper": Tier.DISTIL,
     "relate-paper": Tier.DISTIL,
     "grade-answer": Tier.DISTIL,
+    "explain-words": Tier.DISTIL,
 }
 PAPER = """We replay 1,200 failed runs of three coding agents. In 61% of them the first fatal step
 follows a tool error that the agent never mentions again. Re-showing the last error before each

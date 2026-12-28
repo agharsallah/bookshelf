@@ -1,16 +1,17 @@
 ---
 /** One paper Discover has seen: where search results, connections and questions lead. */
 import DiscoverShell from '../../../components/discover/DiscoverShell.astro';
-import PaperSheet from '../../../components/discover/PaperSheet';
+import { WordedSheet } from '../../../components/discover/PaperSheet';
 import { Problem } from '../../../components/common/Problem';
 import { serverApi } from '../../../lib/api/server';
 import { savedItems } from '../../../lib/discover/card';
 import { getPaper } from '../../../lib/discover/learn';
+import { loadWords, paperWords } from '../../../lib/glossary/api';
 import { load } from '../../../lib/documents/server';
 
 export const prerender = false;
 
-const loaded = await load(() => getPaper(serverApi(), Astro.params.id ?? ''));
+const [loaded, words] = await Promise.all([load(() => getPaper(serverApi(), Astro.params.id ?? '')), loadWords(serverApi())]);
 if (!loaded.ok && loaded.problem.status === 404) Astro.response.status = 404;
 const items = loaded.ok ? savedItems([loaded.value]) : [];
 ---
@@ -20,7 +21,7 @@ const items = loaded.ok ? savedItems([loaded.value]) : [];
     loaded.ok ? (
       items.map((item) => (
         <div class="sheet">
-          <PaperSheet client:load item={item} keepDismissed />
+          <WordedSheet client:load item={item} words={paperWords([item.paper], words)} keepDismissed />
         </div>
       ))
     ) : (

@@ -41,6 +41,7 @@ export const NAV: readonly NavGroup[] = [
       { href: '/papers', label: 'Papers', hint: 'Cards, claims and what to read next', claims: /^\/documents\/[^/]+\/paper(\/|$)/ },
       { href: '/collections', label: 'Collections', hint: 'Reading paths you put together' },
       { href: '/discover', label: 'Discover', hint: 'New papers that match your interests' },
+      { href: '/glossary', label: 'Glossary', hint: 'Hard words from your papers, made easy' },
     ],
   },
   {

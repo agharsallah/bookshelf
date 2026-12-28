@@ -28,7 +28,9 @@ import { shelfSentence } from '../../components/library/overview';
 import { parseSort, stickerFor } from '../../components/library/sort';
 import { defaultClasses, viewBootstrapScript } from '../../components/library/view';
 import { Problem } from '../../components/common/Problem';
+import { serverApi } from '../../lib/api/server';
 import { GENRES } from '../../lib/api/types/documents';
+import { loadWords } from '../../lib/glossary/api';
 import '../../components/library/library.css';
 
 export const prerender = false;
@@ -41,7 +43,7 @@ const add = params.get('add');
 const addGenre = GENRES.find((g) => g === add) ?? null;
 const addOpen = add !== null;
 
-const { documents, problem, files, filesProblem, extras, collections, archived } = await loadLibrary();
+const [{ documents, problem, files, filesProblem, extras, collections, archived }, words] = await Promise.all([loadLibrary(), loadWords(serverApi())]);
 const palette = shelfPalette(documents);
 const items = libraryItems(documents, extras, filters, sort, palette, membershipsOf(collections));
 const collectionNames = Object.fromEntries(collections.map((c) => [c.slug, c.name]));
@@ -112,7 +114,7 @@ const onShelf = shelfSentence(facet(palette, 'kind', items.map((i) => i.buckets)
             <Catalogue items={items} label={label} palette={palette} />
           </div>
         </div>
-        <Lectern items={items} selected={selected} />
+        <Lectern words={words} items={items} selected={selected} />
       </div>
     )}
 

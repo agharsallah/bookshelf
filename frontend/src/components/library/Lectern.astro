@@ -5,6 +5,8 @@
  * with the script, pointing at a spine puts that book here instead (`live-lectern.ts`),
  * from the `<template>` each book has.
  */
+import type { MarkedWord } from '../../lib/api/types/glossary';
+import WordTips from '../glossary/WordTips.astro';
 import LecternBook from './LecternBook.astro';
 import type { LibraryItem } from './items';
 import { LECTERN } from './live-ids';
@@ -13,23 +15,25 @@ import styles from './Lectern.module.css';
 interface Props {
   items: LibraryItem[];
   selected: string | null;
+  words: readonly MarkedWord[];
 }
 
-const { items, selected } = Astro.props;
+const { items, selected, words } = Astro.props;
 const shown = items.find((item) => item.doc.slug === selected);
 ---
 
 <aside class={styles.lectern} id={LECTERN} aria-label="The book taken off the shelf" data-lectern>
   <div class={styles.slot} data-lectern-slot data-book={shown?.doc.slug}>
-    {shown && <LecternBook {...shown} first />}
+    {shown && <LecternBook {...shown} words={words} first />}
   </div>
   <p class={styles.hint} data-needs-script>Point at a spine to see it here. Click it to open the book.</p>
   <p class="visually-hidden" aria-live="polite" data-lectern-status></p>
 </aside>
+<WordTips />
 {
   items.map((item) => (
     <template data-lectern-for={item.doc.slug}>
-      <LecternBook {...item} />
+      <LecternBook {...item} words={words} />
     </template>
   ))
 }

@@ -6,10 +6,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 import { browserApi } from '../../lib/api/client';
 import type { DigestQuestion, RunDetail } from '../../lib/api/types/discover';
+import type { MarkedWord } from '../../lib/api/types/glossary';
 import type { DiscoverApi } from '../../lib/discover/api';
 import { paperAnchor, pickItems, type CardItem } from '../../lib/discover/card';
 import { keepOpened, paperOfHash, readOpened, themeGroups } from '../../lib/discover/reading';
 import { scoreScale } from '../../lib/discover/score';
+import { WordsProvider } from '../glossary/Explained';
 import { shortcutApplies } from '../study/keys';
 import { DigestFront } from './DigestFront';
 import styles from './DigestReader.module.css';
@@ -20,6 +22,8 @@ export interface DigestReaderProps {
   question?: DigestQuestion | null;
   /** This digest is a record: dismissed papers stay in full. */
   keepDismissed?: boolean;
+  /** The glossary's words these papers use. */
+  words?: readonly MarkedWord[];
   api?: DiscoverApi;
   /** Notes for the foot of the front page. */
   children?: ReactNode;
@@ -45,7 +49,7 @@ function useOpened(runId: string, current: string | null) {
   return opened;
 }
 
-export function DigestReader({ run, question = null, keepDismissed = false, api = browserApi, children }: DigestReaderProps) {
+export function DigestReader({ run, question = null, keepDismissed = false, words, api = browserApi, children }: DigestReaderProps) {
   const groups = useMemo(() => themeGroups(pickItems(run.picks), run.digest?.themes ?? []), [run]);
   const items = groups.flatMap((g) => g.items);
   const scale = scoreScale(items.map((i) => i.scoreParts));
@@ -152,9 +156,11 @@ export function DigestReader({ run, question = null, keepDismissed = false, api 
         <DigestFront id={FRONT_ID} hidden={at !== 0} digest={run.digest} groups={groups} question={question} link={link} api={api}>
           {children}
         </DigestFront>
-        {items.map((item) => (
-          <PaperSheet key={item.paper.id} item={item} scale={scale} hidden={item.paper.id !== current} keepDismissed={keepDismissed} onDismissed={onDismissed} api={api} />
-        ))}
+        <WordsProvider words={words}>
+          {items.map((item) => (
+            <PaperSheet key={item.paper.id} item={item} scale={scale} hidden={item.paper.id !== current} keepDismissed={keepDismissed} onDismissed={onDismissed} api={api} />
+          ))}
+        </WordsProvider>
         <div className={styles.turn}>
           <button type="button" className="btn btn-quiet" aria-disabled={at === 0 || undefined} onClick={() => go(at - 1)}>
             <span aria-hidden="true">←</span> Back

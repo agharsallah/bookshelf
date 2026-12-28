@@ -4,9 +4,12 @@
  * card is written once every section is distilled; without one, says so and offers to
  * run dissect-paper now.
  */
+import WordTips from '../../glossary/WordTips.astro';
 import { Problem } from '../../common/Problem';
 import { pickBest } from '../../../lib/documents/artifacts';
+import { serverApi } from '../../../lib/api/server';
 import { load } from '../../../lib/documents/server';
+import { loadWords, marksFor } from '../../../lib/glossary/api';
 import { prepareBlocks } from '../../../lib/prepare';
 import { parsePaperCard } from '../bodies';
 import DraftNote from '../DraftNote.astro';
@@ -25,8 +28,12 @@ const loaded = await load(async () => {
   const best = pickBest(await paperArtifacts(paper.id, 'paper_card'), 'paper_card', null);
   if (!best) return { shown: null, job: liveJobFor(await recentJobs(paper.id), request) };
   const card = parsePaperCard(best.artifact.body);
-  const [method, results, units] = await Promise.all([prepareBlocks(card.method), prepareBlocks(card.results), passageUnits(paper.slug)]);
-  return { shown: { best, card: { ...card, method, results }, units }, job: null };
+  const [method, results, units, words] = await Promise.all([
+    prepareBlocks(card.method), prepareBlocks(card.results), passageUnits(paper.slug),
+    loadWords(serverApi()),
+  ]);
+  const lead = [...card.tldr, ...card.question].map((span) => span.text);
+  return { shown: { best, words: marksFor(lead, words), card: { ...card, method, results }, units }, job: null };
 });
 const data = loaded.ok ? loaded.value : null;
 ---
@@ -37,7 +44,8 @@ const data = loaded.ok ? loaded.value : null;
   ) : data?.shown ? (
     <div class="card">
       <DraftNote chosen={data.shown.best} what="Paper card" />
-      <PaperCardBody client:load slug={paper.slug} card={data.shown.card} units={data.shown.units} />
+      <PaperCardBody client:load slug={paper.slug} card={data.shown.card} units={data.shown.units} words={data.shown.words} />
+      <WordTips />
     </div>
   ) : (
     <TabEmpty

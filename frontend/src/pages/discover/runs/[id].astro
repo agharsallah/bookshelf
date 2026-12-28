@@ -10,13 +10,14 @@ import { serverApi } from '../../../lib/api/server';
 import { getRun } from '../../../lib/discover/api';
 import { runName } from '../../../lib/discover/format';
 import { isLive, shortError } from '../../../lib/discover/run';
+import { loadWords, paperWords } from '../../../lib/glossary/api';
 import { load } from '../../../lib/documents/server';
 
 export const prerender = false;
 
 const id = Astro.params.id ?? '';
 const known = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
-const loaded = known ? await load(() => getRun(serverApi(), id)) : null;
+const [loaded, words] = known ? await Promise.all([load(() => getRun(serverApi(), id)), loadWords(serverApi())]) : [null, []];
 const missing = !loaded || (!loaded.ok && loaded.notFound);
 if (missing) Astro.response.status = 404;
 const run = loaded?.ok ? loaded.value : null;
@@ -41,7 +42,7 @@ const run = loaded?.ok ? loaded.value : null;
         {run.state === 'done' && run.picks.length === 0 && <p>Nothing new was good enough that day, so this digest has no papers.</p>}
         {run.picks.length > 0 && (
           <>
-            <DigestReader client:load run={run} keepDismissed />
+            <DigestReader client:load run={run} words={paperWords(run.picks.map((p) => p.paper), words)} keepDismissed />
             <SourceNotes errors={run.source_errors} />
           </>
         )}

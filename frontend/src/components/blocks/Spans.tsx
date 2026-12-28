@@ -1,6 +1,7 @@
 /** Inline text: marks (strong, em, highlight, code) and the cite chips after each span. */
 import { Fragment } from 'react';
 import type { HighlightColor, Span } from '../../lib/contract';
+import { Explained } from '../glossary/Explained';
 import { CiteMarks } from './CiteChip';
 import styles from './Spans.module.css';
 
@@ -27,7 +28,7 @@ function Marked({ span, highlight }: { span: Span; highlight: HighlightColor }) 
         </mark>
       );
     default:
-      return <>{span.text}</>;
+      return <Explained text={span.text} />;
   }
 }
 

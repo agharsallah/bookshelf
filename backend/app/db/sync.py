@@ -5,7 +5,8 @@ repeatable-read snapshot so a write landing mid-copy cannot tear it:
 
 - append (`append_missing`): rows the destination lacks are added, the ones it has are
   left exactly as they are. Rows are matched by primary key (UUIDs) and unique keys, so
-  the same row is never added twice. Discover's tables are left out (`OWN_COPY_PREFIX`).
+  the same row is never added twice. Discover's tables and the glossary are left out
+  (`OWN_COPY_PREFIX`).
 - mirror (`copy_all`): the destination's rows are replaced by the source's, ending as an
   exact copy; whatever was only on the destination is gone.
 
@@ -41,8 +42,8 @@ EXCLUDED = frozenset({"_local_migrations", "workers"})
 CONNECT_TIMEOUT = 8
 # Discover's tables are collected by each database from the same feeds: the same papers and
 # days under different ids. Adding one side's rows to the other cannot match them, so an append
-# leaves them alone; a mirror copies them like the rest.
-OWN_COPY_PREFIX = "discovery_"
+# leaves them alone, and the glossary made from them; a mirror copies them like the rest.
+OWN_COPY_PREFIX = ("discovery_", "glossary_")
 
 Columns = tuple[tuple[str, str], ...]  # (name, type) in table order
 OnTable = Callable[[str, int, int], None]  # table, its index (0-based), how many

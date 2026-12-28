@@ -1,0 +1,12 @@
+[
+  {"names": ["fine-tuning"], "text": "Fine tuning, finetuning and FINE-TUNING.", "found": ["Fine tuning", "finetuning", "FINE-TUNING"]},
+  {"names": ["RAG"], "text": "A rag is no RAG, and RAG-based tools use RAGs.", "found": ["RAG", "RAG", "RAGs"]},
+  {"names": ["LoRA"], "text": "Lora met LoRA.", "found": ["LoRA"]},
+  {"names": ["token", "context window"], "text": "Tokens fill the context\nwindow; tokenizers do not.", "found": ["Tokens", "context\nwindow"]},
+  {"names": ["agent", "agent memory"], "text": "Agent memory helps an agent.", "found": ["Agent memory", "agent"]},
+  {"names": ["GPT-4"], "text": "GPT-4 is not GPT-40, but GPT\u20114 is GPT-4.", "found": ["GPT-4", "GPT\u20114", "GPT-4"]},
+  {"names": ["loss"], "text": "Losses and loss, not lossless.", "found": ["Losses", "loss"]},
+  {"names": ["TF.IDF", "Q&A"], "text": "TF.IDF for Q&A, not TF. IDF.", "found": ["TF.IDF", "Q&A"]},
+  {"names": ["finetuning"], "text": "Fine tuning.", "found": ["Fine tuning"]},
+  {"names": ["C++"], "text": "Written in C++, not C.", "found": ["C++"]}
+]

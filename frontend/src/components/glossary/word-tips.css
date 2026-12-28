@@ -1,0 +1,49 @@
+/* Hard words in running text (Explained.tsx) and the card that explains them. */
+
+a.hard-word {
+  color: inherit;
+  text-decoration: underline dotted var(--ink-3) 1.5px;
+  text-underline-offset: 0.22em;
+  cursor: help;
+}
+
+a.hard-word:hover,
+a.hard-word:focus-visible,
+a.hard-word[aria-describedby] {
+  background: var(--marker-soft);
+  text-decoration-color: var(--ink);
+}
+
+.word-tip {
+  position: fixed;
+  z-index: 60;
+  display: grid;
+  gap: var(--space-1);
+  inline-size: max-content;
+  max-inline-size: min(22rem, calc(100vw - 1rem));
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-m);
+  background: var(--paper-raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  font-family: var(--font-ui);
+  font-size: var(--text-ui);
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: start;
+}
+
+.word-tip-term {
+  font-weight: 650;
+}
+
+.word-tip-example {
+  color: var(--ink-2);
+}
+
+@media print {
+  a.hard-word {
+    text-decoration: none;
+  }
+}

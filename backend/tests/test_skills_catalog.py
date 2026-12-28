@@ -98,6 +98,8 @@ PYTHON_JOBS = {
     JobKind.EXPLAIN_PICK,
     JobKind.REFRESH_PICK,
     JobKind.GRADE_ANSWER,
+    # The glossary (docs/GLOSSARY.md): runs explain-words inline.
+    JobKind.EXPLAIN_WORDS,
 }
 # Skill-backed kinds whose skill package is not written yet. The paper-skills stage removes
 # each entry as it adds the package (and adds the kind to `SKILL_JOB_KINDS`); keep it empty.

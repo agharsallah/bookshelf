@@ -273,6 +273,8 @@ class JobKind(StrEnum):
     EXPLAIN_PICK = "explain_pick"  # explain-, draw- or ask-paper → discovery_explanations
     REFRESH_PICK = "refresh_pick"  # overview-paper or relate-paper again, for one paper
     GRADE_ANSWER = "grade_answer"  # grade-answer → discovery_answers
+    # The glossary (docs/GLOSSARY.md): explain-words over papers not read yet → glossary_terms
+    EXPLAIN_WORDS = "explain_words"
 
 
 class PillKind(StrEnum):

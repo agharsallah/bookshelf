@@ -1,0 +1,13 @@
+---
+/** What `Explained` words need on a page: their look, and the card that explains them. */
+import './word-tips.css';
+---
+
+<script>
+  import { browserApi } from '../../lib/api/client';
+  import { getWord } from '../../lib/glossary/api';
+  import { wordTips } from './word-tips';
+
+  // Runs once; the listeners sit on the document, which outlives a page change.
+  wordTips(document, (key) => getWord(browserApi, key));
+</script>

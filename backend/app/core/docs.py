@@ -43,6 +43,10 @@ TAGS_METADATA: list[dict[str, object]] = [
     {"name": "papers", "description": "The paper shelf: meta, ratings, passes, references."},
     {"name": "paper candidates", "description": "What to read next: ranked, explained."},
     {"name": "discovery", "description": "A daily digest of new and proven AI papers."},
+    {
+        "name": "glossary",
+        "description": "Hard words of your papers, each explained once in easy words.",
+    },
     {"name": "paper claims", "description": "Claim tracker: claims, cross-paper relations."},
     {"name": "paper sets", "description": "Groups of papers, synthesized and compared."},
     {"name": "builds", "description": "From a paper to a repository: plan, approve, build."},

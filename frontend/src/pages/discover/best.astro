@@ -14,16 +14,18 @@ import { PROVEN_MONTHS } from '../../lib/api/types/discover';
 import { getInterests, listProven } from '../../lib/discover/api';
 import { provenItems } from '../../lib/discover/card';
 import { bestHref, pageLinks, paging, parseBest, periodName } from '../../lib/discover/filters';
+import { loadWords, paperWords } from '../../lib/glossary/api';
 import { load } from '../../lib/documents/server';
 
 export const prerender = false;
 
 const filters = parseBest(Astro.url.searchParams);
-const [loaded, topics] = await Promise.all([
+const [loaded, topics, words] = await Promise.all([
   load(() => listProven(serverApi(), { months: filters.months, ...(filters.topic ? { topic: filters.topic } : {}), ...paging(filters.page) })),
   getInterests(serverApi())
     .then((i) => i.interests.topics.map((t) => t.name))
     .catch((): string[] => []),
+  loadWords(serverApi()),
 ]);
 // A shared link may name a topic that is no longer yours: it still shows, and is marked.
 const names = filters.topic && !topics.includes(filters.topic) ? [...topics, filters.topic] : topics;
@@ -53,7 +55,7 @@ const page = loaded.ok ? loaded.value : null;
         <h2 id="best-title" class="visually-hidden">
           Papers
         </h2>
-        <PaperList client:load items={provenItems(page.items)} label="Best papers, best first" folded />
+        <PaperList client:load items={provenItems(page.items)} label="Best papers, best first" words={paperWords(page.items.map((i) => i.paper), words)} folded />
       </section>
     ) : (
       page?.total === 0 && (

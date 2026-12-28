@@ -4,6 +4,9 @@
  */
 import type { DiscoveryPaper, OverviewPart, PaperOverview } from '../../lib/api/types/discover';
 import { plural } from '../../lib/discover/format';
+import { Explained, useWords } from '../glossary/Explained';
+import type { MarkedWord } from '../../lib/api/types/glossary';
+import { pieces } from '../../lib/glossary/match';
 import styles from './Discover.module.css';
 
 const PARTS: readonly { key: OverviewPart | 'for_whom'; label: string }[] = [
@@ -22,20 +25,29 @@ export function Parts({ overview }: { overview: PaperOverview }) {
       {PARTS.filter((p) => overview[p.key]).map((p) => (
         <div key={p.key} data-part={p.key}>
           <dt>{p.label}</dt>
-          <dd>{overview[p.key]}</dd>
+          <dd>
+            <Explained text={overview[p.key]} />
+          </dd>
         </div>
       ))}
     </dl>
   );
 }
 
+function explanationOf(term: string, words: readonly MarkedWord[]): string | null {
+  const [found] = pieces(term, words);
+  return found?.word && found.text === term ? (found.word.meaning ?? null) : null;
+}
+
+/** The overview's own terms, in the glossary's easier words where it has them. */
 export function Terms({ overview }: { overview: PaperOverview }) {
+  const words = useWords();
   return (
     <dl className={styles.terms}>
       {overview.terms.map((t) => (
         <div key={t.term}>
           <dt>{t.term}</dt>
-          <dd>{t.meaning}</dd>
+          <dd>{explanationOf(t.term, words) ?? t.meaning}</dd>
         </div>
       ))}
     </dl>
@@ -86,13 +98,13 @@ export function Overview({ paper, folded = false }: { paper: Pick<DiscoveryPaper
   if (!overview && !abstract) return null;
   return (
     <>
-      {overview?.takeaway ? <p className={styles.takeaway}>{overview.takeaway}</p> : null}
+      {overview?.takeaway ? <p className={styles.takeaway}><Explained text={overview.takeaway} /></p> : null}
       {overview && !folded ? (
         <OverviewBody overview={overview} />
       ) : (
         <details className={styles.more}>
           <summary>{overview ? 'Overview' : 'Abstract'}</summary>
-          {overview ? <OverviewBody overview={overview} /> : <p className={styles.abstract}>{abstract}</p>}
+          {overview ? <OverviewBody overview={overview} /> : <p className={styles.abstract}><Explained text={abstract ?? ''} /></p>}
         </details>
       )}
     </>

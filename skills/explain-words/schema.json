@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bookshelf.local/skills/explain-words/schema.json",
+  "title": "explain-words output",
+  "description": "The hard words of a few papers' texts, each once. Python sends back explanations that are not easy, drops words no text uses, and merges words the glossary has.",
+  "type": "object",
+  "required": ["words"],
+  "additionalProperties": false,
+  "properties": {
+    "words": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "required": ["term", "also", "meaning", "example"],
+        "additionalProperties": false,
+        "properties": {
+          "term": {"type": "string", "minLength": 2, "maxLength": 80},
+          "also": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {"type": "string", "minLength": 2, "maxLength": 80}
+          },
+          "meaning": {"type": "string", "minLength": 1, "maxLength": 300},
+          "example": {"type": "string", "minLength": 1, "maxLength": 300}
+        }
+      }
+    }
+  }
+}

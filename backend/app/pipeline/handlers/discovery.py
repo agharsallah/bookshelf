@@ -26,6 +26,7 @@ from app.discovery.application import (
 )
 from app.discovery.application.runs import PAST, run_for_job
 from app.discovery.infrastructure.fulltext import FullTextReader
+from app.glossary import explain as glossary
 from app.jobs.registry import HandlerResult, JobContext, PermanentJobError, handler
 from app.models.enums import JobKind
 from app.papers.http import http_client
@@ -65,6 +66,7 @@ def run_discovery_write(ctx: JobContext) -> HandlerResult:
             connect_runner=recorded(default_runner(), ctx.job, skill="relate-paper"),
             digest_runner=recorded(default_runner(), ctx.job, skill="write-digest"),
         )
+    glossary.ask(ctx.session)  # the new papers' hard words, once the digest can be read
     return HandlerResult(result=result, cost_tokens=tokens)
 
 

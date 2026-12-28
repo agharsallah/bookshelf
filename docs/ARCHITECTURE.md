@@ -1220,7 +1220,7 @@ open a menu, each page with a line saying what it is for.
 
 | Group | Pages |
 |---|---|
-| Library | Full library, Papers, Collections, Discover |
+| Library | Full library, Papers, Collections, Discover, Glossary ([GLOSSARY.md](GLOSSARY.md)) |
 | Explore | Search, Concepts, Map, Pills |
 | You | Reading statistics, Badges, Settings, and the workshop switch |
 | Workshop (workshop mode only) | Review, Pipeline, with what is waiting, running or failed |

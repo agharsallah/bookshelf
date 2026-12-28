@@ -122,4 +122,5 @@ export const KIND_LABELS: Record<JobKind, string> = {
   explain_pick: 'Explain a paper',
   refresh_pick: 'Write about a paper again',
   grade_answer: 'Check an answer',
+  explain_words: 'Explain hard words',
 };

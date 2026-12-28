@@ -49,6 +49,7 @@ PERSON_KINDS = (
     JobKind.EXPLAIN_PICK,
     JobKind.REFRESH_PICK,
     JobKind.GRADE_ANSWER,
+    JobKind.EXPLAIN_WORDS,
 )
 # `claim()`'s order: run-now first, then skips (they cost nothing and release barriers),
 # then boosted work (a first kind and a first book add up), then the pipeline's priority.

@@ -17,6 +17,7 @@ from app.api.routes import (
     discovery_learning,
     documents,
     exports,
+    glossary,
     graph,
     job_events,
     jobs,
@@ -57,6 +58,7 @@ api_router.include_router(paper_sets.router)
 api_router.include_router(collections.router)
 api_router.include_router(discovery.router)
 api_router.include_router(discovery_learning.router)
+api_router.include_router(glossary.router)
 api_router.include_router(pills.router)
 api_router.include_router(documents.router)
 api_router.include_router(nodes.router)

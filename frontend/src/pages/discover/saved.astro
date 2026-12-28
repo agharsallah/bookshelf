@@ -9,12 +9,13 @@ import { serverApi } from '../../lib/api/server';
 import { listSaved } from '../../lib/discover/api';
 import { savedItems } from '../../lib/discover/card';
 import { pageLinks, paging, parsePage, savedHref } from '../../lib/discover/filters';
+import { loadWords, paperWords } from '../../lib/glossary/api';
 import { load } from '../../lib/documents/server';
 
 export const prerender = false;
 
 const at = parsePage(Astro.url.searchParams);
-const loaded = await load(() => listSaved(serverApi(), paging(at)));
+const [loaded, words] = await Promise.all([load(() => listSaved(serverApi(), paging(at))), loadWords(serverApi())]);
 const page = loaded.ok ? loaded.value : null;
 ---
 
@@ -27,7 +28,7 @@ const page = loaded.ok ? loaded.value : null;
         <h2 id="saved-title" class="visually-hidden">
           Papers
         </h2>
-        <PaperList client:load items={savedItems(page.items)} label="Saved papers, newest first" folded />
+        <PaperList client:load items={savedItems(page.items)} label="Saved papers, newest first" words={paperWords(page.items, words)} folded />
       </section>
     ) : (
       page?.total === 0 && (

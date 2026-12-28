@@ -6,7 +6,8 @@
 import { useMemo, useState } from 'react';
 import type { DefinitionBlock } from '../../lib/contract';
 import { Blocks } from '../blocks/Blocks';
-import { ALPHABET, byLetter, matches } from './listing';
+import { LetterIndex, letterId } from './LetterIndex';
+import { byLetter, matches } from './listing';
 import { readerHref } from './ReaderCites';
 import { plainText } from './study-body';
 import styles from './Glossary.module.css';
@@ -16,8 +17,6 @@ export interface GlossaryProps {
   slug: string;
   terms: DefinitionBlock[];
 }
-
-const letterId = (letter: string) => `glossary-${letter === '#' ? 'other' : letter.toLowerCase()}`;
 
 export function Glossary({ slug, terms }: GlossaryProps) {
   const [query, setQuery] = useState('');
@@ -38,21 +37,7 @@ export function Glossary({ slug, terms }: GlossaryProps) {
             {query ? `${shown.length} of ${terms.length} terms` : `${terms.length} terms`}
           </span>
         </div>
-        <nav aria-label="Jump to a letter">
-          <ol className={styles.letters}>
-            {ALPHABET.map((letter) => (
-              <li key={letter}>
-                {present.has(letter) ? (
-                  <a href={`#${letterId(letter)}`}>{letter}</a>
-                ) : (
-                  <span aria-disabled="true" title={`No terms under ${letter}`}>
-                    {letter}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ol>
-        </nav>
+        <LetterIndex present={present} />
       </div>
 
       {sections.length === 0 ? (

@@ -18,6 +18,7 @@ from app.models.discovery import (
     DiscoverySignal,
 )
 from app.models.document import Document, Node
+from app.models.glossary import GlossaryReading, GlossaryTerm, GlossaryUse
 from app.models.graph import Concept, Edge, node_ref
 from app.models.job import Job
 from app.models.model_run import ModelRun
@@ -61,6 +62,9 @@ __all__ = [
     "Document",
     "Edge",
     "Feed",
+    "GlossaryReading",
+    "GlossaryTerm",
+    "GlossaryUse",
     "Job",
     "ModelRun",
     "Node",

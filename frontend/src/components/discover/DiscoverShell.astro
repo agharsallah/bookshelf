@@ -4,6 +4,7 @@
  * what the page is for, then the content.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import WordTips from '../glossary/WordTips.astro';
 import { DISCOVER_PAGES, type DiscoverPage } from './pages';
 
 interface Props {
@@ -45,6 +46,7 @@ const here = Astro.url.pathname.replace(/\/+$/, '');
       <slot />
     </div>
   </div>
+  <WordTips />
 </BaseLayout>
 
 <style>

@@ -7,7 +7,9 @@
  * once per book into a `<template>`, so picking a spine only clones it (`live-lectern.ts`).
  */
 import { GENRE_LABELS } from '../../lib/api/types/documents';
+import type { MarkedWord } from '../../lib/api/types/glossary';
 import { pipelineProgress } from '../../lib/documents/pipeline';
+import { Explained } from '../glossary/Explained';
 import { dyeStyle } from './book-style';
 import { NO_THEME } from './facets';
 import { isIdentifierTag, libraryHref, NO_FILTERS } from './filters';
@@ -18,11 +20,13 @@ import { pagesOf, plural, shortTitle, spineLook, waitingReview } from './spine';
 import styles from './Lectern.module.css';
 
 type Props = LibraryItem & {
+  /** The glossary's words, explained in what a paper's card says. */
+  words?: readonly MarkedWord[];
   /** On the lectern as the page opens: its cover is the first thing to load, not the last. */
   first?: boolean;
 };
 
-const { doc, reading, materials, buckets, colours, current, first = false } = Astro.props;
+const { doc, reading, materials, buckets, colours, current, words = [], first = false } = Astro.props;
 const href = `/documents/${doc.slug}`;
 const pages = pagesOf(doc);
 const titleId = `lectern-${doc.id}`;
@@ -51,6 +55,7 @@ const cover = doc.genre === 'book' && doc.kind !== 'article' ? `/api/documents/$
 const progress = pipelineProgress(doc.status);
 const waiting = waitingReview(doc);
 const card = doc.catalogue;
+const hard = doc.genre === 'paper' ? words : [];
 const printed = card ? [card.publisher, card.edition, card.series].filter(Boolean).join(', ') : '';
 const readership = card?.audience ? `For ${card.audience.charAt(0).toLowerCase()}${card.audience.slice(1)}` : null;
 const subtitle = doc.title.slice(shortTitle(doc.title).length).replace(/^\s*[:â€”â€“-]\s*/, '');
@@ -107,7 +112,7 @@ const subtitle = doc.title.slice(shortTitle(doc.title).length).replace(/^\s*[:â€
               </a>
             </p>
           )}
-          {card.description && <p class={styles.description}>{card.description}</p>}
+          {card.description && <p class={styles.description}><Explained text={card.description} words={hard} /></p>}
           {(readership || card.level) && (
             <p class={styles.readership}>
               {[readership, card.level && `${card.level} level`].filter(Boolean).join(', ')}
@@ -123,7 +128,7 @@ const subtitle = doc.title.slice(shortTitle(doc.title).length).replace(/^\s*[:â€
       )
     }
 
-    {doc.blurb && <p class={styles.blurb}>{doc.blurb}</p>}
+    {doc.blurb && <p class={styles.blurb}><Explained text={doc.blurb} words={hard} /></p>}
 
     <div class={styles.study}>
       <h3>Study material</h3>

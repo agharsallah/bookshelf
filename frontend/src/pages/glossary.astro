@@ -1,0 +1,50 @@
+---
+/**
+ * The glossary (docs/GLOSSARY.md): the hard words of your papers, on Discover and in the
+ * Library, each listed once and explained for someone with no background. A word's address is
+ * `#word-<key>`, where the explained words of other pages lead.
+ */
+import { Problem } from '../components/common/Problem';
+import GlossaryList from '../components/glossary/GlossaryList';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { serverApi } from '../lib/api/server';
+import { load } from '../lib/documents/server';
+import { getGlossary } from '../lib/glossary/api';
+
+export const prerender = false;
+
+const loaded = await load(() => getGlossary(serverApi()));
+---
+
+<BaseLayout title="Glossary" description="The hard words of your papers, in plain language.">
+  <div class="glossary">
+    <header>
+      <h1>Glossary</h1>
+      <p>The hard words of your papers, explained as if you had never heard of them.</p>
+    </header>
+    {loaded.ok && loaded.value.entries.length === 0 && loaded.value.unread === 0 && (
+      <p>Words land here once <a href="/discover">Discover</a> has made a digest or a paper is in your <a href="/library">Library</a>.</p>
+    )}
+    {loaded.ok ? <GlossaryList client:load initial={loaded.value} /> : <Problem title="The glossary could not be loaded." problem={loaded.problem} />}
+  </div>
+</BaseLayout>
+
+<style>
+  .glossary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    inline-size: 100%;
+    max-inline-size: 50rem;
+    margin-inline: auto;
+  }
+
+  header {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  header p {
+    color: var(--ink-2);
+  }
+</style>

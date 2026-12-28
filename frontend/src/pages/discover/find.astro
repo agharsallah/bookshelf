@@ -15,13 +15,14 @@ import type { FindWithin } from '../../lib/api/types/discoverLearning';
 import { foundItems } from '../../lib/discover/card';
 import { findHref, pageLinks, paging, parseFind } from '../../lib/discover/filters';
 import { findPapers } from '../../lib/discover/learn';
+import { loadWords, paperWords } from '../../lib/glossary/api';
 import { load } from '../../lib/documents/server';
 
 export const prerender = false;
 
 const filters = parseFind(Astro.url.searchParams);
 const { q, within } = filters;
-const loaded = await load(() => findPapers(serverApi(), { q, within, ...paging(filters.page) }));
+const [loaded, words] = await Promise.all([load(() => findPapers(serverApi(), { q, within, ...paging(filters.page) })), loadWords(serverApi())]);
 const page = loaded.ok ? loaded.value : null;
 const PLACES: { key: FindWithin; label: string }[] = [
   { key: 'all', label: 'Every paper seen' },
@@ -43,7 +44,7 @@ const heading = q ? `Papers about “${q}”` : within === 'saved' ? 'Papers you
     ) : page && page.items.length > 0 ? (
       <section class="found" aria-labelledby="found-title">
         <h2 id="found-title">{heading}</h2>
-        <PaperList client:load items={foundItems(page.items)} label={heading} folded keepDismissed />
+        <PaperList client:load items={foundItems(page.items)} label={heading} words={paperWords(page.items.map((i) => i.paper), words)} folded keepDismissed />
       </section>
     ) : (
       page?.total === 0 && (
