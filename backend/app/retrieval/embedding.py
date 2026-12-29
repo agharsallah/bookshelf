@@ -32,6 +32,12 @@ if TYPE_CHECKING:  # importing qdrant_client loads fastembed + onnxruntime (~1 s
     from qdrant_client import models
 
 
+# Passages the dense model reads at once. It pads them all to the longest, so its working memory
+# grows with the number times the longest squared: 64 with one long listing among them took
+# 2.3 GB, 8 of like length take 0.5 GB with two jobs at a time, and are faster.
+DENSE_BATCH = 8
+
+
 class Embedder(Protocol):
     @property
     def model_id(self) -> str:
@@ -120,7 +126,12 @@ class FastEmbedEmbedder:
             return self._reranker
 
     def dense(self, texts: Sequence[str]) -> list[list[float]]:
-        return [[float(x) for x in vec] for vec in self._dense_model().embed(list(texts))]
+        """One vector per text, in the order given. Texts of like length are read together, so a
+        long one does not pad the short ones."""
+        order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
+        found = self._dense_model().embed([texts[i] for i in order], batch_size=DENSE_BATCH)
+        vectors = {i: [float(x) for x in vec] for i, vec in zip(order, found, strict=True)}
+        return [vectors[i] for i in range(len(texts))]
 
     def dense_query(self, text: str) -> list[float]:
         return [float(x) for x in next(iter(self._dense_model().query_embed(text)))]
