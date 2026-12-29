@@ -149,17 +149,35 @@ def test_a_summary_ends_at_a_word_and_leaves_out_what_the_site_adds():
     assert by["LWN"].summary.endswith("word…") and len(by["LWN"].summary) <= 200
 
 
+def test_a_feed_with_only_the_whole_post_gives_its_start():
+    whole = rss("How we cache", "").replace(
+        "<description><![CDATA[]]></description>",
+        '<e:encoded xmlns:e="http://purl.org/rss/1.0/modules/content/">'
+        "<![CDATA[<h3>Caching</h3><p>We keep it close.</p>]]></e:encoded>",
+    )
+    items, _ = newsfeeds.collect(client(netflixtechblog=whole), NOW)
+    (found,) = [i for i in items if i.source == "Netflix"]
+    assert found.summary == "Caching We keep it close." and "worth_reading" in found.uses
+
+
 def test_a_source_that_fails_is_named_and_the_others_are_read():
     items, missing = newsfeeds.collect(
-        client(techmeme=None, algolia=["?"], openai="oops", fosstodon={}), NOW
+        client(
+            techmeme=None,
+            algolia=["?"],
+            openai="oops",
+            fosstodon={},
+            slack="<html><p>Moved</p></html>",
+        ),
+        NOW,
     )
-    assert missing == ["Hacker News", "Mastodon", "Techmeme", "OpenAI"]
+    assert missing == ["Hacker News", "Mastodon", "Techmeme", "OpenAI", "Slack"]
     assert [i.source for i in items] == ["Simon Willison"]
 
 
 def test_what_an_item_may_be_used_for():
     items, _ = newsfeeds.collect(client(), NOW)
-    uses = {i.title.split()[0]: i.uses[2:] for i in items}
+    uses = {i.title.split()[0]: i.uses[1:] for i in items}
     assert uses["Editor"] == ["talked_about"]  # a post, with 10 comments
     assert uses["What"] == ["talked_about"]  # not a post, with 541
     assert uses["Ansible"] == [] and uses["Publishing"] == ["worth_reading"]
@@ -267,40 +285,50 @@ def test_an_item_is_shown_once_and_only_where_it_may_go(session):
     assert len(body["talked_about"]) == 1 and body["worth_reading"] is None
 
 
-def test_yesterdays_links_are_not_shown_again(session):
-    body, _ = news(session, reply())
-    stored = {"headline": "h", "intro": "i", "themes": [], "news": body}
-    make_run(session, TODAY - timedelta(days=1), digest=stored)
+def on_the_day(session, body, days=1):
+    digest = {"headline": "h", "intro": "i", "themes": [], "news": body}
+    return make_run(session, TODAY - timedelta(days=days), digest=digest)
 
-    again = FakeRunner(reply([]))
+
+@pytest.mark.parametrize("days", [1, 20])
+def test_what_an_earlier_day_showed_never_comes_back(session, days):
+    talked, read = {"id": "N1", "text": "A post."}, {"id": "N6", "text": "How to publish."}
+    body, _ = news(session, reply(talked=[talked], read=read, headlines=["N3"]))
+    on_the_day(session, body, days)
+    moved = hit(9, "Bees need six (6) nutrients", "https://mirror.example/bees")  # the same article
+    runner = FakeRunner(reply([]))
     run = make_run(session, TODAY, sequence=1)
-    write_news(session, run.id, TODAY, DEFAULT_INTERESTS, client=client(), runner=again, now=NOW)
+    find = client(algolia={"hits": [*HITS, moved]})
+    write_news(session, run.id, TODAY, DEFAULT_INTERESTS, client=find, runner=runner, now=NOW)
 
-    given = shown(again.calls[0])
-    assert given["told"] == ["Galaxy is offline"]
-    assert not any("Galaxy" in i["title"] for i in given["items"])
+    given = shown(runner.calls[0])
+    assert [i["title"] for i in given["items"]] == ["What are you building?"]
+    if days == 1:
+        assert (
+            given["told"][0] == "Galaxy is offline" and "Bees need six nutrients" in given["told"]
+        )
+    else:
+        assert given["told"] == []
 
 
-def test_headlines_are_listed_by_section_a_page_once_and_not_again_the_next_day(session):
+def test_headlines_are_listed_by_section(session):
     body, _ = news(session, reply([], headlines=["N6", "N2", "N1", "N5"]))
     names = {s["name"]: [k["source"] for k in s["links"]] for s in body["sections"]}
     assert names == {
         "Discussions": ["Hacker News", "Hacker News"],
         "Tech news": ["Techmeme"],
-        "Engineering": ["Simon Willison"],
+        "Programming": ["Simon Willison"],
     }
-    make_run(
-        session, TODAY - timedelta(days=1), digest={"headline": "h", "themes": [], "news": body}
-    )
 
-    again = FakeRunner(reply(headlines=["N2", "N3"]))
-    run = make_run(session, TODAY, sequence=1)
-    later = write_news(
-        session, run.id, TODAY, DEFAULT_INTERESTS, client=client(), runner=again, now=NOW
-    )
-    assert shown(again.calls[0])["items"][1]["uses"] == ["news"]
-    assert [k["title"] for s in later["sections"] for k in s["links"]] == [HITS[2]["title"]]
-    assert later["stories"][0]["headline"] == "Galaxy is offline"  # it grew into a story
+
+def test_every_source_gets_its_best_headline_before_any_gets_a_second(session):
+    posts = [{"url": "https://m.example/1", "content": "A post", "created_at": NOW.isoformat()}]
+    body, _ = news(session, reply([], headlines=["N1", "N2", "N5"]), fosstodon=posts)
+    assert [k["source"] for k in body["sections"][0]["links"]] == [
+        "Hacker News",
+        "Mastodon",
+        "Hacker News",
+    ]
 
 
 def test_no_section_or_source_takes_more_than_its_share(session):
@@ -343,6 +371,17 @@ def test_the_news_alone_leaves_the_papers_as_they_are(session):
     assert result["stories"] == 1 and run.stage is DiscoveryStage.DONE
     assert run.digest["news"]["stories"][0]["headline"] == "Galaxy is offline"
     assert {**run.digest, "news": None} == PAPERS
+
+
+def test_what_a_later_page_of_the_day_replaced_does_not_come_back_tomorrow(session):
+    run = make_run(session, TODAY, digest=PAPERS)
+    for answer in (reply(), reply([], headlines=["N3"]), reply([], headlines=["N4"])):
+        run_refresh(session, run, client=client(), runner=FakeRunner(answer), now=NOW)
+    tomorrow = make_run(session, TODAY + timedelta(days=1), digest=PAPERS)
+    runner = FakeRunner(reply([], headlines=["N1"]))
+    run_refresh(session, tomorrow, client=client(), runner=runner, now=NOW)
+    titles = [i["title"] for i in shown(runner.calls[0])["items"]]
+    assert titles == ["Editor maker confirms a hidden test", "Publishing Git repos"]
 
 
 @pytest.mark.parametrize(

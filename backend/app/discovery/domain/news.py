@@ -10,7 +10,7 @@ from datetime import datetime
 from typing import Literal
 from urllib.parse import parse_qsl, unquote, urlencode, urlsplit
 
-Use = Literal["news", "headline", "talked_about", "worth_reading"]
+Use = Literal["news", "talked_about", "worth_reading"]
 
 MIN_SOURCES = 2  # a story is news here once this many sources tell it
 MAX_STORIES = 3
@@ -19,6 +19,7 @@ MAX_HEADLINES = 10  # a section, so that it stays on one screen
 MAX_FROM_SOURCE = 4  # of them
 MIN_COMMENTS = 100  # what makes a link "talked about"
 MIN_POINTS = 100  # or, for a post on a social network, this many who passed it on or liked it
+SAME_TITLE = 0.8  # this share of two titles' words, and they are one article under two addresses
 RARE = 4  # one shared word is enough when at most this many headlines have it
 
 _POST_HOSTS = {"x.com", "bsky.app", "linkedin.com", "threads.net", "threads.com"}
@@ -72,7 +73,6 @@ class NewsItem:
         )
         return [
             "news",
-            "headline",
             *(("talked_about",) if talked else ()),
             *(("worth_reading",) if self.readable else ()),
         ]
@@ -93,6 +93,22 @@ def url_key(url: str) -> str:
 def words(text: str) -> set[str]:
     """The words of `text` that say what it is about."""
     return {w for w in _WORD.findall(text.lower()) if len(w) > 2 and w not in _COMMON}
+
+
+class Shown:
+    """What the reader saw on earlier days: an article comes once, wherever it is found again."""
+
+    def __init__(self, links: Iterable[tuple[str, str]]) -> None:
+        """`links` are addresses and titles."""
+        seen = list(links)
+        self._pages = {url_key(url) for url, _ in seen}
+        self._titles = [w for _, title in seen if len(w := words(title)) >= 3]
+
+    def has(self, item: NewsItem) -> bool:
+        title = words(item.title)
+        return url_key(item.url) in self._pages or any(
+            len(title & other) >= SAME_TITLE * len(title | other) for other in self._titles
+        )
 
 
 class Likeness:

@@ -1,5 +1,5 @@
 name: write-news
-version: 1
+version: 2
 description: From the day's headlines, group the ones that tell the same event in several sources, and pick what people are talking about and one article to read, each in one or two plain sentences.
 tier: distil
 job_kind: null          # utility skill: run by the discovery_write job (app/discovery/application/news.py)

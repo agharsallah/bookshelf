@@ -24,15 +24,9 @@ from app.discovery.domain.news import (
 class NewsPage:
     """The items under the short ids the prompt uses, and what may be done with them."""
 
-    def __init__(self, items: Sequence[NewsItem], listed: Set[str]) -> None:
+    def __init__(self, items: Sequence[NewsItem]) -> None:
         self._items = {f"N{n}": item for n, item in enumerate(items, 1)}
         self._likeness = Likeness(items)
-        self._listed = listed  # pages that an earlier day had among its headlines
-
-    def _uses(self, item: NewsItem) -> list[Use]:
-        if url_key(item.url) in self._listed:
-            return ["news"]
-        return item.uses
 
     def shown(self) -> list[dict[str, Any]]:
         return [
@@ -45,7 +39,7 @@ class NewsPage:
                 "summary": i.summary,
                 "points": i.points,
                 "comments": i.comments,
-                "uses": self._uses(i),
+                "uses": i.uses,
             }
             for key, i in self._items.items()
         ]
@@ -70,7 +64,7 @@ class NewsPage:
         ]
         for use, entry in singles:
             item = self._items.get(entry["id"])
-            if item is None or use not in self._uses(item):
+            if item is None or use not in item.uses:
                 found.append(f"{use}: {entry['id']} does not have this use")
             else:
                 found += self._numbers(use, entry["text"], [item])
@@ -108,8 +102,7 @@ class NewsPage:
                 continue
             if len(stories) == MAX_STORIES:
                 listed = [self._items.get(k) for k in output["headlines"]]
-                mine = [i for i in items if "headline" in self._uses(i)]
-                first += sorted(mine, key=lambda i: i not in listed)[:1]
+                first += sorted(items, key=lambda i: i not in listed)[:1]
                 continue
             take(items)
             stories.append(
@@ -123,7 +116,7 @@ class NewsPage:
 
         def single(use: Use, entry: dict[str, Any]) -> dict[str, Any] | None:
             item = self._items.get(entry["id"])
-            if item is None or use not in self._uses(item) or not fresh([item]):
+            if item is None or use not in item.uses or not fresh([item]):
                 return None
             if unknown_numbers(entry["text"], [item]):
                 return None
@@ -142,10 +135,16 @@ class NewsPage:
     def _sections(
         self, ids: Sequence[str], first: Sequence[NewsItem], used: Set[str]
     ) -> list[dict[str, Any]]:
-        """The chosen headlines under their sections, in the order the sources are read; `first`
-        lead theirs, so that no limit drops them."""
-        chosen = [i for key, i in self._items.items() if key in ids and "headline" in self._uses(i)]
-        free = [i for i in [*first, *chosen] if url_key(i.url) not in used]
+        """The chosen headlines under their sections: `first`, so that no limit drops them, then
+        the best of every source before the second of any."""
+        chosen = [self._items[k] for k in dict.fromkeys(ids) if k in self._items]
+        rank: Counter[str] = Counter()
+        turns: list[tuple[int, NewsItem]] = []
+        for item in one_a_page(i for i in chosen if url_key(i.url) not in used):
+            rank[item.source] += 1
+            turns.append((rank[item.source], item))
+        turns.sort(key=lambda turn: turn[0])
+        free = [*first, *(item for _, item in turns)]
         taken: Counter[str] = Counter()
         sections: dict[str, list[dict[str, Any]]] = {}
         for item in one_a_page(free):

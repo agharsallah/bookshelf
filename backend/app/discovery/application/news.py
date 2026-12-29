@@ -19,7 +19,7 @@ from app.db.session import release
 from app.discovery.application.runs import local_today
 from app.discovery.application.skillrun import Metered, discovery_skill, run_skill
 from app.discovery.domain.interests import Interests
-from app.discovery.domain.news import url_key
+from app.discovery.domain.news import Shown
 from app.discovery.domain.newspage import NewsPage
 from app.discovery.infrastructure import newsfeeds
 from app.jobs.queue import JobSpec
@@ -33,7 +33,8 @@ from app.services.jobs import enqueue_or_live
 logger = logging.getLogger(__name__)
 
 SKILL = "write-news"
-REMEMBERED_DAYS = 7  # a link is shown on one day only
+REMEMBERED_DAYS = 30  # an article is shown on one day only; feeds go back less than this
+TOLD_DAYS = 7  # the model gets the titles of these, so that no other article tells them again
 PRIORITY = 20  # someone is waiting on the result
 
 
@@ -83,7 +84,10 @@ def run_refresh(
     if news is None:
         raise PermanentJobError("The sources gave nothing new to tell.")
     session.refresh(run, with_for_update=True)
-    run.digest = {**(run.digest or {}), "news": news}
+    digest = run.digest or {}
+    if old := digest.get("news"):  # was on the page today, so it is not news tomorrow
+        news["replaced"] = [{"url": k["url"], "title": k["title"]} for k in _links(old)]
+    run.digest = {**digest, "news": news}
     session.add(run)
     session.commit()
     counts = {"stories": len(news["stories"]), "missing": news["missing"]}
@@ -119,22 +123,23 @@ def _tell(
     now: datetime | None,
 ) -> dict[str, Any] | None:
     now = now or datetime.now(UTC)
-    told = _told_before(session, today)
+    before = _shown_before(session, today)
     release(session)  # no transaction stays open during the requests
     found, missing = newsfeeds.collect(client, now)
-    seen = {url_key(link["url"]) for news in told for link in _links(news)}
-    listed = {url_key(k["url"]) for news in told for s in news["sections"] for k in s["links"]}
-    items = [i for i in found if url_key(i.url) not in seen]
+    seen = Shown((k["url"], k["title"]) for _, news in before for k in _links(news))
+    items = [i for i in found if not seen.has(i)]
     if not items:
         return None
-    page = NewsPage(items, listed)
+    page = NewsPage(items)
     output = run_skill(
         session,
         discovery_skill(SKILL),
         {
             "topics": [t.model_dump() for t in interests.topics],
             "goals": [g.model_dump() for g in interests.goals],
-            "told": [s["headline"] for news in told for s in news["stories"]],
+            "told": _told(
+                [news for day, news in before if day >= today - timedelta(days=TOLD_DAYS)]
+            ),
             "items": page.shown(),
         },
         runner=runner,
@@ -146,18 +151,28 @@ def _tell(
     return {**body, "missing": missing, "read_at": now.isoformat()}
 
 
-def _told_before(session: Session, today: date) -> list[dict[str, Any]]:
-    """The news pages of the last days; today's own may be told again by "Find more"."""
+def _shown_before(session: Session, today: date) -> list[tuple[date, dict[str, Any]]]:
+    """The news of earlier days; today's own may be told again by "Find more"."""
     digests = session.exec(
-        select(DiscoveryRun.digest).where(
+        select(col(DiscoveryRun.run_date), col(DiscoveryRun.digest)).where(
             col(DiscoveryRun.run_date) >= today - timedelta(days=REMEMBERED_DAYS),
             col(DiscoveryRun.run_date) < today,
         )
     )
-    return [news for digest in digests if (news := (digest or {}).get("news"))]
+    return [(day, news) for day, digest in digests if (news := (digest or {}).get("news"))]
 
 
 def _links(news: dict[str, Any]) -> list[dict[str, Any]]:
-    """What was among the highlights: a headline that was only listed may grow into a story."""
+    """Every link that was on the page, those a later one of the same day replaced included."""
     single = [*news["talked_about"], *([news["worth_reading"]] if news["worth_reading"] else [])]
-    return [k for s in news["stories"] for k in s["links"]] + [entry["link"] for entry in single]
+    groups = [*news["stories"], *news["sections"]]
+    return [
+        *(k for group in groups for k in group["links"]),
+        *(entry["link"] for entry in single),
+        *news.get("replaced", []),
+    ]
+
+
+def _told(pages: list[dict[str, Any]]) -> list[str]:
+    stories = [s["headline"] for news in pages for s in news["stories"]]
+    return list(dict.fromkeys([*stories, *(k["title"] for news in pages for k in _links(news))]))

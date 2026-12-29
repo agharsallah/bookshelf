@@ -262,13 +262,16 @@ Older digests have none, and then show no parts.
 | Section | Sources (`SOURCES` in `infrastructure/newsfeeds.py`) |
 |---|---|
 | Discussions | Hacker News' front page, Lobsters, the posts passed on most at fosstodon.org (Mastodon) |
-| Tech news | Techmeme, TechCrunch, Ars Technica, The Verge, The New Stack, LWN, BleepingComputer |
-| AI | OpenAI, Google DeepMind, Google AI, Hugging Face, Latent Space |
-| Engineering | InfoQ, Simon Willison, GitHub, Stack Overflow, Cloudflare, AWS, Martin Fowler, Pragmatic Engineer; the article to read comes from here |
+| Tech news | Techmeme, TechCrunch, Ars Technica, The Verge, The Register, The New Stack, LWN, Phoronix; for security BleepingComputer, The Hacker News, Krebs |
+| AI | The Decoder, Wired, MIT Technology Review, OpenAI, Google DeepMind, Google AI, Google Research, Microsoft Research, NVIDIA, Hugging Face, Latent Space, Interconnects, Ahead of AI, Import AI |
+| Engineering blogs | Netflix, Meta, Stripe, GitHub, Cloudflare, AWS (news and architecture), Microsoft, Shopify, Airbnb, Pinterest, Spotify, Slack, Discord, Dropbox, DoorDash, Grab, Zalando, Canva, Figma, Jane Street, Fly.io, Tailscale, PlanetScale, Honeycomb |
+| Programming | InfoQ, Simon Willison, Stack Overflow, Martin Fowler, Pragmatic Engineer, ByteByteGo, Marc Brooker, Julia Evans, Dan Luu, Kubernetes, Go, Rust |
 
-All are free and need no key. News is read 2 to 4 days back, blogs that post less often 7. To follow
-another feed, add a line. X costs money for each post read, LinkedIn has no search of public posts and
-Reddit closed its feeds in November 2026, so their posts come in only when another source links to them.
+All are free and need no key. News is read 2 to 7 days back, blogs 21, because they post less often. The
+article to read comes from the last two sections. To follow another feed, add a line. Uber refuses the
+request; LinkedIn, Anthropic and Google Developers have no working feed (checked 29 December 2026). X costs
+money for each post read, LinkedIn has no search of public posts and Reddit closed its feeds in November
+2026, so their posts come in only when another source links to them.
 
 - **The model groups and chooses, Python counts.** `write-news` says which headlines tell one event. A story
   stays when two sources have it and its headlines share a page or words that say something
@@ -276,9 +279,12 @@ Reddit closed its feeds in November 2026, so their posts come in only when anoth
 - Stories keep the model's order, what matters most to someone who builds software first; the first three
   that hold are shown, and a further one becomes a headline.
 - A post is "talked about" from 100 points, any other link from 100 comments.
-- A section shows at most 10 headlines, 4 of one source, as their sources wrote them.
-- A highlight is left out for the next 7 days. A headline that was only listed is not listed again, but
-  may still grow into a story. Headlines of stories already told are given to the skill.
+- A section shows at most 10 headlines, 4 of one source, as their sources wrote them. Each source's best
+  comes before the second of any.
+- **Nothing twice.** Python leaves out every article of the last 30 days' pages, found by its address or a
+  title with nearly the same words, those of a page replaced the same day included. The skill gets the
+  titles of the last 7 days and leaves out other articles on the same event; only a story may bring one
+  back, when something happened since.
 - Only headlines and the feeds' summaries are read, never the articles; the page says so.
 - **The news alone**: "Get today's news" on today's digest queues `refresh_news`, which writes `digest.news`
   and nothing else. When it fails, the news that was there stays.

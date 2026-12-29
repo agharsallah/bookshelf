@@ -35,12 +35,13 @@ MASTODON_URL = "https://fosstodon.org/api/v1/trends/statuses"
 MAX_ITEMS = 12  # a source, newest first
 MAX_SUMMARY = 200
 MAX_POST = 280
-PARALLEL = 6  # sources read at once
+PARALLEL = 12  # sources read at once
 
 _PARSER = etree.XMLParser(resolve_entities=False, no_network=True, huge_tree=False, recover=True)
 _BYLINE = re.compile(r"\s+\([^()]*\)$")  # Techmeme: "Headline (Author/Publisher)"
 _FOOTER = re.compile(r"\s*The post .* appeared first on .*$")  # what WordPress adds to a summary
 _LINK = re.compile(r"https?://\S+")
+_FEEDS = ("rss", "feed", "RDF")
 _BLOCKS = ("p", "br", "div", "li", "blockquote", "h1", "h2", "h3", "h4")
 
 
@@ -144,7 +145,7 @@ def feed(url: str) -> Callable[[str, httpx.Client], list[NewsItem]]:
             root = etree.fromstring(get(client, url, {}, name=name), _PARSER)
         except (etree.XMLSyntaxError, ValueError):
             root = None
-        if root is None:
+        if root is None or etree.QName(root).localname not in _FEEDS:  # a page instead, say
             raise SourceError(f"{name} sent something that is not a feed.")
         entries = list(root.iter("{*}item", "{*}entry"))
         return [i for n in entries if (i := _entry(name, n))]
@@ -164,7 +165,7 @@ def lobsters(name: str, client: httpx.Client) -> list[NewsItem]:
 
 def _entry(name: str, node: etree._Element) -> NewsItem | None:
     title, _ = _plain(_child(node, "title"))
-    summary, links = _plain(_child(node, "description", "summary", "content"))
+    summary, links = _plain(_child(node, "description", "summary", "encoded", "content"))
     link = _child(node, "link") or next(
         (
             n.get("href") or ""
@@ -229,9 +230,12 @@ def _count(value: object) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
 
 
-def _weekly(name: str, url: str) -> Source:
-    """A blog that posts now and then; what was listed on an earlier day is not listed again."""
-    return Source(name, "Engineering", feed(url), days=7, readable=True)
+AI, COMPANIES, PROGRAMMING = "AI", "Engineering blogs", "Programming"
+
+
+def _blog(name: str, section: str, url: str) -> Source:
+    """It posts now and then, so it is read far back; what was shown once does not come back."""
+    return Source(name, section, feed(url), days=21, most=5, readable=section != AI)
 
 
 # To follow another feed, add a line. The sections are shown in this order.
@@ -243,20 +247,67 @@ SOURCES = (
     Source("TechCrunch", "Tech news", feed("https://techcrunch.com/feed/")),
     Source("Ars Technica", "Tech news", feed("https://feeds.arstechnica.com/arstechnica/index")),
     Source("The Verge", "Tech news", feed("https://www.theverge.com/rss/index.xml")),
+    Source("The Register", "Tech news", feed("https://www.theregister.com/headlines.atom")),
     Source("The New Stack", "Tech news", feed("https://thenewstack.io/feed/")),
     Source("LWN", "Tech news", feed("https://lwn.net/headlines/rss")),
+    Source("Phoronix", "Tech news", feed("https://www.phoronix.com/rss.php"), most=6),
     Source("BleepingComputer", "Tech news", feed("https://www.bleepingcomputer.com/feed/")),
-    Source("OpenAI", "AI", feed("https://openai.com/news/rss.xml"), days=7),
-    Source("Google DeepMind", "AI", feed("https://deepmind.google/blog/rss.xml"), days=7),
-    Source("Google AI", "AI", feed("https://blog.google/technology/ai/rss/"), days=7),
-    Source("Hugging Face", "AI", feed("https://huggingface.co/blog/feed.xml"), days=7),
-    Source("Latent Space", "AI", feed("https://www.latent.space/feed"), days=3),
-    Source("InfoQ", "Engineering", feed("https://feed.infoq.com/"), days=3, readable=True),
-    _weekly("Simon Willison", "https://simonwillison.net/atom/everything/"),
-    _weekly("GitHub", "https://github.blog/feed/"),
-    _weekly("Stack Overflow", "https://stackoverflow.blog/feed/"),
-    _weekly("Cloudflare", "https://blog.cloudflare.com/rss/"),
-    _weekly("AWS", "https://aws.amazon.com/blogs/aws/feed/"),
-    _weekly("Martin Fowler", "https://martinfowler.com/feed.atom"),
-    _weekly("Pragmatic Engineer", "https://newsletter.pragmaticengineer.com/feed"),
+    Source("The Hacker News", "Tech news", feed("https://feeds.feedburner.com/TheHackersNews")),
+    Source("Krebs on Security", "Tech news", feed("https://krebsonsecurity.com/feed/"), days=7),
+    Source("The Decoder", AI, feed("https://the-decoder.com/feed/")),
+    Source("Wired", AI, feed("https://www.wired.com/feed/tag/ai/latest/rss")),
+    Source("OpenAI", AI, feed("https://openai.com/news/rss.xml"), days=7),
+    Source("Google DeepMind", AI, feed("https://deepmind.google/blog/rss.xml"), days=7),
+    Source("Google AI", AI, feed("https://blog.google/technology/ai/rss/"), days=7),
+    Source("Hugging Face", AI, feed("https://huggingface.co/blog/feed.xml"), days=7),
+    Source("Latent Space", AI, feed("https://www.latent.space/feed"), days=3),
+    Source(
+        "MIT Technology Review",
+        AI,
+        feed("https://www.technologyreview.com/topic/artificial-intelligence/feed/"),
+        days=7,
+    ),
+    _blog("Google Research", AI, "https://research.google/blog/rss/"),
+    _blog("Microsoft Research", AI, "https://www.microsoft.com/en-us/research/feed/"),
+    _blog("NVIDIA", AI, "https://developer.nvidia.com/blog/feed"),
+    _blog("Interconnects", AI, "https://www.interconnects.ai/feed"),
+    _blog("Ahead of AI", AI, "https://magazine.sebastianraschka.com/feed"),
+    _blog("Import AI", AI, "https://importai.substack.com/feed"),
+    _blog("Netflix", COMPANIES, "https://netflixtechblog.com/feed"),
+    _blog("Meta", COMPANIES, "https://engineering.fb.com/feed/"),
+    _blog("Stripe", COMPANIES, "https://stripe.com/blog/feed.rss"),
+    _blog("GitHub", COMPANIES, "https://github.blog/feed/"),
+    _blog("Cloudflare", COMPANIES, "https://blog.cloudflare.com/rss/"),
+    _blog("AWS", COMPANIES, "https://aws.amazon.com/blogs/aws/feed/"),
+    _blog("AWS Architecture", COMPANIES, "https://aws.amazon.com/blogs/architecture/feed/"),
+    _blog("Microsoft", COMPANIES, "https://devblogs.microsoft.com/engineering-at-microsoft/feed/"),
+    _blog("Shopify", COMPANIES, "https://shopify.engineering/blog.atom"),
+    _blog("Airbnb", COMPANIES, "https://medium.com/feed/airbnb-engineering"),
+    _blog("Pinterest", COMPANIES, "https://medium.com/feed/pinterest-engineering"),
+    _blog("Spotify", COMPANIES, "https://engineering.atspotify.com/feed/"),
+    _blog("Slack", COMPANIES, "https://slack.engineering/feed/"),
+    _blog("Discord", COMPANIES, "https://discord.com/blog/rss.xml"),
+    _blog("Dropbox", COMPANIES, "https://dropbox.tech/feed"),
+    _blog("DoorDash", COMPANIES, "https://careersatdoordash.com/feed/"),
+    _blog("Grab", COMPANIES, "https://engineering.grab.com/feed.xml"),
+    _blog("Zalando", COMPANIES, "https://engineering.zalando.com/atom.xml"),
+    _blog("Canva", COMPANIES, "https://www.canva.dev/blog/engineering/feed.xml"),
+    _blog("Figma", COMPANIES, "https://www.figma.com/blog/feed/atom.xml"),
+    _blog("Jane Street", COMPANIES, "https://blog.janestreet.com/feed.xml"),
+    _blog("Fly.io", COMPANIES, "https://fly.io/blog/feed.xml"),
+    _blog("Tailscale", COMPANIES, "https://tailscale.com/blog/index.xml"),
+    _blog("PlanetScale", COMPANIES, "https://planetscale.com/blog/feed.atom"),
+    _blog("Honeycomb", COMPANIES, "https://www.honeycomb.io/rss/blog.xml"),
+    Source("InfoQ", PROGRAMMING, feed("https://feed.infoq.com/"), days=3, readable=True),
+    _blog("Simon Willison", PROGRAMMING, "https://simonwillison.net/atom/everything/"),
+    _blog("Stack Overflow", PROGRAMMING, "https://stackoverflow.blog/feed/"),
+    _blog("Martin Fowler", PROGRAMMING, "https://martinfowler.com/feed.atom"),
+    _blog("Pragmatic Engineer", PROGRAMMING, "https://newsletter.pragmaticengineer.com/feed"),
+    _blog("ByteByteGo", PROGRAMMING, "https://blog.bytebytego.com/feed"),
+    _blog("Marc Brooker", PROGRAMMING, "https://brooker.co.za/blog/rss.xml"),
+    _blog("Julia Evans", PROGRAMMING, "https://jvns.ca/atom.xml"),
+    _blog("Dan Luu", PROGRAMMING, "https://danluu.com/atom.xml"),
+    _blog("Kubernetes", PROGRAMMING, "https://kubernetes.io/feed.xml"),
+    _blog("Go", PROGRAMMING, "https://go.dev/blog/feed.atom"),
+    _blog("Rust", PROGRAMMING, "https://blog.rust-lang.org/feed.xml"),
 )
