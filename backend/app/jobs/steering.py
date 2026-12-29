@@ -49,6 +49,7 @@ PERSON_KINDS = (
     JobKind.EXPLAIN_PICK,
     JobKind.REFRESH_PICK,
     JobKind.GRADE_ANSWER,
+    JobKind.REFRESH_NEWS,
     JobKind.EXPLAIN_WORDS,
 )
 # `claim()`'s order: run-now first, then skips (they cost nothing and release barriers),

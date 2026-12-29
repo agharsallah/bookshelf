@@ -140,6 +140,11 @@
 }
 
 .foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  align-items: center;
+  justify-content: space-between;
   grid-column: 1 / -1;
 }
 

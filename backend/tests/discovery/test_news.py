@@ -1,20 +1,27 @@
 """The news page: what the feeds give, which stories hold, and that it never costs a digest."""
 
 import json
+import uuid
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 
 import httpx
 import pytest
 
-from app.discovery.application.news import write_news
+from app.discovery.application.news import ask, request_of, run_refresh, write_news
+from app.discovery.application.runs import local_today
 from app.discovery.domain.interests import DEFAULT_INTERESTS
 from app.discovery.domain.news import Likeness, NewsItem, one_a_page, unknown_numbers, url_key
 from app.discovery.infrastructure import newsfeeds
-from app.models.enums import DiscoveryStage
+from app.jobs.registry import JobContext, PermanentJobError, get_handler
+from app.models import Job
+from app.models.enums import DiscoveryStage, JobKind
+from app.pipeline.handlers import discovery as handlers
 from app.pipeline.runner import FakeRunner, UsageLimitError
 from app.schemas.discovery import DigestBody
+from app.services.errors import InvalidInputError
 from tests.discovery.factories import make_run
+from tests.discovery.test_discovery_api import AUTH
 from tests.discovery.test_write import GOOD, add_picks, digest, shown, write
 
 TODAY = date(2026, 12, 29)
@@ -322,6 +329,60 @@ def test_news_never_costs_the_papers_their_digest(session, answer):
     session.refresh(run)
     assert run.stage is DiscoveryStage.DONE
     assert run.digest["headline"] and run.digest["news"] is None
+
+
+# --- The news alone -----------------------------------------------------------------
+
+PAPERS = {"headline": "h", "intro": "i", "themes": [], "news": None}
+
+
+def test_the_news_alone_leaves_the_papers_as_they_are(session):
+    run = make_run(session, TODAY, digest=PAPERS)
+    result, _ = run_refresh(session, run, client=client(), runner=FakeRunner(reply()), now=NOW)
+    session.refresh(run)
+    assert result["stories"] == 1 and run.stage is DiscoveryStage.DONE
+    assert run.digest["news"]["stories"][0]["headline"] == "Galaxy is offline"
+    assert {**run.digest, "news": None} == PAPERS
+
+
+@pytest.mark.parametrize(
+    "nothing", [{"algolia": None, "techmeme": None, "simonwillison": None}, {}]
+)
+def test_news_that_cannot_be_written_keeps_the_old(session, nothing):
+    old = PAPERS | {"news": {"stories": []}}
+    run = make_run(session, TODAY, digest=old)
+    with pytest.raises(PermanentJobError):
+        run_refresh(session, run, client=client(**nothing), runner=FakeRunner("no", "no"), now=NOW)
+    session.refresh(run)
+    assert run.digest == old
+
+
+def test_only_todays_written_digest_can_ask_for_news(session):
+    run = make_run(session, local_today(), digest=PAPERS)
+    job = ask(session, run)
+    assert job.kind == JobKind.REFRESH_NEWS and ask(session, run).id == job.id
+    assert request_of(session, job).id == run.id
+    old = make_run(session, local_today() - timedelta(days=1), digest=PAPERS)
+    unwritten = make_run(session, local_today(), sequence=1, stage=DiscoveryStage.WRITE)
+    for other in (old, unwritten):
+        with pytest.raises(InvalidInputError):
+            ask(session, other)
+
+
+def test_the_button_queues_a_job_that_writes_the_news(session, request, monkeypatch):
+    run = make_run(session, local_today(), digest=PAPERS)
+    api = request.getfixturevalue("client")
+    response = api.post(f"/api/v1/discovery/runs/{run.id}/news", headers=AUTH)
+    assert response.status_code == 202 and response.json()["kind"] == "refresh_news"
+
+    fresh = httpx.Client(transport=httpx.MockTransport(relay()))
+    monkeypatch.setattr(handlers, "http_client", lambda: fresh)
+    written = reply([], headlines=["N1"])
+    monkeypatch.setattr(handlers, "default_runner", lambda: FakeRunner(written))
+    job = session.get(Job, uuid.UUID(response.json()["id"]))
+    get_handler(JobKind.REFRESH_NEWS)(JobContext(session=session, job=job))
+    session.refresh(run)
+    assert run.digest["news"]["sections"][0]["links"][0]["title"] == "A headline of today"
 
 
 def relay():

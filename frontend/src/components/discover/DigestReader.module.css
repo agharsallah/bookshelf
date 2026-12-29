@@ -28,7 +28,7 @@
   font-family: var(--font-ui);
 }
 
-.parts a {
+.parts > a {
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-3);
@@ -47,14 +47,39 @@
   letter-spacing: -0.01em;
 }
 
-.parts a:hover {
+.parts > a:hover {
   background: var(--paper-sunken);
 }
 
-.parts a[aria-current] {
+.parts > a[aria-current] {
   border-color: var(--rule-strong);
   background: var(--paper-raised);
   box-shadow: inset 0 -4px 0 var(--part);
+}
+
+.noNews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  align-items: center;
+  padding-inline: var(--space-4);
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius-m);
+}
+
+.refresh {
+  min-inline-size: 0;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.noNews .refresh {
+  flex: 1;
+}
+
+.refresh button {
+  padding-inline: 0;
+  text-align: start;
 }
 
 /* ── The index ── */
@@ -303,12 +328,18 @@
     padding-inline: var(--space-3);
   }
 
+  .noNews {
+    flex-flow: column;
+    align-items: start;
+    padding-block: var(--space-2);
+  }
+
   .parts {
     gap: var(--space-2);
     margin-block-end: var(--space-3);
   }
 
-  .parts a {
+  .parts > a {
     padding-inline: var(--space-3);
   }
 

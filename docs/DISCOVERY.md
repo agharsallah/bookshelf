@@ -130,6 +130,7 @@ All are utility skills on the CLI runner (D18).
 | `GET /discovery/runs?q=&limit=&offset=` | past runs, newest first; `q` searches headline, overview and paper titles |
 | `POST /discovery/runs` | start the day's run, or "Find more"; returns the live run when there is one (`202`) |
 | `GET /discovery/runs/{id}` | picks, shortlist, counts, source errors |
+| `POST /discovery/runs/{id}/news` | write only the news of today's digest (`202`, `refresh_news`) |
 | `GET /discovery/runs/{id}/progress` | state and activity only: what the page asks while a run is live |
 | `GET /discovery/proven?months=&topic=&limit=&offset=` | best of the last months, delivered ones marked |
 | `GET /discovery/saved?limit=&offset=` | papers you saved |
@@ -164,12 +165,12 @@ off for a process, the Interests page turns it off for good.
 ```
 backend/app/discovery/
   domain/          interests · paper · identity · eligibility · scoring · selection · explain · schedule
-                   explanation (what a made explanation must respect)
+                   explanation (what a made explanation must respect) · news · newspage (§14)
   application/     runs (lifecycle) · activity (progress) · profile · collect · pool · rank · triage · write · tune
                    views · library · proven · feedback · shelf (what the API calls)
                    explanations · cards · find (§11)
                    knowledge · connections · gaps · quiz · reports · refresh · met (§12) · news (§14)
-  infrastructure/  arxiv · huggingface · openalex · repository · fulltext
+  infrastructure/  arxiv · huggingface · openalex · repository · fulltext · newsfeeds
 backend/app/pipeline/handlers/discovery.py · app/jobs/discovery_schedule.py
 backend/app/api/routes/discovery.py · app/schemas/discovery.py · app/models/discovery.py
 skills/triage-papers · overview-paper · write-digest · tune-interests
@@ -279,5 +280,10 @@ Reddit closed its feeds in November 2026, so their posts come in only when anoth
 - A highlight is left out for the next 7 days. A headline that was only listed is not listed again, but
   may still grow into a story. Headlines of stories already told are given to the skill.
 - Only headlines and the feeds' summaries are read, never the articles; the page says so.
+- **The news alone**: "Get today's news" on today's digest queues `refresh_news`, which writes `digest.news`
+  and nothing else. When it fails, the news that was there stays.
+- **Layers**: `domain/news.py` (a headline, what makes two alike) and `domain/newspage.py` (what holds, and
+  where it goes) know no database, feed or model; `infrastructure/newsfeeds.py` reads the sources;
+  `application/news.py` ties them together.
 - **It never costs the papers their digest**: when the feeds, the model or a usage limit fail, the
   digest has no news. A source that did not answer is named under the highlights.

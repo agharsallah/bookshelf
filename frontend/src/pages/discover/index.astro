@@ -36,7 +36,7 @@ const isToday = run?.run_date === localDate();
     !loaded.ok ? (
       <Problem title="The digest could not be loaded." problem={loaded.problem} />
     ) : run ? (
-      <DigestReader client:load run={run} question={data?.question ?? null} words={paperWords(run.picks.map((p) => p.paper), words)}>
+      <DigestReader client:load run={run} freshNews={isToday} question={data?.question ?? null} words={paperWords(run.picks.map((p) => p.paper), words)}>
         <div class="notes">
           {aims?.goals.length === 0 && (
             <p>

@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 import { browserApi } from '../../lib/api/client';
-import type { DigestQuestion, RunDetail } from '../../lib/api/types/discover';
+import type { DigestNews, DigestQuestion, RunDetail } from '../../lib/api/types/discover';
 import type { MarkedWord } from '../../lib/api/types/glossary';
 import type { DiscoverApi } from '../../lib/discover/api';
 import { paperAnchor, pickItems } from '../../lib/discover/card';
@@ -19,6 +19,7 @@ import { DigestFront } from './DigestFront';
 import { DigestParts, NewsIndex, PapersIndex, type PageLink } from './DigestIndex';
 import styles from './DigestReader.module.css';
 import { NewsPage } from './NewsPage';
+import { NewsRefresh } from './NewsRefresh';
 import { NewsSectionPage } from './NewsSectionPage';
 import { PaperSheet } from './PaperSheet';
 
@@ -27,6 +28,8 @@ export interface DigestReaderProps {
   question?: DigestQuestion | null;
   /** This digest is a record: dismissed papers stay in full. */
   keepDismissed?: boolean;
+  /** Its news can be written now, or again: it is today's digest. */
+  freshNews?: boolean;
   /** The glossary's words these papers use. */
   words?: readonly MarkedWord[];
   api?: DiscoverApi;
@@ -52,12 +55,14 @@ function useOpened(runId: string, current: string | null) {
   return opened;
 }
 
-export function DigestReader({ run, question = null, keepDismissed = false, words, api = browserApi, children }: DigestReaderProps) {
+export function DigestReader({ run, question = null, keepDismissed = false, freshNews = false, words, api = browserApi, children }: DigestReaderProps) {
   const groups = useMemo(() => themeGroups(pickItems(run.picks), run.digest?.themes ?? []), [run]);
   const items = groups.flatMap((g) => g.items);
   const scale = scoreScale(items.map((i) => i.scoreParts));
   const hash = useSyncExternalStore(onHash, () => location.hash, () => '');
-  const news = run.digest?.news ?? null;
+  const [written, setWritten] = useState<DigestNews | null>(null);
+  const news = written ?? run.digest?.news ?? null;
+  const refresh = (label: string) => <NewsRefresh runId={run.id} label={label} api={api} onNews={setWritten} />;
   const parts = digestParts(items, news);
   const { part, page } = placeOfHash(hash, parts);
   const pages = parts[part];
@@ -119,14 +124,22 @@ export function DigestReader({ run, question = null, keepDismissed = false, word
 
   return (
     <div ref={top} className={styles.reader} data-part={part}>
-      {news ? <DigestParts part={part} papers={items.length} news={news} link={link} /> : null}
+      {news || (freshNews && run.digest) ? (
+        <DigestParts part={part} papers={items.length} news={news} link={link}>
+          {refresh('Get today’s news')}
+        </DigestParts>
+      ) : null}
       {news && part === 'news' ? <NewsIndex ref={tabs} news={news} link={link} /> : <PapersIndex ref={tabs} groups={groups} total={items.length} opened={opened} dismissed={dismissed} link={link} />}
 
       <div className={styles.desk}>
         <DigestFront id={FRONT_PAGE} hidden={page !== FRONT_PAGE} digest={run.digest} groups={groups} question={question} link={link} api={api}>
           {children}
         </DigestFront>
-        {news ? <NewsPage id={NEWS_PAGE} hidden={page !== NEWS_PAGE} news={news} /> : null}
+        {news ? (
+          <NewsPage id={NEWS_PAGE} hidden={page !== NEWS_PAGE} news={news}>
+            {freshNews ? refresh('Get the latest news') : null}
+          </NewsPage>
+        ) : null}
         {news?.sections.map((section) => {
           const id = sectionAnchor(section.name);
           return <NewsSectionPage key={id} id={id} hidden={page !== id} section={section} />;

@@ -98,6 +98,7 @@ PYTHON_JOBS = {
     JobKind.EXPLAIN_PICK,
     JobKind.REFRESH_PICK,
     JobKind.GRADE_ANSWER,
+    JobKind.REFRESH_NEWS,
     # The glossary (docs/GLOSSARY.md): runs explain-words inline.
     JobKind.EXPLAIN_WORDS,
 }

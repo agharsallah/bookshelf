@@ -1,5 +1,5 @@
 /** The two parts of a digest, and the index beside each: every page has a tab. */
-import type { MouseEvent, Ref } from 'react';
+import type { MouseEvent, ReactNode, Ref } from 'react';
 import type { DigestNews } from '../../lib/api/types/discover';
 import { paperAnchor } from '../../lib/discover/card';
 import { plural } from '../../lib/discover/format';
@@ -8,11 +8,12 @@ import styles from './DigestReader.module.css';
 
 export type PageLink = (to: string) => { href: string; 'aria-current': 'true' | undefined; onClick: (event: MouseEvent) => void };
 
-export function DigestParts({ part, papers, news, link }: { part: Part; papers: number; news: DigestNews; link: PageLink }) {
-  const headlines = news.sections.reduce((n, s) => n + s.links.length, 0);
+/** `children` stand where the news would be when there is none. */
+export function DigestParts({ part, papers, news, link, children }: { part: Part; papers: number; news: DigestNews | null; link: PageLink; children?: ReactNode }) {
+  const headlines = news?.sections.reduce((n, s) => n + s.links.length, 0) ?? 0;
   const parts = [
     { key: 'papers', name: 'Papers', page: FRONT_PAGE, note: `${plural(papers, 'paper')} picked for you` },
-    { key: 'news', name: 'News', page: NEWS_PAGE, note: headlines > 0 ? `${plural(headlines, 'headline')} on software and AI` : 'Software and AI' },
+    ...(news ? [{ key: 'news', name: 'News', page: NEWS_PAGE, note: headlines > 0 ? `${plural(headlines, 'headline')} on software and AI` : 'Software and AI' }] : []),
   ];
   return (
     <nav className={styles.parts} aria-label="Parts of this digest">
@@ -22,6 +23,12 @@ export function DigestParts({ part, papers, news, link }: { part: Part; papers: 
           <span>{note}</span>
         </a>
       ))}
+      {news ? null : (
+        <div className={styles.noNews}>
+          <strong>News</strong>
+          {children}
+        </div>
+      )}
     </nav>
   );
 }

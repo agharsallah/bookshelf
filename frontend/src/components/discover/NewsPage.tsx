@@ -2,6 +2,7 @@
  * The first page of the news: what several sources report, what people are talking about, and
  * one article to read. Sentences are ours; every entry links to where it was told.
  */
+import type { ReactNode } from 'react';
 import type { DigestNews } from '../../lib/api/types/discover';
 import { joined } from '../../lib/discover/news';
 import { Out, Where } from './NewsLinks';
@@ -11,9 +12,11 @@ export interface NewsPageProps {
   id: string;
   hidden: boolean;
   news: DigestNews;
+  /** A way to write it again. */
+  children?: ReactNode;
 }
 
-export function NewsPage({ id, hidden, news }: NewsPageProps) {
+export function NewsPage({ id, hidden, news, children }: NewsPageProps) {
   const { stories, talked_about: talked, worth_reading: read, missing } = news;
   return (
     <section id={id} className={styles.news} aria-label="News highlights" hidden={hidden}>
@@ -64,10 +67,13 @@ export function NewsPage({ id, hidden, news }: NewsPageProps) {
           </section>
         ) : null}
       </div>
-      <p className={styles.foot}>
-        Written from headlines and summaries, not the full articles.
-        {missing.length > 0 ? ` ${joined(missing)} could not be read.` : ''}
-      </p>
+      <div className={styles.foot}>
+        <p>
+          Written from headlines and summaries, not the full articles.
+          {missing.length > 0 ? ` ${joined(missing)} could not be read.` : ''}
+        </p>
+        {children}
+      </div>
     </section>
   );
 }

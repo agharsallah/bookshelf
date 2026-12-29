@@ -13,7 +13,7 @@ const first: DiscoveryPaper = paper({ id: 'a', title: 'First paper', overview: o
 const second: DiscoveryPaper = paper({ id: 'b', title: 'Second paper' });
 const digest = { headline: 'Agents check themselves', intro: 'Two papers.', primer: null, themes: [{ title: 'Checking', text: 'Both check.', paper_ids: ['a', 'b'] }], news: null };
 
-function show(routes: Parameters<typeof fakeApi>[0] = {}, { told = null, ...props }: { keepDismissed?: boolean; told?: DigestNews | null } = {}) {
+function show(routes: Parameters<typeof fakeApi>[0] = {}, { told = null, ...props }: { keepDismissed?: boolean; freshNews?: boolean; told?: DigestNews | null } = {}) {
   const { api, calls } = fakeApi(routes);
   render(<DigestReader run={{ id: 'r1', digest: { ...digest, news: told }, picks: [pick({ paper: first }), pick({ position: 1, track: 'proven', paper: second })] }} question={question()} api={api} {...props} />);
   return calls;
@@ -160,5 +160,31 @@ describe('a sheet', () => {
     await act(async () => emit(job({ id: 'j9', kind: 'explain_pick', state: 'done', result: { explanation_id: 'x1' } })));
     await userEvent.click(index().getByRole('link', { name: /First paper/ }));
     expect(await screen.findByRole('heading', { name: 'Two looks' })).toBeTruthy();
+  });
+});
+
+describe('the news alone', () => {
+  const written = { 'POST discovery/runs/r1/news': () => job({ id: 'n1', kind: 'refresh_news', state: 'queued' }), 'GET discovery/runs/r1': () => ({ digest: { ...digest, news: news() } }) };
+
+  it('is written for a digest without it, and then opens beside the papers', async () => {
+    show(written, { freshNews: true });
+    await userEvent.click(screen.getByRole('button', { name: 'Get today’s news' }));
+    emit(job({ id: 'n1', kind: 'refresh_news', state: 'done' }));
+    await userEvent.click(await screen.findByRole('link', { name: /^News/ }));
+    expect(screen.getByRole('region', { name: 'Top stories' })).toBeTruthy();
+  });
+
+  it('says why it could not be written, and can be asked again', async () => {
+    show(written, { freshNews: true, told: news() });
+    await userEvent.click(screen.getByRole('link', { name: /^News/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Get the latest news' }));
+    emit(job({ id: 'n1', kind: 'refresh_news', state: 'failed', error: 'The sources gave nothing new to tell.' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('nothing new');
+    expect(screen.getByRole('button', { name: 'Get the latest news' })).toBeTruthy();
+  });
+
+  it('is not offered for an older digest', () => {
+    show();
+    expect(screen.queryByRole('button', { name: 'Get today’s news' })).toBeNull();
   });
 });

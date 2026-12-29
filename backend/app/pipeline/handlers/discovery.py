@@ -8,6 +8,7 @@ explanations you ask for.
     explain_pick       payload.{paper_id, kind, question} → app.discovery.application.explanations
     refresh_pick       payload.{paper_id, part} → app.discovery.application.refresh
     grade_answer       payload.answer_id → app.discovery.application.quiz
+    refresh_news       payload.run_id → app.discovery.application.news
 
 A stage commits its work together with the move to the next stage, so a retry repeats only
 what was not stored. HTTP goes through `app.papers.http.http_client()`.
@@ -18,6 +19,7 @@ import uuid
 from app.discovery.application import (
     collect,
     explanations,
+    news,
     quiz,
     rank,
     refresh,
@@ -114,4 +116,13 @@ def run_grade_answer(ctx: JobContext) -> HandlerResult:
         raise PermanentJobError("grade_answer needs the answer's id.") from exc
     runner = recorded(default_runner(), ctx.job, skill=quiz.SKILL_NAME)
     result, tokens = quiz.run_grade(ctx.session, answer_id, runner=runner)
+    return HandlerResult(result=result, cost_tokens=tokens)
+
+
+@handler(JobKind.REFRESH_NEWS)
+def run_refresh_news(ctx: JobContext) -> HandlerResult:
+    run = news.request_of(ctx.session, ctx.job)
+    runner = recorded(default_runner(), ctx.job, skill=news.SKILL)
+    with http_client() as client:
+        result, tokens = news.run_refresh(ctx.session, run, client=client, runner=runner)
     return HandlerResult(result=result, cost_tokens=tokens)

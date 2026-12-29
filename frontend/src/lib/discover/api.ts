@@ -50,6 +50,11 @@ export function startRun(api: Pick<ApiClient, 'post'>): Promise<RunProgress> {
   return api.post<RunProgress>('discovery/runs');
 }
 
+/** Queue only the news of today's digest: its `refresh_news` job, or the live one. */
+export function refreshNews(api: Pick<ApiClient, 'post'>, id: string): Promise<JobPublic> {
+  return api.post<JobPublic>(`discovery/runs/${encodeURIComponent(id)}/news`);
+}
+
 export function listProven(api: Reader, query: Paging & { months: number; topic?: string }): Promise<Page<ProvenPaper>> {
   return api.get<Page<ProvenPaper>>('discovery/proven', { query: { ...query } });
 }

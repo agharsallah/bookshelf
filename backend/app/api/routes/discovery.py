@@ -13,7 +13,7 @@ from pydantic import AfterValidator
 from app.api.deps import LimitDep, OffsetDep, SessionDep
 from app.api.encoded import kept
 from app.core.security import require_api_key
-from app.discovery.application import feedback, library
+from app.discovery.application import feedback, library, news
 from app.discovery.application.profile import get_profile, save_interests, update_interests
 from app.discovery.application.runs import start_run
 from app.discovery.application.shelf import deep_read
@@ -84,6 +84,19 @@ def get_run(run_id: uuid.UUID, session: SessionDep) -> RunDetail:
 )
 def get_progress(run_id: uuid.UUID, session: SessionDep) -> RunProgress:
     return progress(session, library.get_run(session, run_id))
+
+
+@router.post(
+    "/runs/{run_id}/news",
+    response_model=JobPublic,
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=KEY,
+    summary="Write only the news of today's digest",
+    description="Queues `refresh_news`. The papers stay as they are; news it already has is "
+    "replaced when the new page is ready.",
+)
+def refresh_news(run_id: uuid.UUID, session: SessionDep) -> JobPublic:
+    return JobPublic.model_validate(news.ask(session, library.get_run(session, run_id)))
 
 
 @router.get(
