@@ -1083,6 +1083,9 @@ collection to fetch *evidence* for the chosen scopes. Answers are assembled from
 distillation prose plus a handful of cited source passages — far less context, far better
 answers than top-k over raw chunks.
 
+A book with no distillation (added as it is, or not distilled yet) is not in the first collection,
+so its best **blocks** are searched beside it and the reranker orders both.
+
 ### Qdrant layout
 
 Three collections. Named vectors must be declared at creation time — changing them later means a

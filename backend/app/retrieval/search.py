@@ -2,7 +2,8 @@
 
 * **Addressed** — a tree fetch: the node plus its approved artifacts. No vectors.
 * **Lexical** — Postgres full-text (`lexical`).
-* **Discovery / Synthesis** — the two vector tiers (`hybrid`), then one cross-encoder pass
+* **Discovery / Synthesis** — the two vector tiers (`hybrid`), beside them the blocks of the
+  books that have no distillation (added as they are), then one cross-encoder pass
   over the merged candidate set ("reranking sits above both tiers", §10). Synthesis is
   restricted to the documents the query names when it names two or more, and adds the
   idea graph's concept relations between the result documents (`relations`).
@@ -34,7 +35,7 @@ from app.retrieval.collections import (
     open_client,
 )
 from app.retrieval.embedding import Embedder
-from app.retrieval.points import flatten_body
+from app.retrieval.points import flatten_body, undistilled_documents
 from app.retrieval.refs import document_ref, load_refs, snippet
 from app.retrieval.router import QueryRouter, Route, is_lexical
 from app.schemas.search import (
@@ -160,6 +161,27 @@ def _hit(candidate: hybrid.Candidate, score: float) -> SearchHit:
     )
 
 
+def _undistilled(
+    session: Session,
+    client: QdrantClient,
+    vectors: hybrid.QueryVectors,
+    filters: SearchFilters,
+    *,
+    groups: int,
+) -> list[hybrid.Candidate]:
+    """The best blocks of the books with no distillation, which tier 1 cannot find. None when
+    the caller asked for types of distillation."""
+    if filters.types:
+        return []
+    ids = undistilled_documents(session)
+    if filters.document_ids:
+        ids = [i for i in ids if i in set(filters.document_ids)]
+    if not ids:
+        return []
+    only = filters.model_copy(update={"document_ids": ids})
+    return hybrid.block_groups(client, vectors, only, groups=groups)[0]
+
+
 def _vector(
     session: Session,
     request: SearchRequest,
@@ -176,6 +198,7 @@ def _vector(
     if distillations:
         scopes = hybrid.scopes_of(distillations)
         evidence, _ = hybrid.evidence_blocks(client, vectors, scopes, filters.tags)
+        evidence += _undistilled(session, client, vectors, filters, groups=groups)
     else:  # nothing distilled (yet): search the blocks directly
         evidence, _ = hybrid.block_groups(client, vectors, filters, groups=groups)
     candidates = distillations + evidence
@@ -192,7 +215,7 @@ def _vector(
         SearchGroup(document=refs[doc_id], hits=hits)
         for doc_id, hits in by_document.items()
         if doc_id in refs
-    ]
+    ][:groups]
 
 
 def _vector_search(

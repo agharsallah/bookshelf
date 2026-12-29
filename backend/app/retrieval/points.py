@@ -190,6 +190,19 @@ def approved_artifacts(session: Session, document_id: uuid.UUID) -> list[Artifac
     return list(latest.values())
 
 
+def undistilled_documents(session: Session) -> list[uuid.UUID]:
+    """The documents with nothing in `distillations`: books added as they are, or not yet
+    distilled. Search has only their blocks to find them by."""
+    distilled = select(Artifact.document_id).where(
+        Artifact.review == Review.APPROVED, col(Artifact.type).in_(list(INDEXED_TYPES))
+    )
+    return list(
+        session.exec(
+            select(Document.id).where(not_archived(), col(Document.id).not_in(distilled))
+        ).all()
+    )
+
+
 def level_of(tree: Tree, anchor: str | None, note_id: uuid.UUID | None) -> str:
     """`document`, a container kind (`part`/`chapter`/`section`), `block`, or `note`."""
     if note_id is not None:

@@ -8,11 +8,14 @@ from qdrant_client import QdrantClient
 from sqlmodel import Session
 
 from app.core.config import get_settings
-from app.models.enums import ArtifactType
+from app.models import Document
+from app.models.enums import ArtifactType, NodeKind
 from app.retrieval import search
 from app.retrieval.embedding import FakeEmbedder
+from app.retrieval.indexing import index_document
 from app.retrieval.router import QueryRouter
 from app.schemas.search import SearchFilters, SearchRequest, SearchResponse
+from tests.api.factories import make_document, make_node
 from tests.retrieval.conftest import Shelf
 
 
@@ -101,6 +104,44 @@ def test_without_matching_distillations_blocks_are_searched_directly(
 
     assert ("meadows-systems", "block", "ch01/s01/p002") in _hits(response)
     assert all(kind == "block" for _, kind, _ in _hits(response))
+
+
+def _add_undistilled(session: Session, embedder: FakeEmbedder, client: QdrantClient) -> Document:
+    book = make_document(session, slug="team-topologies", title="Team Topologies", tags=["teams"])
+    chapter = make_node(session, book, "ch01", NodeKind.CHAPTER, ordinal=1, heading="Teams")
+    text = "Feedback loops between teams lower cognitive load."
+    make_node(session, book, "ch01/p001", NodeKind.PARAGRAPH, parent=chapter, ordinal=1, text=text)
+    index_document(session, book, embedder=embedder, client=client)
+    return book
+
+
+def test_a_book_with_no_distillation_is_found_beside_distilled_ones(
+    session: Session, indexed: Shelf, embedder: FakeEmbedder, qdrant: QdrantClient
+) -> None:
+    _add_undistilled(session, embedder, qdrant)
+
+    response = _search(session, embedder, "feedback loops cognitive load")
+
+    assert _hits(response)[0] == ("team-topologies", "block", "ch01/p001")
+    assert "meadows-systems" in {g.document.slug for g in response.groups}
+
+
+def test_undistilled_books_respect_the_limit_and_the_filters(
+    session: Session, indexed: Shelf, embedder: FakeEmbedder, qdrant: QdrantClient
+) -> None:
+    _add_undistilled(session, embedder, qdrant)
+    query = "feedback loops cognitive load"
+
+    def slugs(**request: Any) -> list[str]:
+        return [g.document.slug for g in _search(session, embedder, query, **request).groups]
+
+    assert slugs(limit=1) == ["team-topologies"]
+    assert slugs(filters=SearchFilters(tags=["systems"])) == ["meadows-systems"]
+    assert slugs(filters=SearchFilters(document_ids=[indexed.senge.id])) == [
+        "senge-fifth-discipline"
+    ]
+    distilled = SearchFilters(types=[ArtifactType.CHAPTER_DISTILLATION])
+    assert "team-topologies" not in slugs(filters=distilled)
 
 
 def test_synthesis_returns_every_named_book(
