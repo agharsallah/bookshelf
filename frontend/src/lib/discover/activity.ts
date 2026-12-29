@@ -17,6 +17,7 @@ const STEPS: Record<ActivityKey, { text: string; unit?: string }> = {
   reading: { text: 'Reading the chosen papers in full', unit: 'papers' },
   connecting: { text: 'Comparing them with what you know', unit: 'papers' },
   digest: { text: 'Writing the digest' },
+  news: { text: 'Reading the industry news' },
 };
 
 export interface StepView {

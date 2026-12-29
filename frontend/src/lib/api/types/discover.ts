@@ -168,12 +168,54 @@ export interface RunCounts {
   rejected: Record<string, number>;
 }
 
+/** A headline and where it leads. */
+export interface NewsLink {
+  /** The feed it came from. */
+  source: string;
+  /** The website it leads to. */
+  site: string;
+  title: string;
+  url: string;
+  summary: string;
+  /** On Hacker News. */
+  discussion_url: string | null;
+  points: number | null;
+  comments: number | null;
+}
+
+/** An event that several sources report. */
+export interface NewsStory {
+  headline: string;
+  text: string;
+  sources: string[];
+  links: NewsLink[];
+}
+
+export interface NewsEntry {
+  text: string;
+  link: NewsLink;
+}
+
+export interface DigestNews {
+  /** The most repeated first. */
+  stories: NewsStory[];
+  talked_about: NewsEntry[];
+  worth_reading: NewsEntry | null;
+  /** The headlines that matter to you. */
+  sections: { name: string; links: NewsLink[] }[];
+  /** Sources that did not answer. */
+  missing: string[];
+  read_at: string;
+}
+
 export interface DigestBody {
   headline: string;
   intro: string;
   /** The one idea to know before reading; null when none is needed. */
   primer: { concept: string; text: string } | null;
   themes: { title: string; text: string; paper_ids: string[] }[];
+  /** null when there was none, and on digests written before there was any. */
+  news: DigestNews | null;
 }
 
 export interface RunSummary {
@@ -205,7 +247,8 @@ export type ActivityKey =
   | 'choosing'
   | 'reading'
   | 'connecting'
-  | 'digest';
+  | 'digest'
+  | 'news';
 
 export interface RunActivity {
   step: {

@@ -2,7 +2,7 @@
  * A digest as something you leaf through: the order its papers are read in, which sheet an
  * address points at, and which papers this browser has opened.
  */
-import type { DigestBody } from '../api/types/discover';
+import type { DigestBody, DigestNews } from '../api/types/discover';
 import { paperAnchor, type CardItem } from './card';
 
 export interface ThemeGroup {
@@ -37,9 +37,29 @@ export function themeGroups(items: readonly CardItem[], themes: DigestBody['them
   return groups.filter((g) => g.items.length + g.also.length > 0);
 }
 
-/** The paper a `#paper-…` address names, or null for the front page. */
-export function paperOfHash(hash: string, items: readonly CardItem[]): string | null {
-  return items.find((i) => `#${paperAnchor(i.paper.id)}` === hash)?.paper.id ?? null;
+export const FRONT_PAGE = 'digest-front';
+export const NEWS_PAGE = 'news';
+
+/** The address of one section of the news. */
+export const sectionAnchor = (name: string): string => `news-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
+export type Part = 'papers' | 'news';
+
+/** The two parts of a digest, each with its pages in the order they are turned. */
+export function digestParts(items: readonly CardItem[], news: DigestNews | null): Record<Part, string[]> {
+  return {
+    papers: [FRONT_PAGE, ...items.map((i) => paperAnchor(i.paper.id))],
+    news: news ? [NEWS_PAGE, ...news.sections.map((s) => sectionAnchor(s.name))] : [],
+  };
+}
+
+/** The part and page a `#…` address names, or the front page. */
+export function placeOfHash(hash: string, parts: Record<Part, readonly string[]>): { part: Part; page: string } {
+  for (const part of ['papers', 'news'] as const) {
+    const page = parts[part].find((p) => `#${p}` === hash);
+    if (page) return { part, page };
+  }
+  return { part: 'papers', page: FRONT_PAGE };
 }
 
 const OPENED_KEY = 'bookshelf:digest-opened';

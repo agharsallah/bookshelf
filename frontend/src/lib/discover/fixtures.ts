@@ -1,5 +1,5 @@
 /** Test data for Discover: one paper, its pick, a run and the interests, each overridable. */
-import type { DigestQuestion, DiscoveryPaper, GivenAnswer, Interests, PaperConnections, PaperOverview, Pick, RunActivity, RunProgress } from '../api/types/discover';
+import type { DigestNews, DigestQuestion, DiscoveryPaper, GivenAnswer, Interests, NewsLink, PaperConnections, PaperOverview, Pick, RunActivity, RunProgress } from '../api/types/discover';
 import type { JobPublic } from '../api/types/jobs';
 
 export const paper = (over: Partial<DiscoveryPaper> = {}): DiscoveryPaper => ({
@@ -57,6 +57,38 @@ export const connections = (over: Partial<PaperConnections> = {}): PaperConnecti
     },
   ],
   try_this: { goal: 'Ship the review agent', text: 'Add one checking step before it posts.' },
+  ...over,
+});
+
+export const newsLink = (over: Partial<NewsLink> = {}): NewsLink => ({
+  source: 'Hacker News',
+  site: 'status.ansible.example',
+  title: 'Galaxy is down',
+  url: 'https://status.ansible.example/',
+  summary: '',
+  discussion_url: 'https://news.ycombinator.com/item?id=2',
+  points: 206,
+  comments: 84,
+  ...over,
+});
+
+export const news = (over: Partial<DigestNews> = {}): DigestNews => ({
+  stories: [
+    {
+      headline: 'Ansible Galaxy is offline after a breach',
+      text: 'An attacker got in.',
+      sources: ['Hacker News', 'Techmeme'],
+      links: [newsLink(), newsLink({ source: 'Techmeme', site: 'lava.example', url: 'https://lava.example/a', discussion_url: null, points: null, comments: null })],
+    },
+  ],
+  talked_about: [{ text: 'A post says reviews by agents are slow.', link: newsLink({ site: 'x.com', url: 'https://x.com/a/status/1', points: 828, comments: 1 }) }],
+  worth_reading: { text: 'How to publish repositories.', link: newsLink({ source: 'Simon Willison', site: 'simonwillison.net', title: 'Publishing Git repos', url: 'https://simonwillison.net/git' }) },
+  sections: [
+    { name: 'Discussions', links: [newsLink()] },
+    { name: 'Engineering', links: [newsLink({ source: 'InfoQ', site: 'infoq.com', title: 'Types and agents', url: 'https://infoq.com/types', summary: 'A study.', discussion_url: null, comments: null })] },
+  ],
+  missing: [],
+  read_at: '2026-12-29T08:00:00Z',
   ...over,
 });
 

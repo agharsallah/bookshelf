@@ -1,0 +1,158 @@
+/* The news part of a digest. Its color is the ink (accent); the papers keep the highlighter. */
+
+.news,
+.section {
+  flex: 1;
+  min-inline-size: 0;
+  scroll-margin-block-start: 14rem;
+}
+
+.news {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: var(--space-5) var(--space-6);
+}
+
+.news[hidden],
+.section[hidden] {
+  display: none;
+}
+
+.news h2,
+.section h2 {
+  font-family: var(--font-read);
+  font-weight: 520;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.main > h2,
+.section h2 {
+  font-size: clamp(var(--text-lg), 3vw, 2.25rem);
+}
+
+.aside h2 {
+  font-size: var(--text-md);
+}
+
+.hint,
+.seen,
+.foot,
+.where {
+  color: var(--ink-3);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+}
+
+.stories,
+.headlines {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  margin: 0;
+  margin-block-start: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.stories li,
+.headlines li {
+  display: grid;
+  gap: var(--space-1);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--rule);
+}
+
+.stories h3 {
+  overflow-wrap: anywhere;
+  font-family: var(--font-read);
+  font-size: var(--text-md);
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.text,
+.summary {
+  color: var(--ink-2);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.seen {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.links,
+.where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+.aside {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.aside > section {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-m);
+  background: var(--paper-sunken);
+}
+
+.entry {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.entry h3,
+.headlines h3 {
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+/* Two columns fill the sheet, so a source stays on one screen. */
+.headlines {
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+
+.headlines li {
+  align-content: start;
+}
+
+.summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.foot {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 60rem) {
+  .news,
+  .section {
+    scroll-margin-block-start: 19rem;
+  }
+}
+
+@media (max-width: 64rem) {
+  .news {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+}

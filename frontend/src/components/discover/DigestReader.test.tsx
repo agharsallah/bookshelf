@@ -1,8 +1,8 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DiscoveryPaper } from '../../lib/api/types/discover';
-import { connections, job, overview, paper, pick, question } from '../../lib/discover/fixtures';
+import type { DigestNews, DiscoveryPaper } from '../../lib/api/types/discover';
+import { connections, job, news, overview, paper, pick, question } from '../../lib/discover/fixtures';
 import { fakeApi } from '../review/testing/fakeApi';
 import { emit, resetStream } from './testing';
 
@@ -11,11 +11,11 @@ const { DigestReader } = await import('./DigestReader');
 
 const first: DiscoveryPaper = paper({ id: 'a', title: 'First paper', overview: overview(), connections: connections() });
 const second: DiscoveryPaper = paper({ id: 'b', title: 'Second paper' });
-const digest = { headline: 'Agents check themselves', intro: 'Two papers.', primer: null, themes: [{ title: 'Checking', text: 'Both check.', paper_ids: ['a', 'b'] }] };
+const digest = { headline: 'Agents check themselves', intro: 'Two papers.', primer: null, themes: [{ title: 'Checking', text: 'Both check.', paper_ids: ['a', 'b'] }], news: null };
 
-function show(routes: Parameters<typeof fakeApi>[0] = {}, props: { keepDismissed?: boolean } = {}) {
+function show(routes: Parameters<typeof fakeApi>[0] = {}, { told = null, ...props }: { keepDismissed?: boolean; told?: DigestNews | null } = {}) {
   const { api, calls } = fakeApi(routes);
-  render(<DigestReader run={{ id: 'r1', digest, picks: [pick({ paper: first }), pick({ position: 1, track: 'proven', paper: second })] }} question={question()} api={api} {...props} />);
+  render(<DigestReader run={{ id: 'r1', digest: { ...digest, news: told }, picks: [pick({ paper: first }), pick({ position: 1, track: 'proven', paper: second })] }} question={question()} api={api} {...props} />);
   return calls;
 }
 const sheet = () => screen.getByRole('article');
@@ -75,6 +75,54 @@ describe('leafing through a digest', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(index().queryByRole('link', { name: /dismissed/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Dismiss' })).toBeTruthy();
+  });
+});
+
+describe('the news', () => {
+  const parts = () => within(screen.getByRole('navigation', { name: 'Parts of this digest' }));
+
+  it('is a part of its own, with its own index, apart from the papers', async () => {
+    show({}, { told: news({ missing: ['TechCrunch'] }) });
+    expect(screen.queryByRole('region', { name: 'News highlights' })).toBeNull();
+    await userEvent.click(parts().getByRole('link', { name: /News/ }));
+    expect(location.hash).toBe('#news');
+    expect(screen.queryByRole('navigation', { name: 'In this digest' })).toBeNull();
+    expect(screen.queryByRole('article')).toBeNull();
+    const page = within(screen.getByRole('region', { name: 'News highlights' }));
+    expect(page.getByText('Seen on Hacker News and Techmeme')).toBeTruthy();
+    expect(page.getByRole('link', { name: 'Read on lava.example' }).getAttribute('href')).toBe('https://lava.example/a');
+    expect(page.getByRole('link', { name: 'Publishing Git repos' })).toBeTruthy();
+    expect(page.getByText(/TechCrunch could not be read/)).toBeTruthy();
+    await userEvent.click(parts().getByRole('link', { name: /Papers/ }));
+    expect(screen.getByRole('heading', { name: 'Agents check themselves' })).toBeTruthy();
+  });
+
+  it('is turned section by section, and ends where it began', async () => {
+    history.replaceState(null, '', '/discover#news');
+    show({}, { told: news() });
+    await userEvent.keyboard('{ArrowRight}');
+    expect(location.hash).toBe('#news-discussions');
+    await userEvent.click(screen.getByRole('button', { name: /Next: Engineering/ }));
+    const page = within(screen.getByRole('region', { name: 'Engineering' }));
+    expect(page.getByRole('link', { name: 'Types and agents' })).toBeTruthy();
+    expect(screen.getByText('2 of 2')).toBeTruthy();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(location.hash).toBe('#news-engineering');
+    await userEvent.click(screen.getByRole('button', { name: 'Highlights' }));
+    expect(location.hash).toBe('#news');
+  });
+
+  it('says so when no story was repeated', () => {
+    history.replaceState(null, '', '/discover#news');
+    show({}, { told: news({ stories: [], talked_about: [] }) });
+    expect(screen.getByText(/No story was seen in more than one place/)).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Talked about' })).toBeNull();
+  });
+
+  it('leaves no trace on a digest without news', () => {
+    show();
+    expect(screen.queryByRole('navigation', { name: 'Parts of this digest' })).toBeNull();
+    expect(screen.getByRole('button', { name: /Next: First paper/ })).toBeTruthy();
   });
 });
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pickItems } from './card';
-import { paper, pick } from './fixtures';
-import { keepOpened, paperOfHash, readOpened, themeGroups } from './reading';
+import { news, paper, pick } from './fixtures';
+import { digestParts, keepOpened, placeOfHash, readOpened, themeGroups } from './reading';
 
 const items = pickItems(['a', 'b', 'c', 'd'].map((id, position) => pick({ position, paper: paper({ id }) })));
 const theme = (title: string, ...paper_ids: string[]) => ({ title, text: '', paper_ids });
@@ -21,11 +21,20 @@ describe('themeGroups', () => {
   });
 });
 
-describe('paperOfHash', () => {
-  it('knows the papers of this digest only', () => {
-    expect(paperOfHash('#paper-b', items)).toBe('b');
-    expect(paperOfHash('#paper-z', items)).toBeNull();
-    expect(paperOfHash('', items)).toBeNull();
+describe('the parts of a digest', () => {
+  const two = items.slice(0, 2);
+
+  it('are the papers and the news, each with its own pages', () => {
+    expect(digestParts(two, news())).toEqual({ papers: ['digest-front', 'paper-a', 'paper-b'], news: ['news', 'news-discussions', 'news-engineering'] });
+    expect(digestParts(two, null).news).toEqual([]);
+  });
+
+  it('are opened by their address, and any other address is the front page', () => {
+    const parts = digestParts(two, news());
+    expect(placeOfHash('#paper-b', parts)).toEqual({ part: 'papers', page: 'paper-b' });
+    expect(placeOfHash('#news-engineering', parts)).toEqual({ part: 'news', page: 'news-engineering' });
+    for (const hash of ['#paper-z', '']) expect(placeOfHash(hash, parts)).toEqual({ part: 'papers', page: 'digest-front' });
+    expect(placeOfHash('#news', digestParts(two, null)).part).toBe('papers');
   });
 });
 

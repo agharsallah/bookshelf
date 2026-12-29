@@ -5,7 +5,7 @@
 import type { MouseEvent, ReactNode } from 'react';
 import type { DigestBody, DigestQuestion } from '../../lib/api/types/discover';
 import type { DiscoverApi } from '../../lib/discover/api';
-import type { CardItem } from '../../lib/discover/card';
+import { paperAnchor } from '../../lib/discover/card';
 import type { ThemeGroup } from '../../lib/discover/reading';
 import { DailyQuestion } from './DailyQuestion';
 import styles from './DigestFront.module.css';
@@ -16,7 +16,7 @@ export interface DigestFrontProps {
   digest: DigestBody | null;
   groups: readonly ThemeGroup[];
   question: DigestQuestion | null;
-  link: (to: number, item: CardItem) => { href: string; onClick: (event: MouseEvent) => void };
+  link: (to: string) => { href: string; onClick: (event: MouseEvent) => void };
   api: DiscoverApi;
   children?: ReactNode;
 }
@@ -36,7 +36,7 @@ export function DigestFront({ id, hidden, digest, groups, question, link, api, c
             <h3>{group.title ?? 'Papers'}</h3>
             <p className={styles.numbers}>
               {[...group.items, ...group.also].map((item) => (
-                <a key={item.paper.id} data-tone={item.marks[0]?.tone} title={item.paper.title} aria-label={`${item.rank}: ${item.paper.title}`} {...link(item.rank ?? 0, item)} aria-current={undefined}>
+                <a key={item.paper.id} data-tone={item.marks[0]?.tone} title={item.paper.title} aria-label={`${item.rank}: ${item.paper.title}`} {...link(paperAnchor(item.paper.id))} aria-current={undefined}>
                   {item.rank}
                 </a>
               ))}
