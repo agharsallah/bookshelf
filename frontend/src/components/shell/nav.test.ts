@@ -60,7 +60,7 @@ describe('the navigation', () => {
     expect(marked('/documents/bert/paper/card')).toEqual([['Library', 'Papers']]);
     expect(marked('/papers/next')).toEqual([['Library', 'Papers']]);
     expect(marked('/discover/runs/0c00')).toEqual([['Library', 'Discover']]);
-    expect(marked('/glossary')).toEqual([['Library', 'Glossary']]);
+    expect(marked('/glossary')).toEqual([['Explore', 'Glossary']]);
     expect(marked('/concepts/0c00')).toEqual([['Explore', 'Concepts']]);
     expect(marked('/pills')).toEqual([['Explore', 'Pills']]);
     expect(marked('/you/meadows-systems')).toEqual([['You', 'Reading statistics']]);

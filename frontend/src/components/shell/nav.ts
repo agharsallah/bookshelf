@@ -41,7 +41,6 @@ export const NAV: readonly NavGroup[] = [
       { href: '/papers', label: 'Papers', hint: 'Cards, claims and what to read next', claims: /^\/documents\/[^/]+\/paper(\/|$)/ },
       { href: '/collections', label: 'Collections', hint: 'Reading paths you put together' },
       { href: '/discover', label: 'Discover', hint: 'New papers that match your interests' },
-      { href: '/glossary', label: 'Glossary', hint: 'Hard words from your papers, made easy' },
     ],
   },
   {
@@ -49,6 +48,7 @@ export const NAV: readonly NavGroup[] = [
     items: [
       { href: '/search', label: 'Search', hint: 'Find a passage, or ask for a cited answer' },
       { href: '/graph', label: 'Concepts', hint: 'The ideas, people and terms in your books', also: ['/concepts'] },
+      { href: '/glossary', label: 'Glossary', hint: 'Hard words from your papers, made easy' },
       { href: '/map', label: 'Map', hint: 'How books and ideas connect' },
       { href: '/pills', label: 'Pills', hint: 'One idea at a time, in a few minutes' },
     ],
