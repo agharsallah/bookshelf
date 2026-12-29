@@ -19,7 +19,7 @@ export interface LibraryFilters {
   genre: Genre | null;
   reading: ReadingBucket | null;
   study: StudyBucket | null;
-  /** A theme's name, or `none` for books without a library card yet. */
+  /** A category's name, or `none` for books without one yet. */
   theme: string | null;
   author: string | null;
   /** Words in the title or the authors. */
@@ -221,7 +221,7 @@ export function noMatchMessage(filters: LibraryFilters, names: CollectionNames =
     filters.author !== null ? `by “${filters.author}”` : null,
     filters.reading !== null ? READING_PHRASES[filters.reading] : null,
     filters.study !== null ? STUDY_PHRASES[filters.study] : null,
-    filters.theme === NO_THEME ? 'without a theme yet' : filters.theme !== null ? `under “${filters.theme}”` : null,
+    filters.theme === NO_THEME ? 'without a category yet' : filters.theme !== null ? `under “${filters.theme}”` : null,
     filters.tag !== null ? `tagged “${filters.tag}”` : null,
     filters.status !== null ? `in the state “${pipelineProgress(filters.status).label}”` : null,
     filters.collection !== null ? `in “${names[filters.collection] ?? filters.collection}”` : null,

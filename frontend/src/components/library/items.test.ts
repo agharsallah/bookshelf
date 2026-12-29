@@ -46,7 +46,7 @@ describe('dividerCards', () => {
     const items = libraryItems(documents, extras, none, 'title');
     items[0] = { ...items[0], hidden: true } as (typeof items)[number];
     const cards = dividerCards(shelfPalette(documents), items);
-    expect(cards).toHaveLength(10); // 3 kinds, 3 reading, 3 study, and "No theme yet"
+    expect(cards).toHaveLength(10); // 3 kinds, 3 reading, 3 study, and "No category yet"
     expect(cards.at(-1)).toMatchObject({ dimension: 'theme', bucket: 'none', count: 2 }); // one of three hidden
     expect(cards.filter((c) => c.dimension === 'reading').map((c) => [c.bucket, c.index, c.count])).toEqual([
       ['reading', 0, 1],

@@ -106,6 +106,21 @@ def test_chapters_that_say_the_same_thing_echo_across_books(session, qdrant):
     assert report.echoes == 1 and report.threshold == pytest.approx(0.6)
 
 
+def test_a_book_that_is_as_it_is_echoes_nothing_until_its_ai_steps_start(session, qdrant):
+    _, talks = shelf(session, qdrant)
+    client, fake = qdrant
+    talks.as_is = True
+    session.add(talks)
+    session.commit()
+
+    assert semantic.sync(session, client, fake, tuning=TUNING).echoes == 0
+
+    talks.as_is = False
+    session.add(talks)
+    session.commit()
+    assert semantic.sync(session, client, fake, tuning=TUNING).echoes == 1
+
+
 def test_the_embedded_store_finds_the_neighbours_a_server_would(session, qdrant):
     """Compared in memory (`nearest`) or by Qdrant's own calls, the same links come out."""
     shelf(session, qdrant)

@@ -33,6 +33,10 @@ class Document(SQLModel, table=True):
         default=None, sa_column=jsonb(nullable=True, server_default=None)
     )
     tags: list[str] = Field(default_factory=list, sa_column=text_array())
+    # HUMAN: the shelf section, over the library card's theme (`app.pipeline.catalogue`).
+    category: str | None = None
+    # Its AI steps wait until a person starts them (`app.pipeline.as_is`).
+    as_is: bool = False
     meta: dict[str, Any] = Field(default_factory=dict, sa_column=jsonb())
     created_at: datetime = Field(default_factory=utcnow, sa_column=timestamptz())
     updated_at: datetime = Field(default_factory=utcnow, sa_column=timestamptz())

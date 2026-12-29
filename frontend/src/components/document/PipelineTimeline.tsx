@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { browserApi } from '../../lib/api/client';
 import type { DocumentPublic, DocumentStatus } from '../../lib/api/types/documents';
 import type { JobPublic, QueueStatus } from '../../lib/api/types/jobs';
-import { PIPELINE_STEPS, pipelineProgress, stepState } from '../../lib/documents/pipeline';
+import { PIPELINE_STEPS, pipelineProgress, stepState, type PipelineStep } from '../../lib/documents/pipeline';
 import { useJobStream } from '../../lib/hooks/useJobStream';
 import { describeJob } from '../../lib/jobs/progress';
 import { isFinished, sortedJobs } from '../../lib/jobs/stream';
@@ -25,9 +25,14 @@ export interface PipelineTimelineProps {
   slug: string;
   initialStatus: DocumentStatus;
   initialJobs: JobPublic[];
+  /** Added as it is: only the milestones it can reach without AI show. */
+  asIs?: boolean;
 }
 
-export function PipelineTimeline({ documentId, slug, initialStatus, initialJobs }: PipelineTimelineProps) {
+/** Milestones that need AI steps. */
+const AI_STEPS: ReadonlySet<PipelineStep> = new Set(['distilled', 'linked']);
+
+export function PipelineTimeline({ documentId, slug, initialStatus, initialJobs, asIs = false }: PipelineTimelineProps) {
   const [status, setStatus] = useState<DocumentStatus>(initialStatus);
   const [reparsed, setReparsed] = useState(false);
   const { jobs, queue, status: stream } = useJobStream({ documentId, seed: initialJobs });
@@ -67,6 +72,7 @@ export function PipelineTimeline({ documentId, slug, initialStatus, initialJobs 
 
       <ol className={styles.steps}>
         {PIPELINE_STEPS.map((step, i) => {
+          if (asIs && AI_STEPS.has(step.key)) return null;
           const state = stepState(status, i);
           return (
             <li key={step.key} className={styles.step} data-state={state}>

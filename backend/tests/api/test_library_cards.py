@@ -1,10 +1,13 @@
 """Library cards on `GET /documents`: each document's preferred catalogue_entry, if any."""
 
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.models.enums import ArtifactType, Review
-from tests.api.factories import make_artifact, make_document
+from tests.api.factories import make_artifact, make_document, write_file
+from tests.conftest import AUTH
 
 URL = "/api/v1/documents"
 
@@ -59,3 +62,33 @@ def test_the_list_carries_each_documents_card_and_none_without_one(
         "draft": False,
     }
     assert client.get(f"{URL}/{carded.slug}").json()["catalogue"]["theme"] == "Career"
+
+
+def test_a_chosen_category_wins_over_the_cards_theme_until_it_is_cleared(
+    client: TestClient, session: Session
+):
+    carded = make_document(session)
+    make_artifact(session, carded, type=ArtifactType.CATALOGUE_ENTRY, body=entry("Career"),
+                  skill="catalogue-document")  # fmt: skip
+    url = f"{URL}/{carded.slug}"
+
+    changed = client.patch(url, json={"category": "Leadership"}, headers=AUTH)
+
+    assert changed.json()["category"] == "Leadership"
+    assert client.get(url).json()["catalogue"]["theme"] == "Leadership"
+    client.patch(url, json={"category": None}, headers=AUTH)
+    assert client.get(url).json()["catalogue"]["theme"] == "Career"
+
+
+def test_a_book_added_as_it_is_takes_the_shelfs_spelling_of_its_category(
+    client: TestClient, session: Session, library_dir: Path
+):
+    shelved = make_document(session)
+    make_artifact(session, shelved, type=ArtifactType.CATALOGUE_ENTRY,
+                  body=entry("Software architecture"), skill="catalogue-document")  # fmt: skip
+    write_file(library_dir, "c4.epub", b"PK fake")
+    body = {"path": "c4.epub", "category": "software  Architecture", "as_is": True}
+
+    added = client.post(URL, json=body, headers=AUTH).json()["document"]
+
+    assert (added["category"], added["as_is"]) == ("Software architecture", True)

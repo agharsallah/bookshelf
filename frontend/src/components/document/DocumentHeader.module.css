@@ -130,3 +130,9 @@
     padding: var(--space-4);
   }
 }
+
+.category {
+  margin-inline-end: var(--space-2);
+  color: var(--ink-2);
+  font-weight: 600;
+}

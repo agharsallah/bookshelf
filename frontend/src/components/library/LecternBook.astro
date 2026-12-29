@@ -2,7 +2,7 @@
 /**
  * A book on the lectern: its face-out cover (the book's own, over one in the shelf's
  * dye), what it is and the facts printed in it, how far you have read and where to pick
- * up, what its library card says (theme, description, audience, subjects), its blurb,
+ * up, its category, what its library card says (description, audience, subjects), its blurb,
  * the study material it has and its tags. The theme and tags filter the shelf. Rendered
  * once per book into a `<template>`, so picking a spine only clones it (`live-lectern.ts`).
  */
@@ -101,17 +101,18 @@ const subtitle = doc.title.slice(shortTitle(doc.title).length).replace(/^\s*[:â€
       {resume && <a class="btn" href={href}>Book page</a>}
     </p>
 
+    {buckets.theme !== NO_THEME && (
+      <p class={styles.theme}>
+        Shelved under{' '}
+        <a href={libraryHref({ ...NO_FILTERS, theme: buckets.theme }, DEFAULT_SORT)} data-facet-filter="theme" data-value={buckets.theme} style={`--dye:${colours.dyes.theme}`}>
+          {buckets.theme}
+        </a>
+      </p>
+    )}
+
     {
       card && (
         <div class={styles.card}>
-          {buckets.theme !== NO_THEME && (
-            <p class={styles.theme}>
-              Shelved under{' '}
-              <a href={libraryHref({ ...NO_FILTERS, theme: buckets.theme }, DEFAULT_SORT)} data-facet-filter="theme" data-value={buckets.theme} style={`--dye:${colours.dyes.theme}`}>
-                {buckets.theme}
-              </a>
-            </p>
-          )}
           {card.description && <p class={styles.description}><Explained text={card.description} words={hard} /></p>}
           {(readership || card.level) && (
             <p class={styles.readership}>

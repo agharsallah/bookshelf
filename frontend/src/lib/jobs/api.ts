@@ -5,7 +5,7 @@
  * islands stay testable.
  */
 import type { ApiClient } from '../api/client';
-import type { DocumentResumed, ResumeRequest } from '../api/types/documents';
+import type { AiStep, DocumentResumed, DocumentStarted, ResumeRequest } from '../api/types/documents';
 import type { JobAccepted, JobCreate, JobPublic, ModelRunPublic, QueueControlsUpdate, QueueStatus, RunLogPage } from '../api/types/jobs';
 
 type Api = Pick<ApiClient, 'post' | 'delete'>;
@@ -42,6 +42,11 @@ export function retryJob(api: Api, id: string): Promise<JobAccepted> {
 /** Lift a run-ceiling pause; the jobs the ceiling stopped are queued again. */
 export function resumeDocument(api: Api, ref: string, request: ResumeRequest = {}): Promise<DocumentResumed> {
   return api.post<DocumentResumed>(`documents/${encodeURIComponent(ref)}/resume`, request);
+}
+
+/** Run the AI steps of a document added as it is: one of them, or all. */
+export function startAiSteps(api: Pick<ApiClient, 'post'>, ref: string, step: AiStep): Promise<DocumentStarted> {
+  return api.post<DocumentStarted>(`documents/${encodeURIComponent(ref)}/ai`, { step });
 }
 
 /** Pause or resume every worker, or cap how many jobs run at once; answers the new status. */

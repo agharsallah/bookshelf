@@ -1,7 +1,7 @@
 /**
  * The shelf's colour code. Every book sits in one bucket of each dimension: its kind
  * (book, paper, article), how far you have read it, what study material it has, and the
- * theme its library card shelves it under (`catalogue-document`). The spines are dyed by
+ * category it is shelved under (the one you chose, else its library card's theme; `theme` in code). The spines are dyed by
  * the dimension the reader picks, the overview draws each dimension as a bar of its
  * buckets, and picking a bucket filters the shelf to it. The dyes keep one meaning across
  * the fixed dimensions: slate is "nothing yet", forest is "done", ochre is "waiting on
@@ -20,7 +20,7 @@ export const DIMENSION_LABELS: Record<Dimension, string> = {
   kind: 'Kind',
   reading: 'Reading',
   study: 'Study material',
-  theme: 'Theme',
+  theme: 'Category',
 };
 
 /** Bookcloth dyes, dark enough for the spine's paper-coloured type (>= 7:1 on #f5efe0). */
@@ -66,9 +66,9 @@ export type StudyBucket = (typeof FIXED_BUCKETS.study)[number]['value'];
 export const READING_BUCKETS = FIXED_BUCKETS.reading.map((b) => b.value);
 export const STUDY_BUCKETS = FIXED_BUCKETS.study.map((b) => b.value);
 
-/** The theme bucket of a book without a library card yet. */
+/** The theme bucket of a book with neither a category nor a library card yet. */
 export const NO_THEME = 'none';
-export const NO_THEME_LABEL = 'No theme yet';
+export const NO_THEME_LABEL = 'No category yet';
 /** Themes, most used first, take these dyes in turn; the rest share stone. */
 const THEME_DYES: readonly Dye[] = ['ink', 'teal', 'plum', 'forest', 'ochre', 'rust'];
 
@@ -95,19 +95,25 @@ export function studyBucket(artifacts: Pick<ArtifactCounts, 'approved' | 'draft'
   return artifacts.draft + artifacts.needs_review > 0 ? 'drafts' : 'none';
 }
 
-export function themeOf(doc: { catalogue?: { theme: string | null } | null }): string {
-  return doc.catalogue?.theme ?? NO_THEME;
+/** What names a document's category: yours first, then its library card. */
+interface Shelved {
+  category?: string | null;
+  catalogue?: { theme: string | null } | null;
+}
+
+export function themeOf(doc: Shelved): string {
+  return doc.category ?? doc.catalogue?.theme ?? NO_THEME;
 }
 
 export function bucketsOf(
-  doc: { genre: Genre; artifacts: ArtifactCounts; catalogue?: { theme: string | null } | null },
+  doc: Shelved & { genre: Genre; artifacts: ArtifactCounts },
   reading: ShelfReading,
 ): Buckets {
   return { kind: doc.genre, reading: readingBucket(reading), study: studyBucket(doc.artifacts), theme: themeOf(doc) };
 }
 
-/** The shelf's buckets: the fixed dimensions, and its themes most used first (then A to Z), "No theme yet" last. */
-export function shelfPalette(docs: readonly { catalogue?: { theme: string | null } | null }[]): Palette {
+/** The shelf's buckets: the fixed dimensions, and its themes most used first (then A to Z), "No category yet" last. */
+export function shelfPalette(docs: readonly Shelved[]): Palette {
   const counts = new Map<string, number>();
   for (const doc of docs) {
     const theme = themeOf(doc);

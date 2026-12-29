@@ -14,13 +14,17 @@ from pydantic import (
 )
 
 from app.models import Document
-from app.models.enums import DocumentKind, DocumentStatus, Genre, JobKind, JobState
+from app.models.enums import AiStep, DocumentKind, DocumentStatus, Genre, JobKind, JobState
+from app.pipeline.catalogue import MAX_THEME_CHARS
 from app.schemas.job import JobPublic
 from app.schemas.outline import OverrideChapter, check_chapters
 from app.services.documents import DocumentStats
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 Author = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+Category = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_THEME_CHARS)
+]
 Tag = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
 Language = Annotated[str, StringConstraints(pattern=r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$")]
 Year = Annotated[int, Field(ge=-3000, le=3000)]
@@ -67,6 +71,18 @@ class DocumentCreate(BaseModel):
             "after parsing (papers.detect) and `book` until then.",
         ),
     ]
+    category: Annotated[
+        Category | None,
+        Field(default=None, description="The shelf section; the shelf's own spelling is kept."),
+    ]
+    as_is: Annotated[
+        bool,
+        Field(
+            default=False,
+            description="Add it as it is: parsed, readable and searchable, with no AI step until "
+            "`POST /documents/{ref}/ai`.",
+        ),
+    ]
 
     @model_validator(mode="after")
     def _exactly_one_source(self) -> Self:
@@ -76,7 +92,8 @@ class DocumentCreate(BaseModel):
 
 
 class DocumentUpdate(BaseModel):
-    """Editable metadata. Omitted fields are left alone; `year: null` clears the year."""
+    """Editable metadata. Omitted fields are left alone; `null` clears the year or the
+    category (the library card's theme shows again)."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -87,6 +104,7 @@ class DocumentUpdate(BaseModel):
     tags: Annotated[list[Tag], Field(default=None, max_length=50)]
     language: Annotated[Language, Field(default=None, max_length=16)]
     genre: Annotated[Genre, Field(default=None)]
+    category: Annotated[Category | None, Field(default=None)]
 
 
 class OutlineUpdate(BaseModel):
@@ -118,6 +136,12 @@ class DocumentPublic(BaseModel):
     status: DocumentStatus
     parse_tier: int | None
     tags: list[str]
+    category: Annotated[
+        str | None, Field(description="The shelf section a person chose, over the card's theme.")
+    ] = None
+    as_is: Annotated[
+        bool, Field(description="Added as it is: its AI steps wait for `POST …/ai`.")
+    ] = False
     created_at: datetime
     updated_at: datetime
     archived_at: Annotated[
@@ -260,6 +284,19 @@ class DocumentResumed(BaseModel):
     ]
 
 
+class AiStepsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    step: Annotated[
+        AiStep,
+        Field(
+            default=AiStep.EVERYTHING,
+            description="`explanations` (figures, code, formulas, tables) or `summaries` (each "
+            "chapter) run once and leave the rest waiting; `everything` starts the pipeline.",
+        ),
+    ]
+
+
 class DocumentRestored(BaseModel):
     """The document, back on the shelf, and the work its restore queued again."""
 
@@ -268,6 +305,13 @@ class DocumentRestored(BaseModel):
         list[JobPublic],
         Field(description="Jobs the archive held, and the `embed` that re-indexes it."),
     ]
+
+
+class DocumentStarted(BaseModel):
+    """The document and the jobs that asking for its AI steps queued."""
+
+    document: DocumentPublic
+    jobs: list[JobPublic]
 
 
 class OutlineConfirmed(BaseModel):

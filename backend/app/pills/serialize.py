@@ -27,7 +27,7 @@ from app.retrieval.evidence import split_cite
 @dataclass(slots=True)
 class Lookups:
     documents: dict[uuid.UUID, Document] = field(default_factory=dict)
-    themes: dict[uuid.UUID, str | None] = field(default_factory=dict)
+    themes: dict[uuid.UUID, str] = field(default_factory=dict)
     unit_titles: dict[tuple[uuid.UUID, str], str | None] = field(default_factory=dict)
     thread_sizes: dict[str, int] = field(default_factory=dict)
     by_slug: dict[str, Document] = field(default_factory=dict)  # documents cited by slug
@@ -51,10 +51,7 @@ def load_lookups(
         ).all()
         lookups.documents = {d.id: d for d in found}
         lookups.by_slug = {d.slug: d for d in found}
-    lookups.themes = {
-        doc_id: card.get("theme")
-        for doc_id, card in catalogue.cards(session, list(doc_ids)).items()
-    }
+    lookups.themes = catalogue.themes(session, list(doc_ids))
     units = {(row.document_id, row.anchor) for row in rows}
     if units:
         nodes = session.exec(

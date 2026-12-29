@@ -176,7 +176,7 @@ describe('noMatchMessage', () => {
       'No papers you have finished with study material ready.',
     );
     expect(noMatchMessage({ ...none, theme: 'Career' })).toBe('No books under “Career”.');
-    expect(noMatchMessage({ ...none, theme: 'none' })).toBe('No books without a theme yet.');
+    expect(noMatchMessage({ ...none, theme: 'none' })).toBe('No books without a category yet.');
     expect(noMatchMessage({ ...none, genre: 'paper', collection: 'fine-tuning' }, { 'fine-tuning': 'Fine-tuning' })).toBe(
       'No papers in “Fine-tuning”.',
     );
@@ -189,7 +189,7 @@ describe('activeFilters', () => {
       { key: 'q', label: '“flow”', remove: 'Remove the filter “flow”' },
       { key: 'genre', label: 'Papers', remove: 'Remove the filter Papers' },
       { key: 'reading', label: 'Not started', remove: 'Remove the filter Not started' },
-      { key: 'theme', label: 'No theme yet', remove: 'Remove the filter No theme yet' },
+      { key: 'theme', label: 'No category yet', remove: 'Remove the filter No category yet' },
       { key: 'tag', label: 'career', remove: 'Remove the filter career' },
     ]);
     expect(activeFilters(none)).toEqual([]);

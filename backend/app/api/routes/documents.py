@@ -13,15 +13,18 @@ from app.api.encoded import kept
 from app.api.routes.media import MEDIA_HEADERS
 from app.core.security import require_api_key
 from app.models import Document
-from app.models.enums import DocumentStatus, Genre
+from app.models.enums import AiStep, DocumentStatus, Genre
+from app.pipeline import as_is
 from app.schemas.common import Page
 from app.schemas.document import (
+    AiStepsRequest,
     DocumentAccepted,
     DocumentCreate,
     DocumentDetail,
     DocumentPublic,
     DocumentRestored,
     DocumentResumed,
+    DocumentStarted,
     DocumentSummary,
     DocumentUpdate,
     OutlineConfirmed,
@@ -66,7 +69,13 @@ def create_document(
     body: DocumentCreate, session: SessionDep, settings: SettingsDep, http: HttpClientDep
 ) -> DocumentAccepted:
     meta = ingest.IngestMetadata(
-        title=body.title, authors=body.authors, year=body.year, tags=body.tags, genre=body.genre
+        title=body.title,
+        authors=body.authors,
+        year=body.year,
+        tags=body.tags,
+        genre=body.genre,
+        category=body.category,
+        as_is=body.as_is,
     )
     if body.path is not None:
         document, job = ingest.ingest_path(session, settings.library_dir, body.path, meta)
@@ -184,6 +193,30 @@ def resume_document(
     return DocumentResumed(
         document=_detail(session, document),
         requeued=[JobPublic.model_validate(j) for j in requeued],
+    )
+
+
+@router.post(
+    "/{ref}/ai",
+    response_model=DocumentStarted,
+    dependencies=[Depends(require_api_key)],
+    summary="Run the AI steps of a document added as it is",
+    description=(
+        "`everything` (the default) hands it to the pipeline: explanations, summaries, notes, "
+        "the brief, concept links. `explanations` or `summaries` runs that step only and leaves "
+        "the rest waiting. `409` for a document whose AI steps were already started."
+    ),
+)
+def start_ai_steps(
+    ref: DocumentRef, session: SessionDep, body: AiStepsRequest | None = None
+) -> DocumentStarted:
+    document = documents.get_document(session, ref)
+    step = body.step if body is not None else AiStep.EVERYTHING
+    queued = as_is.start(session, document, step)
+    session.refresh(document)
+    return DocumentStarted(
+        document=DocumentPublic.model_validate(document),
+        jobs=[JobPublic.model_validate(j) for j in queued],
     )
 
 

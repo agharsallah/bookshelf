@@ -16,6 +16,7 @@ from app.core.errors import ConflictError
 from app.jobs.queue import JobSpec
 from app.models import Document, Job
 from app.models.enums import DocumentKind, Genre, JobKind
+from app.pipeline import catalogue
 from app.services import fetch, library
 from app.services.documents import human_genre_meta
 from app.services.files import write_atomic
@@ -33,6 +34,8 @@ class IngestMetadata:
     authors: list[str] | None = None
     year: int | None = None
     tags: list[str] | None = None
+    category: str | None = None
+    as_is: bool = False  # no AI step until a person starts them (app.pipeline.as_is)
     genre: Genre | None = None  # None: `book` until papers.detect guesses from the tree
 
 
@@ -52,6 +55,8 @@ def ingest_path(
         authors=meta.authors or [],
         year=meta.year,
         tags=_tags(meta.tags),
+        category=catalogue.shelf_spelling(session, meta.category),
+        as_is=meta.as_is,
         genre=meta.genre or Genre.BOOK,
         source_path=library.display_path(library_dir, file),
         sha256=sha,
@@ -90,6 +95,8 @@ def ingest_url(
         source_uri=url,
         source_path=library.display_path(library_dir, target),
         sha256=sha,
+        category=catalogue.shelf_spelling(session, meta.category),
+        as_is=meta.as_is,
         genre=meta.genre or Genre.ARTICLE,
         meta=_url_meta(url, page.url, genre_chosen=meta.genre is not None),
     )

@@ -1,7 +1,7 @@
 ---
 /**
  * The shelf at a glance, and the key to its colours, in two lines. The first picks the
- * dimension that dyes the spines (kind, reading, study material, theme); each choice
+ * dimension that dyes the spines (kind, reading, study material, category); each choice
  * carries a small bar of that dimension's buckets, so every breakdown shows at once.
  * The second is the chosen dimension's legend: each bucket with its count links to the
  * shelf filtered to it (and back), and pointing at one lights its books (`live-display.ts`).
@@ -82,7 +82,7 @@ const facets = DIMENSIONS.map((dimension) => ({ dimension, key: FACET_FILTERS[di
             ))}
           </ul>
           {dimension === 'theme' && unthemed && (
-            <p class="hint">Themes come from each book's library card, written by the catalogue-document skill.</p>
+            <p class="hint">Choose a category when you add a book, or later with “Edit details” on its page.</p>
           )}
         </div>
       );

@@ -25,15 +25,17 @@ Passages already tied to the concept (by the skill, or as a literal mention) are
 
 Both classes carry `origin = seed:semantic@1`, are seeds (never keep a concept alive, a
 skill edge adopts one), and are rebuilt for the whole shelf at once (`sync`): echoes are
-between books, so no document owns them. The embed job runs it after indexing, so the
-graph follows the vectors; a change in concepts queues an embed that is a no-op on points.
+between books, so no document owns them. Documents added as they are (`app.pipeline.as_is`)
+are left out until their AI steps start: the pass grows with the shelf. The embed job runs
+it after indexing, so the graph follows the vectors; a change in concepts queues an embed that
+is a no-op on points.
 """
 
 import logging
 import uuid
 from collections import defaultdict
 from collections.abc import Iterable, Iterator, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Protocol
 
 from qdrant_client import QdrantClient, models
@@ -46,7 +48,7 @@ from app.graph.edges import SEMANTIC_ORIGINS, EdgeDraft, EdgeKey, edge_key, find
 from app.graph.names import live_concepts
 from app.graph.nearest import Neighbours, Passages
 from app.graph.refs import Ref, split_anchor
-from app.models import Concept, Edge, Node, node_ref
+from app.models import Concept, Document, Edge, Node, node_ref
 from app.models.enums import EdgeStatus, EntityKind, NodeKind, Relation
 from app.retrieval.client import Collection, collection_name
 from app.retrieval.collections import DENSE
@@ -79,6 +81,7 @@ class Tuning:
     paraphrase_gap: float = 0.07
     paraphrase_per_concept: int = 4
     paraphrase_candidates: int = 12
+    without: tuple[str, ...] = ()  # documents left out: those that are as they are
 
 
 @dataclass(frozen=True, slots=True)
@@ -127,8 +130,12 @@ class _Echo:
 
 
 def _long_enough(tuning: Tuning) -> models.Filter:
+    outside = models.FieldCondition(
+        key="document_id", match=models.MatchAny(any=list(tuning.without))
+    )
     return models.Filter(
-        must=[models.FieldCondition(key="char_len", range=models.Range(gte=tuning.min_chars))]
+        must=[models.FieldCondition(key="char_len", range=models.Range(gte=tuning.min_chars))],
+        must_not=[outside] if tuning.without else None,
     )
 
 
@@ -415,6 +422,8 @@ def sync(
     tuning = tuning or Tuning()
     report = Report()
     chapters = _chapters(session)
+    waiting = session.exec(select(Document.id).where(col(Document.as_is).is_(True))).all()
+    tuning = replace(tuning, without=tuple(str(doc_id) for doc_id in waiting))
     release(session)
     blocks = _blocks(client, chapters, tuning)
     passages = _passages(client, tuning)

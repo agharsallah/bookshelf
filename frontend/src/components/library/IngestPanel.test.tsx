@@ -110,6 +110,16 @@ describe('<IngestPanel>', () => {
     expect(link.getAttribute('href')).toBe('/documents/meadows');
   });
 
+  it('sends the category and keeps the AI steps waiting when asked to add it as it is', async () => {
+    api.post.mockResolvedValue({ document: { slug: 'meadows', title: 'Meadows' }, job: job('queued'), deduplicated: false });
+    render(<IngestPanel initialFiles={[file]} categories={['Systems']} />);
+    await userEvent.type(screen.getByLabelText('Category'), ' Systems ');
+    await userEvent.click(screen.getByRole('checkbox', { name: /Add as it is/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add to shelf' }));
+
+    expect(api.post).toHaveBeenCalledWith('documents', { path: 'library/meadows.pdf', category: 'Systems', as_is: true });
+  });
+
   it('adds an article by URL', async () => {
     api.post.mockResolvedValue({ document: { slug: 'essay', title: 'Essay' }, job: job('queued'), deduplicated: false });
     render(<IngestPanel initialFiles={[]} />);

@@ -3,7 +3,8 @@
 The card is read where it is shown, never copied onto `documents`: the library takes each
 document's preferred card (the latest approved version, else the latest one not rejected,
 flagged `draft`), so a new card groups the shelf at once and review can still correct it.
-The shelf's themes are the ones those cards name, most used first; the skill reuses them
+A document's theme is its category when a person chose one (`documents.category`), else the
+card's. The shelf's themes are those, most used first; the skill reuses them
 (`existing_themes`) so books meet under one heading instead of near-synonyms.
 """
 
@@ -14,7 +15,7 @@ from typing import Any
 
 from sqlmodel import Session, col, select
 
-from app.models import Artifact
+from app.models import Artifact, Document
 from app.models.enums import ArtifactType, Review
 from app.pipeline import artifacts
 
@@ -77,25 +78,58 @@ def preferred_cards(
 def cards(session: Session, ids: Sequence[uuid.UUID]) -> dict[uuid.UUID, dict[str, Any]]:
     """The library card of each document that has one, with the shelf's spelling of its theme."""
     found = preferred_cards(session, ids)
-    spelling = {theme_key(t["name"]): t["name"] for t in shelf_themes(session)}
+    named = themes(session, list(found))
     out: dict[uuid.UUID, dict[str, Any]] = {}
     for doc_id, artifact in found.items():
         entry = card(artifact.body, draft=artifact.review is not Review.APPROVED)
-        if entry["theme"] is not None:
-            entry["theme"] = spelling.get(theme_key(entry["theme"]), entry["theme"])
+        entry["theme"] = named.get(doc_id)
         out[doc_id] = entry
     return out
 
 
+def _chosen(session: Session, ids: Sequence[uuid.UUID] | None = None) -> dict[uuid.UUID, str]:
+    """Each document's theme as written: its category, else the one its card names."""
+    named: dict[uuid.UUID, str] = {}
+    for doc_id, artifact in preferred_cards(session, ids).items():
+        theme = artifact.body.get("theme")
+        if name := clean_theme(theme.get("name") if isinstance(theme, dict) else None):
+            named[doc_id] = name
+    query = select(Document.id, Document.category).where(col(Document.category).is_not(None))
+    if ids is not None:
+        query = query.where(col(Document.id).in_(ids))
+    named.update({doc_id: category for doc_id, category in session.exec(query) if category})
+    return named
+
+
+def themes(session: Session, ids: Sequence[uuid.UUID]) -> dict[uuid.UUID, str]:
+    """The theme of each document that has one, in the shelf's spelling."""
+    spelling = {theme_key(t["name"]): t["name"] for t in shelf_themes(session)}
+    return {
+        doc_id: spelling.get(theme_key(name), name)
+        for doc_id, name in _chosen(session, ids).items()
+    }
+
+
+def shelf_spelling(
+    session: Session, name: str | None, *, exclude: uuid.UUID | None = None
+) -> str | None:
+    """`name` as the rest of the shelf spells it, so one category never splits in two."""
+    cleaned = clean_theme(name)
+    if cleaned is None:
+        return None
+    shelf: dict[str, str] = {
+        theme_key(t["name"]): t["name"] for t in shelf_themes(session, exclude=exclude)
+    }
+    return shelf.get(theme_key(cleaned), cleaned)
+
+
 def shelf_themes(session: Session, *, exclude: uuid.UUID | None = None) -> list[dict[str, Any]]:
-    """`[{name, documents}]`: the themes the shelf's cards name, most used first, then by
-    name. Near-duplicates by case or spacing count as one, spelled as most cards spell it."""
+    """`[{name, documents}]`: the shelf's themes, most used first, then by name.
+    Near-duplicates by case or spacing count as one, in the spelling most documents have."""
     counts: Counter[str] = Counter()
     spellings: dict[str, Counter[str]] = {}
-    for doc_id, artifact in preferred_cards(session).items():
-        theme = artifact.body.get("theme")
-        name = clean_theme(theme.get("name") if isinstance(theme, dict) else None)
-        if doc_id == exclude or name is None:
+    for doc_id, name in _chosen(session).items():
+        if doc_id == exclude:
             continue
         key = theme_key(name)
         counts[key] += 1

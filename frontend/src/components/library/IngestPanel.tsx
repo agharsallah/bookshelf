@@ -5,6 +5,8 @@
  * the copy already on the shelf. An accepted ingest announces `INGESTED_EVENT`.
  * "Add as" sets the genre (book, paper, article) sent with each ingest; left at "detect",
  * a file starts as a book and a URL as an article until the paper detector says otherwise.
+ * "Category" names the shelf section. "Add as it is" keeps every AI step waiting until you
+ * start it from the book's page (`AiSteps`).
  */
 import { useCallback, useEffect, useMemo, useState, type SubmitEvent } from 'react';
 import { browserApi } from '../../lib/api/client';
@@ -23,16 +25,20 @@ export interface IngestPanelProps {
   initialProblem?: ProblemInfo | null;
   /** The genre chosen when the desk opens (`/library?add=paper`); null detects it. */
   initialGenre?: Genre | null;
+  /** The shelf's categories, offered as you type one. */
+  categories?: readonly string[];
 }
 
 type Pending = IngestOutcome | { kind: 'sending' };
 
-export function IngestPanel({ initialFiles, initialProblem = null, initialGenre = null }: IngestPanelProps) {
+export function IngestPanel({ initialFiles, initialProblem = null, initialGenre = null, categories = [] }: IngestPanelProps) {
   const [genre, setGenre] = useState<Genre | null>(initialGenre);
   const [files, setFiles] = useState<LibraryFile[] | null>(initialFiles);
   const [problem, setProblem] = useState<ProblemInfo | null>(initialProblem);
   const [outcomes, setOutcomes] = useState<Record<string, Pending>>({});
   const [url, setUrl] = useState('');
+  const [category, setCategory] = useState('');
+  const [asIs, setAsIs] = useState(false);
 
   const [watching, setWatching] = useState(false);
   const { jobs, track } = useJobStream({ enabled: watching });
@@ -59,7 +65,13 @@ export function IngestPanel({ initialFiles, initialProblem = null, initialGenre 
 
   const add = async (key: string, body: { path: string } | { url: string }) => {
     setOutcomes((o) => ({ ...o, [key]: { kind: 'sending' } }));
-    const outcome = await ingest(browserApi, genre ? { ...body, genre } : body);
+    const chosen = category.trim();
+    const outcome = await ingest(browserApi, {
+      ...body,
+      ...(genre ? { genre } : {}),
+      ...(chosen ? { category: chosen } : {}),
+      ...(asIs ? { as_is: true } : {}),
+    });
     if (outcome.kind === 'accepted') {
       track(outcome.job);
       window.dispatchEvent(new CustomEvent(INGESTED_EVENT, { detail: { slug: outcome.slug } }));
@@ -106,6 +118,24 @@ export function IngestPanel({ initialFiles, initialProblem = null, initialGenre 
             </option>
           ))}
         </select>
+      </label>
+
+      <label className={styles.genre}>
+        <span>Category</span>
+        <input value={category} onChange={(e) => setCategory(e.target.value)} list="ingest-categories" maxLength={48} placeholder="None yet" />
+        <datalist id="ingest-categories">
+          {categories.map((c) => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
+      </label>
+
+      <label className={styles.asIs}>
+        <input type="checkbox" checked={asIs} onChange={(e) => setAsIs(e.target.checked)} aria-describedby="ingest-as-is-hint" />
+        <span>Add as it is, without AI</span>
+        <span id="ingest-as-is-hint" className={styles.hint}>
+          You can read it at once, and search it once it is indexed. Start explanations, summaries and the rest later from its page.
+        </span>
       </label>
 
       {problem ? <Problem inline title="The library folder could not be listed." problem={problem} /> : null}

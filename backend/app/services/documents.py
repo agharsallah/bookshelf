@@ -175,7 +175,7 @@ def job_summary(session: Session, document_id: uuid.UUID) -> dict[JobKind, dict[
     return dict(summary)
 
 
-_EDITABLE = frozenset({"title", "authors", "year", "tags", "language", "genre"})
+_EDITABLE = frozenset({"title", "authors", "year", "tags", "language", "genre", "category"})
 # `documents.meta` key: set when a human chose the genre, so detection never overrides it.
 GENRE_SOURCE = "genre_source"
 
@@ -186,12 +186,16 @@ def human_genre_meta(meta: dict[str, Any]) -> dict[str, Any]:
 
 
 def update_document(session: Session, document: Document, changes: dict[str, Any]) -> Document:
-    """Apply metadata edits: title, authors, year, tags, language and genre."""
+    """Apply metadata edits: title, authors, year, tags, language, genre and category."""
     unknown = set(changes) - _EDITABLE
     if unknown:
         raise InvalidInputError(f"Not editable: {', '.join(sorted(unknown))}.")
     if "tags" in changes:
         changes["tags"] = list(dict.fromkeys(changes["tags"]))  # dedupe, keep order
+    if "category" in changes:
+        changes["category"] = catalogue.shelf_spelling(
+            session, changes["category"], exclude=document.id
+        )
     if "genre" in changes:
         document.meta = human_genre_meta(document.meta)
     for name, value in changes.items():

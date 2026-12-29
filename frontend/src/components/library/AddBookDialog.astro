@@ -16,9 +16,10 @@ interface Props {
   problem: ProblemInfo | null;
   open?: boolean;
   genre?: Genre | null;
+  categories?: string[];
 }
 
-const { files, problem, open = false, genre = null } = Astro.props;
+const { files, problem, open = false, genre = null, categories = [] } = Astro.props;
 ---
 
 <dialog id={ADD_BOOK_DIALOG} class="dialog" aria-labelledby="ingest-title" closedby="any" data-open-on-load={open ? '' : undefined}>
@@ -29,7 +30,7 @@ const { files, problem, open = false, genre = null } = Astro.props;
       </svg>
     </button>
   </form>
-  <IngestPanel client:visible initialFiles={files} initialProblem={problem} initialGenre={genre} />
+  <IngestPanel client:visible initialFiles={files} initialProblem={problem} initialGenre={genre} categories={categories} />
 </dialog>
 
 <style>

@@ -47,6 +47,8 @@ def run_embed(ctx: JobContext) -> HandlerResult:
         raise PermanentJobError(f"Embed needs an existing document, got {ctx.job.document_id}.")
     ensure_ready(get_client(), dense_dim=embedder.dense_dim)
     result = indexing.index_document(ctx.session, document, embedder=embedder, force=force)
+    if document.as_is:  # searchable, but outside the semantic links until its AI steps start
+        return HandlerResult(result=dict(result))
     return HandlerResult(result={**result, "semantic": _semantic(ctx)})
 
 

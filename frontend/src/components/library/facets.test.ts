@@ -40,6 +40,7 @@ describe('bucketsOf', () => {
     expect(bucketsOf(doc, NOT_READ)).toEqual({ kind: 'paper', reading: 'unread', study: 'drafts', theme: NO_THEME });
     const carded = summary('bert', { catalogue: card('Machine learning') });
     expect(bucketsOf(carded, NOT_READ).theme).toBe('Machine learning');
+    expect(bucketsOf({ ...carded, category: 'AI engineering' }, NOT_READ).theme).toBe('AI engineering');
   });
 });
 
@@ -83,7 +84,7 @@ describe('dyes', () => {
 describe('shelfPalette', () => {
   const shelf = (...themes: (string | null)[]) => shelfPalette(themes.map((theme) => ({ catalogue: theme === null ? null : { theme } })));
 
-  it('orders the shelf’s themes by use, then A to Z, with "No theme yet" last', () => {
+  it('orders the shelf’s themes by use, then A to Z, with "No category yet" last', () => {
     expect(shelf('Career', 'Machine learning', null, 'Machine learning', 'Architecture').theme.map((b) => [b.value, b.dye])).toEqual([
       ['Machine learning', 'ink'],
       ['Architecture', 'teal'],
@@ -95,7 +96,7 @@ describe('shelfPalette', () => {
   it('gives the six most used themes a dye each and the rest stone', () => {
     const themes = shelf('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h').theme;
     expect(themes.map((b) => b.dye)).toEqual(['ink', 'teal', 'plum', 'forest', 'ochre', 'rust', 'stone', 'stone', 'slate']);
-    expect(themes.at(-1)?.label).toBe('No theme yet');
+    expect(themes.at(-1)?.label).toBe('No category yet');
   });
 
   it('keeps the fixed dimensions as they are', () => {

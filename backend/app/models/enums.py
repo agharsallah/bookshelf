@@ -497,3 +497,11 @@ class ExplanationKind(StrEnum):
     SIMPLE = "simple"  # explain-paper: from zero, in steps
     VISUAL = "visual"  # draw-paper: a diagram of how it works, a chart of its result
     QUESTION = "question"  # ask-paper: your own question, answered from the text
+
+
+class AiStep(StrEnum):
+    """What to run for a document added as it is (`app.pipeline.as_is`)."""
+
+    EXPLANATIONS = "explanations"  # figures, code, formulas and tables
+    SUMMARIES = "summaries"  # one per chapter
+    EVERYTHING = "everything"  # the whole pipeline, up to the concept links

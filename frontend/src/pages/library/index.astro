@@ -1,7 +1,7 @@
 ---
 /**
  * The library: every book on the shelf, dyed by what matters to you (kind, reading,
- * study material or theme), as spines beside a lectern or as a catalogue list. Filters
+ * study material or category), as spines beside a lectern or as a catalogue list. Filters
  * and order live in query params (q, genre, reading, study, theme, tag, status, collection, sort); display
  * choices (view, dye, grouping) are the reader's own, in localStorage. Every book is
  * rendered and the filters hide the rest, so the page's script can filter as you type;
@@ -20,7 +20,7 @@ import Overview from '../../components/library/Overview.astro';
 import Shelf from '../../components/library/Shelf.astro';
 import ShelfTotals from '../../components/library/ShelfTotals.astro';
 import Toolbar from '../../components/library/Toolbar.astro';
-import { facet, shelfPalette } from '../../components/library/facets';
+import { facet, NO_THEME, shelfPalette } from '../../components/library/facets';
 import { hasFilters, libraryHref, NO_FILTERS, noMatchMessage, parseFilters, tagCloud } from '../../components/library/filters';
 import { libraryItems } from '../../components/library/items';
 import { loadLibrary, membershipsOf } from '../../components/library/load';
@@ -46,6 +46,7 @@ const addOpen = add !== null;
 const [{ documents, problem, files, filesProblem, extras, collections, archived }, words] = await Promise.all([loadLibrary(), loadWords(serverApi())]);
 const palette = shelfPalette(documents);
 const items = libraryItems(documents, extras, filters, sort, palette, membershipsOf(collections));
+const categories = palette.theme.map((b) => b.value).filter((value) => value !== NO_THEME);
 const collectionNames = Object.fromEntries(collections.map((c) => [c.slug, c.name]));
 const total = documents.length;
 const shown = items.filter((item) => !item.hidden).length;
@@ -118,7 +119,7 @@ const onShelf = shelfSentence(facet(palette, 'kind', items.map((i) => i.buckets)
       </div>
     )}
 
-    <AddBookDialog files={files} problem={filesProblem} open={addOpen} genre={addGenre} />
+    <AddBookDialog files={files} problem={filesProblem} open={addOpen} genre={addGenre} categories={categories} />
   </div>
 </BaseLayout>
 

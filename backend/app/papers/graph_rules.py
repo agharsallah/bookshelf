@@ -28,13 +28,23 @@ from app.jobs.queue import JobSpec
 from app.models import Artifact, Job
 from app.models.enums import DocumentStatus, JobKind
 from app.papers import cites
-from app.pipeline.orchestrator import _RANK, Effect, JobRule, Plan, State, link_finished
+from app.pipeline.orchestrator import (
+    _RANK,
+    Effect,
+    JobRule,
+    Plan,
+    State,
+    indexed_on_arrival,
+    link_finished,
+)
 
 SEMANTIC_REASON = "concepts"  # graph.pipeline.semantic_spec's payload.reason
 
 
 def embed_finished(state: State, job: Job) -> Plan:
     """A paper is indexed: link it with the paper skill (not link-concepts)."""
+    if indexed_on_arrival(state, job):
+        return Plan()
     relinks = _RANK.get(state.document.status, -1) < _RANK[DocumentStatus.LINKED]
     if (job.payload or {}).get("reason") == SEMANTIC_REASON or not relinks:
         return Plan(status=DocumentStatus.INDEXED)

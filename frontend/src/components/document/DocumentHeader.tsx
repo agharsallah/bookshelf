@@ -1,5 +1,5 @@
 /**
- * The document's title page: title, authors, year and tags, editable in place in
+ * The document's title page: title, authors, year, category and tags, editable in place in
  * workshop mode. Saving sends only what changed (`PATCH /documents/{ref}`).
  */
 import { useState, type SubmitEvent } from 'react';
@@ -9,7 +9,7 @@ import { Problem, problemOf, type ProblemInfo } from '../common/Problem';
 import { toast } from './toast';
 import styles from './DocumentHeader.module.css';
 
-type Meta = Pick<DocumentPublic, 'title' | 'authors' | 'year' | 'tags'>;
+type Meta = Pick<DocumentPublic, 'title' | 'authors' | 'year' | 'tags' | 'category'>;
 
 export interface DocumentHeaderProps {
   slug: string;
@@ -27,6 +27,7 @@ export interface Draft {
   title: string;
   authors: string;
   year: string;
+  category: string;
   tags: string;
 }
 
@@ -44,6 +45,8 @@ export function changesFrom(current: Meta, draft: Draft): { changes: DocumentUpd
   const authors = parseList(draft.authors);
   if (authors.join('\u0000') !== current.authors.join('\u0000')) changes.authors = authors;
   if (year !== current.year) changes.year = year;
+  const category = draft.category.trim() || null;
+  if (category !== (current.category ?? null)) changes.category = category;
   const tags = parseList(draft.tags);
   if (tags.join('\u0000') !== current.tags.join('\u0000')) changes.tags = tags;
   return { changes };
@@ -53,6 +56,7 @@ const toDraft = (meta: Meta): Draft => ({
   title: meta.title,
   authors: meta.authors.join(', '),
   year: meta.year === null ? '' : String(meta.year),
+  category: meta.category ?? '',
   tags: meta.tags.join(', '),
 });
 
@@ -77,7 +81,7 @@ export function DocumentHeader({ slug, initial, facts }: DocumentHeaderProps) {
     setSaving(true);
     try {
       const updated = await browserApi.patch<DocumentPublic>(`documents/${slug}`, result.changes);
-      setMeta({ title: updated.title, authors: updated.authors, year: updated.year, tags: updated.tags });
+      setMeta({ title: updated.title, authors: updated.authors, year: updated.year, tags: updated.tags, category: updated.category });
       setDraft(null);
       setProblem(null);
       toast('Details saved.', 'good');
@@ -108,6 +112,10 @@ export function DocumentHeader({ slug, initial, facts }: DocumentHeaderProps) {
           <input {...field('year')} inputMode="numeric" placeholder="None" />
         </label>
         <label>
+          <span>Category</span>
+          <input {...field('category')} maxLength={48} placeholder="None" />
+        </label>
+        <label className={styles.wide}>
           <span>Tags, separated by commas</span>
           <input {...field('tags')} />
         </label>
@@ -131,6 +139,11 @@ export function DocumentHeader({ slug, initial, facts }: DocumentHeaderProps) {
       {meta.authors.length > 0 ? <p className={styles.authors}>{meta.authors.join(', ')}</p> : null}
       <div className={styles.row}>
         {meta.year !== null ? <span className={styles.year}>{meta.year}</span> : null}
+        {meta.category ? (
+          <a className={styles.category} href={`/library?theme=${encodeURIComponent(meta.category)}`}>
+            {meta.category}
+          </a>
+        ) : null}
         {meta.tags.map((tag) => (
           <a key={tag} className={styles.tag} href={`/library?tag=${encodeURIComponent(tag)}`}>
             {tag}

@@ -12,6 +12,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import AddToCollection from '../../../components/collections/AddToCollection';
 import { collectionOf } from '../../../components/collections/load';
 import { collectionParam, inCollection } from '../../../components/collections/path';
+import AiSteps from '../../../components/document/AiSteps';
 import ChapterStrip from '../../../components/document/ChapterStrip';
 import DocumentActions from '../../../components/document/DocumentActions';
 import StudyShelf from '../../../components/document/StudyShelf.astro';
@@ -155,7 +156,7 @@ const added = data ? new Date(data.doc.created_at).toLocaleDateString('en-GB', {
           <DocumentHeader
             client:visible
             slug={data.doc.slug}
-            initial={{ title: data.doc.title, authors: data.doc.authors, year: data.doc.year, tags: data.doc.tags }}
+            initial={{ title: data.doc.title, authors: data.doc.authors, year: data.doc.year, tags: data.doc.tags, category: data.doc.category }}
             facts={facts}
           />
           <AddToCollection client:visible documentId={data.doc.id} />
@@ -226,6 +227,7 @@ const added = data ? new Date(data.doc.created_at).toLocaleDateString('en-GB', {
                 archivedAt={data.doc.archived_at}
               />
             )}
+            {data.doc.as_is && <AiSteps client:visible slug={data.doc.slug} paper={data.doc.genre === 'paper'} parsed={parsed && !needsReview} />}
             {data.doc.paused && (
               <div class="workshop-only">
                 <PausedNotice client:load documentRef={data.doc.slug} paused={data.doc.paused} />
@@ -319,6 +321,7 @@ const added = data ? new Date(data.doc.created_at).toLocaleDateString('en-GB', {
                 slug={data.doc.slug}
                 initialStatus={data.doc.status}
                 initialJobs={data.jobs}
+                asIs={data.doc.as_is}
               />
             </div>
 

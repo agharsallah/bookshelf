@@ -54,9 +54,13 @@ export interface DocumentCreate {
   tags?: string[];
   /** Omitted: detected (a URL is an article). Explicit: kept over detection. */
   genre?: Genre;
+  /** The shelf section; the shelf's own spelling of it is kept. */
+  category?: string;
+  /** On the shelf with no AI step until `POST /documents/{ref}/ai`. */
+  as_is?: boolean;
 }
 
-/** `PATCH /documents/{ref}`: omitted fields are left alone; `year: null` clears it. */
+/** `PATCH /documents/{ref}`: omitted fields are left alone; `year: null` and `category: null` clear them. */
 export interface DocumentUpdate {
   title?: string;
   authors?: string[];
@@ -64,6 +68,7 @@ export interface DocumentUpdate {
   tags?: string[];
   language?: string;
   genre?: Genre;
+  category?: string | null;
 }
 
 export interface DocumentPublic {
@@ -82,6 +87,10 @@ export interface DocumentPublic {
   status: DocumentStatus;
   parse_tier: number | null;
   tags: string[];
+  /** The shelf section a person chose, over the library card's theme. */
+  category?: string | null;
+  /** Added as it is: its AI steps wait for `POST /documents/{ref}/ai`. */
+  as_is?: boolean;
   created_at: string;
   updated_at: string;
   /** When it was archived (off the shelf, nothing lost); null while on the shelf. */
@@ -180,6 +189,15 @@ export interface DocumentResumed {
   document: DocumentDetail;
   /** Jobs the ceiling had stopped, queued again. */
   requeued: JobPublic[];
+}
+
+/** What `POST /documents/{ref}/ai` runs: one step (the rest keeps waiting), or the whole pipeline. */
+export type AiStep = 'explanations' | 'summaries' | 'everything';
+
+/** `200` body of `POST /documents/{ref}/ai`. */
+export interface DocumentStarted {
+  document: DocumentPublic;
+  jobs: JobPublic[];
 }
 
 /** `200` body of `POST /documents/{ref}/outline/confirm`: now `parsed`, plus the first jobs. */

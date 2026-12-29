@@ -27,7 +27,8 @@ or a review that moved the preferred version, queues the document's `harvest_pil
 entry points' return values (the pipeline's own jobs) leave it out.
 
 A paper (`genre = paper`) runs its own profile, `app.papers.profile` (docs/PAPERS.md §3):
-`rules_for(document)` picks the tables, so book rules stay as they are.
+`rules_for(document)` picks the tables, so book rules stay as they are. A document added as it
+is (`as_is`) keeps its profile without the jobs that need a model (`app.pipeline.as_is`).
 """
 
 import logging
@@ -128,6 +129,10 @@ class State:
     tree: Tree
     _scopes: dict[ArtifactType, set[str | None]] = field(default_factory=dict)
 
+    @classmethod
+    def load(cls, session: Session, document: Document) -> "State":
+        return cls(session=session, document=document, tree=Tree.load(session, document))
+
     def has(self, kind: ArtifactType, anchor: str | None) -> bool:
         """A live (non-rejected) artifact of `kind` exists for this scope."""
         if kind not in self._scopes:
@@ -201,16 +206,23 @@ def _section_jobs(state: State) -> list[JobSpec]:
     ]
 
 
-def start_distillation(state: State) -> Plan:
-    """A parsed document: explain its elements, summarize chapters, then distil."""
-    if state.document.status is not DocumentStatus.PARSED:
-        return Plan()
-    elements = [
+def element_specs(state: State) -> list[JobSpec]:
+    return [
         state.spec(kind, leaf.anchor)
         for leaf in state.tree.leaves()
         if (kind := element_job(leaf)) is not None
     ]
-    summaries = [state.spec(JobKind.SUMMARIZE, ch.anchor) for ch in state.tree.chapters()]
+
+
+def summary_specs(state: State) -> list[JobSpec]:
+    return [state.spec(JobKind.SUMMARIZE, ch.anchor) for ch in state.tree.chapters()]
+
+
+def start_distillation(state: State) -> Plan:
+    """A parsed document: explain its elements, summarize chapters, then distil."""
+    if state.document.status is not DocumentStatus.PARSED:
+        return Plan()
+    elements, summaries = element_specs(state), summary_specs(state)
     if elements:  # section notes wait for the element explanations they will cite
         return Plan(jobs=elements + summaries, status=DocumentStatus.ENRICHING)
     return Plan(jobs=summaries + _section_jobs(state), status=DocumentStatus.DISTILLING)
@@ -273,7 +285,19 @@ def derive_finished(state: State, job: Job) -> Plan:
     return Plan(jobs=[narration.narrate_spec(script, [str(v) for v in voices])])
 
 
+ON_ARRIVAL = "as_is"  # `embed` payload key: indexed on arrival, before any AI step
+
+
+def indexed_on_arrival(state: State, job: Job) -> bool:
+    """An `embed` queued while the document was as it is, ending after its AI steps started
+    but before it is distilled: the concept links must wait for the brief's own embed."""
+    early = _RANK.get(state.document.status, -1) < _RANK[DocumentStatus.DISTILLED]
+    return early and not state.document.as_is and bool((job.payload or {}).get(ON_ARRIVAL))
+
+
 def embed_finished(state: State, job: Job) -> Plan:
+    if indexed_on_arrival(state, job):
+        return Plan()
     return Plan(jobs=[state.spec(JobKind.LINK_CONCEPTS)], status=DocumentStatus.INDEXED)
 
 
@@ -392,11 +416,16 @@ BOOK_RULES = Rules(start_distillation, AFTER_JOB, AFTER_APPROVAL, AFTER_REJECTIO
 
 def rules_for(document: Document) -> Rules:
     """The document's profile: a paper's lives in `app.papers.profile`."""
-    if document.genre is not Genre.PAPER:
-        return BOOK_RULES
-    from app.papers.profile import RULES  # lazy: the profile is built on State and Plan
+    rules = BOOK_RULES
+    if document.genre is Genre.PAPER:
+        from app.papers.profile import RULES  # lazy: the profile is built on State and Plan
 
-    return RULES
+        rules = RULES
+    if not document.as_is:
+        return rules
+    from app.pipeline import as_is  # lazy, as above
+
+    return as_is.rules(rules)
 
 
 # --- Entry points ---------------------------------------------------------------------
@@ -406,7 +435,7 @@ def _state(session: Session, document_id: object) -> State | None:
     document = session.get(Document, document_id)
     if document is None or document.status in BLOCKED:
         return None
-    return State(session=session, document=document, tree=Tree.load(session, document))
+    return State.load(session, document)
 
 
 def _advance(document: Document, target: DocumentStatus) -> bool:
@@ -417,12 +446,19 @@ def _advance(document: Document, target: DocumentStatus) -> bool:
 
 
 def _apply(state: State, plan: Plan) -> list[Job]:
+    held = state.document.as_is  # no AI step on its own: no distilling, no jobs for a model
+    if held and plan.status is not DocumentStatus.INDEXED:
+        plan.status = None
     if plan.status is not None and _advance(state.document, plan.status):
         state.session.add(state.document)
         state.session.commit()
     specs = list(plan.jobs)
     for effect in plan.effects:
         specs.extend(effect(state.session))
+    if held:
+        from app.pipeline import as_is  # lazy: built on State and Plan
+
+        specs = [spec for spec in specs if as_is.allowed(spec)]
     queued = [job for spec in specs if (job := queue.enqueue(state.session, spec))]
     if specs or plan.status:
         logger.info(
