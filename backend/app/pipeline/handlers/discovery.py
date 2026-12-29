@@ -65,6 +65,7 @@ def run_discovery_write(ctx: JobContext) -> HandlerResult:
             overview_runner=recorded(default_runner(), ctx.job, skill="overview-paper"),
             connect_runner=recorded(default_runner(), ctx.job, skill="relate-paper"),
             digest_runner=recorded(default_runner(), ctx.job, skill="write-digest"),
+            news_runner=recorded(default_runner(), ctx.job, skill="write-news"),
         )
     glossary.ask(ctx.session)  # the new papers' hard words, once the digest can be read
     return HandlerResult(result=result, cost_tokens=tokens)

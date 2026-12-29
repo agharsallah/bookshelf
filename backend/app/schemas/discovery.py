@@ -197,11 +197,51 @@ class Primer(BaseModel):
     text: str
 
 
+class NewsLink(BaseModel):
+    source: str  # the feed it came from
+    site: str  # the website it leads to
+    title: str
+    url: str
+    summary: str = ""  # the source's own words
+    discussion_url: str | None = None  # Hacker News
+    points: int | None = None
+    comments: int | None = None
+
+
+class NewsStory(BaseModel):
+    """An event that several sources report."""
+
+    headline: str
+    text: str
+    sources: list[str]
+    links: list[NewsLink]
+
+
+class NewsEntry(BaseModel):
+    text: str
+    link: NewsLink
+
+
+class NewsSection(BaseModel):
+    name: str
+    links: list[NewsLink]
+
+
+class DigestNews(BaseModel):
+    stories: list[NewsStory]  # the most repeated first
+    talked_about: list[NewsEntry]
+    worth_reading: NewsEntry | None
+    sections: list[NewsSection]  # the headlines that matter to you
+    missing: list[str]  # sources that did not answer
+    read_at: datetime
+
+
 class DigestBody(BaseModel):
     headline: str
     intro: str
     primer: Primer | None = None  # absent before write-digest@2
     themes: list[DigestTheme]
+    news: DigestNews | None = None  # absent from digests written before there was one
 
 
 class ActivityStep(BaseModel):

@@ -21,6 +21,7 @@ TIERS = {
     "triage-papers": Tier.EXPLORE,
     "overview-paper": Tier.DISTIL,
     "write-digest": Tier.DISTIL,
+    "write-news": Tier.DISTIL,
     "tune-interests": Tier.DISTIL,
     "explain-paper": Tier.DISTIL,
     "draw-paper": Tier.DISTIL,

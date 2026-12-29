@@ -5,7 +5,7 @@
 A daily digest of AI papers in two tracks: **New** (just published) and **Proven** (well cited
 over the last months). Each paper is summarised, explains why it was picked, and is delivered
 once. One click explains it, draws it or answers your question (§11); another puts it on the shelf,
-where the paper pipeline does the deep read.
+where the paper pipeline does the deep read. The day's industry news is a part of its own (§14).
 
 ## 1. Decisions
 
@@ -28,7 +28,7 @@ written gives its picks back when the next day starts: nobody saw them.
 
     discovery_collect  sources → merge by identity → discovery_papers, discovery_signals
     discovery_rank     eligible → prescore → triage-papers (top 40) → score → select → picks
-    discovery_write    overview-paper per pick (full text) → write-digest → done
+    discovery_write    overview-paper per pick (full text) → write-digest → write-news (§14) → done
 
 `payload = {"run_id": …}`, `input_hash = run id`. `sequence` 0 is the day's digest; "Find more"
 adds 1, 2, … with the next best papers. Dates are the server's local date.
@@ -56,7 +56,7 @@ on the paper (`triage`, `overview`) with `<skill>@<version>` in the `_version` c
   takeaway, terms: [{term, meaning}], check: {question, answer}}`. The last three may be missing:
   overviews written before they existed stay as they are.
 - `papers.words`: a generated `tsvector` of title, abstract and overview, for "Find a paper".
-- `runs.digest`: `{headline, intro, themes: [{title, text, paper_ids}], primer: {concept, text}}`.
+- `runs.digest`: `{headline, intro, themes: [{title, text, paper_ids}], primer: {concept, text}, news}`; `news`: §14.
 - `papers.connections`: `{relations: [{relation, text, known}], try_this: {goal, text}}`; null until looked for.
 - `discovery_explanations`, `discovery_cards` (`*_discovery_learning.sql`): §11.
 - `discovery_answers`, `discovery_reports` (`*_learning_loop.sql`): §12.
@@ -116,6 +116,7 @@ only papers a run considered have grades. A run embeds at most 2,000 papers; the
 | `relate-paper` | distil | an overview, what you already know, your goals → what agrees, contradicts or repeats, one thing to try (§12) |
 | `grade-answer` | distil | today's question and your answer → verdict, feedback, what was missing (§12) |
 | `write-digest` | distil | the picks' overviews and connections, goals, gaps → headline, intro, themes, the one idea to know first |
+| `write-news` | distil | the day's headlines, topics, goals, headlines already told → repeated stories, what is talked about, one article, the headlines to list (§14) |
 | `explain-paper` · `draw-paper` · `ask-paper` | distil | one paper, when you ask → an explanation from zero, a drawing, an answer (§11) |
 | `tune-interests` | distil | interests and feedback → proposed interests, applied only when you accept |
 
@@ -167,7 +168,7 @@ backend/app/discovery/
   application/     runs (lifecycle) · activity (progress) · profile · collect · pool · rank · triage · write · tune
                    views · library · proven · feedback · shelf (what the API calls)
                    explanations · cards · find (§11)
-                   knowledge · connections · gaps · quiz · reports · refresh · met (§12)
+                   knowledge · connections · gaps · quiz · reports · refresh · met (§12) · news (§14)
   infrastructure/  arxiv · huggingface · openalex · repository · fulltext
 backend/app/pipeline/handlers/discovery.py · app/jobs/discovery_schedule.py
 backend/app/api/routes/discovery.py · app/schemas/discovery.py · app/models/discovery.py
@@ -248,3 +249,35 @@ digest and by past ones). On a phone the index is a strip of numbers along the t
 - Which papers you opened is kept in the browser, for the digest read last (`lib/discover/reading.ts`).
 
 The lists (best, find, saved) keep the card (`PaperCard`).
+
+## 14. The news
+
+A digest has two parts, chosen at its top: **Papers** and **News**. The news holds its highlights (up to
+three stories **seen in several places**, up to two things people are talking about, one article to
+read), then a page of headlines per section. It is written at the end of `discovery_write` and kept in
+`digest.news`: `{stories, talked_about, worth_reading, sections: [{name, links}], missing, read_at}`.
+Older digests have none, and then show no parts.
+
+| Section | Sources (`SOURCES` in `infrastructure/newsfeeds.py`) |
+|---|---|
+| Discussions | Hacker News' front page, Lobsters, the posts passed on most at fosstodon.org (Mastodon) |
+| Tech news | Techmeme, TechCrunch, Ars Technica, The Verge, The New Stack, LWN, BleepingComputer |
+| AI | OpenAI, Google DeepMind, Google AI, Hugging Face, Latent Space |
+| Engineering | InfoQ, Simon Willison, GitHub, Stack Overflow, Cloudflare, AWS, Martin Fowler, Pragmatic Engineer; the article to read comes from here |
+
+All are free and need no key. News is read 2 to 4 days back, blogs that post less often 7. To follow
+another feed, add a line. X costs money for each post read, LinkedIn has no search of public posts and
+Reddit closed its feeds in November 2026, so their posts come in only when another source links to them.
+
+- **The model groups and chooses, Python counts.** `write-news` says which headlines tell one event. A story
+  stays when two sources have it and its headlines share a page or words that say something
+  (`domain/news.py`). Numbers must be in its own headlines. What fails is sent back once, then left out.
+- Stories keep the model's order, what matters most to someone who builds software first; the first three
+  that hold are shown, and a further one becomes a headline.
+- A post is "talked about" from 100 points, any other link from 100 comments.
+- A section shows at most 10 headlines, 4 of one source, as their sources wrote them.
+- A highlight is left out for the next 7 days. A headline that was only listed is not listed again, but
+  may still grow into a story. Headlines of stories already told are given to the skill.
+- Only headlines and the feeds' summaries are read, never the articles; the page says so.
+- **It never costs the papers their digest**: when the feeds, the model or a usage limit fail, the
+  digest has no news. A source that did not answer is named under the highlights.

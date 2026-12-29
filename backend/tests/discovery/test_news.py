@@ -1,0 +1,331 @@
+"""The news page: what the feeds give, which stories hold, and that it never costs a digest."""
+
+import json
+from dataclasses import replace
+from datetime import UTC, date, datetime, timedelta
+
+import httpx
+import pytest
+
+from app.discovery.application.news import write_news
+from app.discovery.domain.interests import DEFAULT_INTERESTS
+from app.discovery.domain.news import Likeness, NewsItem, one_a_page, unknown_numbers, url_key
+from app.discovery.infrastructure import newsfeeds
+from app.models.enums import DiscoveryStage
+from app.pipeline.runner import FakeRunner, UsageLimitError
+from app.schemas.discovery import DigestBody
+from tests.discovery.factories import make_run
+from tests.discovery.test_write import GOOD, add_picks, digest, shown, write
+
+TODAY = date(2026, 12, 29)
+NOW = datetime(2026, 12, 29, 8, tzinfo=UTC)
+ARTICLE = "https://support.example.com/removing-a-test"
+
+
+def hit(number, title, url=None, *, points=100, comments=10, hours=20):
+    at = int((NOW - timedelta(hours=hours)).timestamp())
+    row = {"objectID": str(number), "title": title, "points": points, "num_comments": comments}
+    return row | {"created_at_i": at} | ({"url": url} if url else {})
+
+
+HITS = [
+    hit(1, "Editor maker confirms a hidden test", "https://twitter.com/dev/status/1", points=2221),
+    hit(2, "Ansible Galaxy down over 24 hours", "https://status.ansible.example", points=206),
+    hit(3, "Bees need six nutrients", "https://science.example/bees", points=257),
+    hit(4, "What are you building?", comments=541),
+    hit(5, "An old link", "https://old.example/a", hours=200),
+]
+TECHMEME = f"""<rss><channel>
+<item><title>An attacker breached Ansible's Galaxy registry through a zero-day (Lava)</title>
+<link>https://www.techmeme.com/261228/p17#a</link><pubDate>Mon, 28 Dec 2026 15:35:23 -0500</pubDate>
+<description><![CDATA[<A HREF="{ARTICLE}"><IMG SRC="x.jpg"></A>
+<A HREF="https://www.techmeme.com/261228/p17#a">link</A> Lava: <B>Galaxy</B> is offline
+&mdash; since Dec. 26]]></description></item></channel></rss>"""
+ATOM = """<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Publishing Git repos</title>
+<link rel="self" href="https://blog.example/self"/><link href="https://blog.example/git?utm_source=f"/>
+<updated>2026-12-28T10:00:00Z</updated><summary type="html">&lt;p&gt;Static &lt;b&gt;sites&lt;/b&gt;
+&lt;/p&gt;</summary></entry></feed>"""
+LINK = '<a href="https://a.example/x"><span>https://</span><span>a.example/x</span></a>'
+EMPTY = "<rss><channel></channel></rss>"
+
+
+def rss(title, description):
+    return f"""<rss><channel><item><title>{title}</title><link>https://a.example/1</link>
+<pubDate>Mon, 28 Dec 2026 15:35:23 -0500</pubDate>
+<description><![CDATA[{description}]]></description></item></channel></rss>"""
+
+
+def feeds(**answers):
+    """Answers by a part of the host; `None` is a server error."""
+    known = {
+        "algolia": {"hits": HITS},
+        "techmeme": TECHMEME,
+        "simonwillison": ATOM,
+        "fosstodon": [],
+    } | answers
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        body = next((v for k, v in known.items() if k in request.url.host), EMPTY)
+        if body is None:
+            return httpx.Response(500)
+        if isinstance(body, str):
+            return httpx.Response(200, text=body)
+        return httpx.Response(200, json=body)
+
+    return handle
+
+
+def client(**answers):
+    return httpx.Client(transport=httpx.MockTransport(feeds(**answers)))
+
+
+# N1 the post, N2 Galaxy on HN, N3 bees, N4 the question, N5 Techmeme, N6 the blog
+GALAXY = {"headline": "Galaxy is offline", "text": "It was breached.", "item_ids": ["N2", "N5"]}
+
+
+def reply(stories=(GALAXY,), talked=(), read=None, headlines=()):
+    body = {"stories": list(stories), "talked_about": list(talked), "worth_reading": read}
+    return json.dumps(body | {"headlines": list(headlines)})
+
+
+def news(session, *replies, **answers):
+    runner = FakeRunner(*replies)
+    run = make_run(session, TODAY, stage=DiscoveryStage.WRITE)
+    body = write_news(
+        session, run.id, TODAY, DEFAULT_INTERESTS, client=client(**answers), runner=runner, now=NOW
+    )
+    return body, runner
+
+
+# --- The feeds ----------------------------------------------------------------------
+
+
+def test_the_feeds_give_headlines_with_the_article_they_lead_to():
+    items, missing = newsfeeds.collect(client(), NOW)
+    by_title = {i.title: i for i in items}
+
+    assert missing == [] and "An old link" not in by_title
+    galaxy = by_title["An attacker breached Ansible's Galaxy registry through a zero-day"]
+    assert (galaxy.source, galaxy.url) == ("Techmeme", ARTICLE)
+    assert "Galaxy is offline — since Dec. 26" in galaxy.summary
+    blog = by_title["Publishing Git repos"]
+    assert blog.url.startswith("https://blog.example/git") and blog.summary == "Static sites"
+    question = by_title["What are you building?"]
+    assert question.url == question.discussion_url == "https://news.ycombinator.com/item?id=4"
+
+
+def test_the_posts_people_pass_on_are_read_but_not_hidden_or_foreign_ones():
+    post = {"url": "https://m.example/@a/1", "content": f"<p>Man pages<br><b>st</b>op {LINK}</p>"}
+    post |= {"language": "en", "created_at": "2026-12-28T10:00:00Z", "reblogs_count": 99}
+    others = [post | {"sensitive": True}, post | {"language": "de"}, post | {"content": ""}, 3]
+    items, _ = newsfeeds.collect(client(fosstodon=[post, *others]), NOW)
+    (found,) = [i for i in items if i.source == "Mastodon"]
+    assert (found.title, found.points, found.section) == ("Man pages stop", 99, "Discussions")
+    assert "talked_about" not in found.uses
+    assert "talked_about" in replace(found, points=100).uses
+
+
+def test_a_summary_ends_at_a_word_and_leaves_out_what_the_site_adds():
+    link = '<a href="https://lobste.rs/s/abc/merkle">Comments</a>'
+    items, _ = newsfeeds.collect(
+        client(
+            lobste=rss("Merkle trees", link),
+            thenewstack=rss("Code review", "It may end. The post Code review appeared first on X."),
+            lwn=rss("Long", "word " * 60),
+        ),
+        NOW,
+    )
+    by = {i.source: i for i in items}
+    assert by["Lobsters"].summary == ""
+    assert by["Lobsters"].discussion_url == "https://lobste.rs/s/abc/merkle"
+    assert by["The New Stack"].summary == "It may end."
+    assert by["LWN"].summary.endswith("word…") and len(by["LWN"].summary) <= 200
+
+
+def test_a_source_that_fails_is_named_and_the_others_are_read():
+    items, missing = newsfeeds.collect(
+        client(techmeme=None, algolia=["?"], openai="oops", fosstodon={}), NOW
+    )
+    assert missing == ["Hacker News", "Mastodon", "Techmeme", "OpenAI"]
+    assert [i.source for i in items] == ["Simon Willison"]
+
+
+def test_what_an_item_may_be_used_for():
+    items, _ = newsfeeds.collect(client(), NOW)
+    uses = {i.title.split()[0]: i.uses[2:] for i in items}
+    assert uses["Editor"] == ["talked_about"]  # a post, with 10 comments
+    assert uses["What"] == ["talked_about"]  # not a post, with 541
+    assert uses["Ansible"] == [] and uses["Publishing"] == ["worth_reading"]
+
+
+# --- What holds ---------------------------------------------------------------------
+
+
+def item(title, source="A", url=None, summary=""):
+    return NewsItem(source, title, url or f"https://{source}.example/{len(title)}", NOW, summary)
+
+
+def test_headlines_are_alike_by_their_page_or_by_words_that_say_something():
+    down, breach = item("Ansible Galaxy is down"), item("Attacker breached Galaxy registry", "B")
+    same = item("Something else entirely", "C", url=f"{down.url}/?utm_source=x")
+    fillers = [item(f"OpenAI thing{n}", "D", url=f"https://d.example/{n}") for n in range(6)]
+    likeness = Likeness([down, breach, same, *fillers])
+
+    assert likeness.alike(down, breach) and likeness.alike(down, same)
+    assert not likeness.alike(fillers[0], fillers[1])  # only a word half the day has
+    assert likeness.together([fillers[0], down, breach]) == [down, breach]
+
+
+def test_addresses_and_numbers():
+    assert url_key("https://twitter.com/a/1/") == url_key("http://www.x.com/a/1?utm_medium=b")
+    assert url_key("https://a.example/ml/x%40y/") == url_key("https://a.example/ml/x@y/")
+    assert url_key("https://a.example/p?id=1") != url_key("https://a.example/p?id=2")
+    assert unknown_numbers("Down 24 hours, 3 breaches", [item("Down over 24 hours")]) == ["3"]
+    assert unknown_numbers("A 3D library of 5GB", []) == ["5"]
+
+
+def test_a_page_two_sources_lead_to_is_listed_once_with_its_discussion():
+    told = item("Galaxy breached", "Techmeme", url="https://lava.example/galaxy")
+    discussed = replace(told, source="Hacker News", url=f"{told.url}/", discussion_url="https://hn")
+    other = item("Galaxy is down", "InfoQ")
+    assert one_a_page([told, discussed, other]) == [discussed, other]
+
+
+# --- The page -----------------------------------------------------------------------
+
+
+def test_a_page_of_news(session):
+    talked = {"id": "N1", "text": "A post says there was a hidden test."}
+    read = {"id": "N6", "text": "How to publish repositories as a site."}
+    listed = ["N1", "N2", "N3"]  # the first two are already among the highlights
+    body, runner = news(session, reply(talked=[talked], read=read, headlines=listed))
+
+    page = DigestBody.model_validate(
+        {"headline": "h", "intro": "i", "themes": [], "news": body}
+    ).news
+    assert page.stories[0].sources == ["Hacker News", "Techmeme"]
+    assert [k.url for k in page.stories[0].links] == ["https://status.ansible.example", ARTICLE]
+    assert page.talked_about[0].link.points == 2221 and page.worth_reading.link.title
+    assert [k.title for s in page.sections for k in s.links] == [HITS[2]["title"]]
+    assert len(runner.calls) == 1
+
+
+BAD = [
+    {**GALAXY, "item_ids": ["N2", "N3"]},  # nothing in common
+    {**GALAXY, "item_ids": ["N2", "N99"]},  # not an item
+    {**GALAXY, "text": "It hit 9000 teams."},  # a number nobody gave
+]
+
+
+@pytest.mark.parametrize("bad", BAD)
+def test_a_story_that_does_not_hold_is_sent_back_once_then_left_out(session, bad):
+    read = {"id": "N6", "text": "How to publish."}
+    body, runner = news(session, reply([bad], read=read))
+    assert len(runner.calls) == 2 and "Galaxy is offline" in runner.calls[1]["prompt"]
+    assert body["stories"] == [] and body["worth_reading"] is not None
+
+
+def test_the_first_three_stories_that_hold_are_shown_in_the_order_given(session):
+    names = ["Kafka", "Redis", "Postgres", "Docker"]
+    hits = [hit(n, f"{name} outage", points=n) for n, name in enumerate(names)]
+    ids = {n: [f"N{i}", f"N{i + 9}"] for i, n in enumerate(names, 1)}
+    told = [{"headline": n, "text": "It is down.", "item_ids": ids[n]} for n in names]
+    posts = [
+        {"url": f"https://m.example/{n}", "content": f"{n} is down", "created_at": NOW.isoformat()}
+        for n in names
+    ]
+    hits += [hit(n, f"Other {n}", f"https://a.example/{n}") for n in range(10, 15)]
+    listed = [f"N{n}" for n in range(1, 10)]  # more than one source may have
+    body, _ = news(
+        session,
+        reply(told, headlines=listed),
+        algolia={"hits": hits},
+        fosstodon=posts,
+        techmeme=EMPTY,
+    )
+    assert [s["headline"] for s in body["stories"]] == names[:3]
+    (rest,) = body["sections"]  # the fourth leads the headlines
+    assert [k["title"] for k in rest["links"]] == [
+        "Docker outage",
+        "Other 10",
+        "Other 11",
+        "Other 12",
+    ]
+
+
+def test_an_item_is_shown_once_and_only_where_it_may_go(session):
+    post = {"id": "N1", "text": "A post."}
+    bees = {"id": "N3", "text": "Bees."}
+    body, _ = news(session, reply(talked=[post, post], read=bees))
+    assert len(body["talked_about"]) == 1 and body["worth_reading"] is None
+
+
+def test_yesterdays_links_are_not_shown_again(session):
+    body, _ = news(session, reply())
+    stored = {"headline": "h", "intro": "i", "themes": [], "news": body}
+    make_run(session, TODAY - timedelta(days=1), digest=stored)
+
+    again = FakeRunner(reply([]))
+    run = make_run(session, TODAY, sequence=1)
+    write_news(session, run.id, TODAY, DEFAULT_INTERESTS, client=client(), runner=again, now=NOW)
+
+    given = shown(again.calls[0])
+    assert given["told"] == ["Galaxy is offline"]
+    assert not any("Galaxy" in i["title"] for i in given["items"])
+
+
+def test_headlines_are_listed_by_section_a_page_once_and_not_again_the_next_day(session):
+    body, _ = news(session, reply([], headlines=["N6", "N2", "N1", "N5"]))
+    names = {s["name"]: [k["source"] for k in s["links"]] for s in body["sections"]}
+    assert names == {
+        "Discussions": ["Hacker News", "Hacker News"],
+        "Tech news": ["Techmeme"],
+        "Engineering": ["Simon Willison"],
+    }
+    make_run(
+        session, TODAY - timedelta(days=1), digest={"headline": "h", "themes": [], "news": body}
+    )
+
+    again = FakeRunner(reply(headlines=["N2", "N3"]))
+    run = make_run(session, TODAY, sequence=1)
+    later = write_news(
+        session, run.id, TODAY, DEFAULT_INTERESTS, client=client(), runner=again, now=NOW
+    )
+    assert shown(again.calls[0])["items"][1]["uses"] == ["news"]
+    assert [k["title"] for s in later["sections"] for k in s["links"]] == [HITS[2]["title"]]
+    assert later["stories"][0]["headline"] == "Galaxy is offline"  # it grew into a story
+
+
+def test_no_section_or_source_takes_more_than_its_share(session):
+    hits = [hit(n, f"Headline {n}", f"https://a.example/{n}") for n in range(8)]
+    ids = [f"N{n}" for n in range(1, 9)]
+    body, _ = news(session, reply([], headlines=ids), algolia={"hits": hits})
+    assert [len(s["links"]) for s in body["sections"]] == [4]
+
+
+def test_a_day_with_nothing_has_no_page_and_asks_no_model(session):
+    body, runner = news(session, reply(), algolia=None, techmeme=None, simonwillison=None)
+    assert body is None and runner.calls == []
+
+
+def limit(_prompt):
+    raise UsageLimitError("usage limit reached")
+
+
+@pytest.mark.parametrize("answer", [limit, "sorry"])
+def test_news_never_costs_the_papers_their_digest(session, answer):
+    run = make_run(session, TODAY, stage=DiscoveryStage.WRITE)
+    add_picks(session, run)
+    write(
+        session, run, FakeRunner(GOOD), FakeRunner(digest(["P1"])), relay(), news=FakeRunner(answer)
+    )
+    session.refresh(run)
+    assert run.stage is DiscoveryStage.DONE
+    assert run.digest["headline"] and run.digest["news"] is None
+
+
+def relay():
+    """The feeds as they are at this moment, since the write stage reads the clock itself."""
+    fresh = hit(9, "A headline of today", "https://a.example/today")
+    fresh["created_at_i"] = int(datetime.now(UTC).timestamp())
+    return feeds(algolia={"hits": [fresh]})

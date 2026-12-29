@@ -1,0 +1,28 @@
+{
+  "stories": [
+    {
+      "headline": "A package registry is offline after a break-in",
+      "text": "Example Registry, where teams download shared build scripts, has been down for over 24 hours. Its maintainers say an attacker got in through a flaw nobody knew about.",
+      "item_ids": [
+        "N1",
+        "N3"
+      ]
+    }
+  ],
+  "talked_about": [
+    {
+      "id": "N2",
+      "text": "A developer's post says code review by agents made their team slower, and hundreds of people are arguing about it."
+    }
+  ],
+  "worth_reading": {
+    "id": "N4",
+    "text": "How one team cut the cost of its test suite by running only the tests a change can break."
+  },
+  "headlines": [
+    "N1",
+    "N2",
+    "N3",
+    "N4"
+  ]
+}

@@ -1,0 +1,12 @@
+name: write-news
+version: 1
+description: From the day's headlines, group the ones that tell the same event in several sources, and pick what people are talking about and one article to read, each in one or two plain sentences.
+tier: distil
+job_kind: null          # utility skill: run by the discovery_write job (app/discovery/application/news.py)
+artifact_type: null     # the news lands in discovery_runs.digest.news
+scope: document
+selector: news_items    # built by app/discovery/application/news.py, not a registered selector
+vision: false
+genre: paper
+gates:
+  grounding_min: 0      # writes only from the headlines it is given; Python checks ids, sources and numbers

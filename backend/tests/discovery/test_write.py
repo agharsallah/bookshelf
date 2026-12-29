@@ -8,6 +8,7 @@ import httpx
 import pytest
 
 from app.discovery.application.write import run_write
+from app.discovery.infrastructure.newsfeeds import SOURCES
 from app.models.enums import DiscoveryStage
 from app.pipeline.runner import FakeRunner, UsageLimitError
 from app.retrieval.embedding import FakeEmbedder
@@ -65,11 +66,20 @@ def add_picks(session, run, count=1, **fields):
     return papers
 
 
-def write(session, run, overviews, digests, respond=lambda _: httpx.Response(404), relating=None):
+def write(
+    session,
+    run,
+    overviews,
+    digests,
+    respond=lambda _: httpx.Response(404),
+    relating=None,
+    news=None,
+):
     client = httpx.Client(transport=httpx.MockTransport(respond))
     return run_write(
         session, run, client=client, embedder=FakeEmbedder(), overview_runner=overviews,
         connect_runner=relating or FakeRunner(NOTHING), digest_runner=digests,
+        news_runner=news or FakeRunner("{}"),
         sleep=lambda _: None,
     )  # fmt: skip
 
@@ -197,4 +207,4 @@ def test_no_transaction_is_open_during_downloads_and_model_calls(session, run):
         session, run, FakeRunner(watch(GOOD)), FakeRunner(watch(digest(["P1", "P2"]))),
         watch(httpx.Response(404)),
     )  # fmt: skip
-    assert seen == [0] * 5
+    assert seen == [0] * (5 + len(SOURCES))

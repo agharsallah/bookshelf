@@ -3,7 +3,8 @@
     pick without an overview from the current skill version
       → full text (else the abstract) → overview-paper → quotes checked → stored, committed
     pick without connections → relate-paper → what it changes for you (`connections`)
-    all picks, your goals and gaps → write-digest → run.digest → done
+    all picks, your goals and gaps → write-digest → run.digest
+    the news feeds → write-news → run.digest.news (`news`) → done
 
 One paper whose reply stays unusable, or that the model refuses, goes without an overview; a
 digest whose reply does leaves `run.digest` null. A usage limit, or a model that answers for no
@@ -20,7 +21,7 @@ import httpx
 from sqlmodel import Session, col, select
 
 from app.db.session import release
-from app.discovery.application import connections, reports, runs
+from app.discovery.application import connections, news, reports, runs
 from app.discovery.application.activity import Activity
 from app.discovery.application.gaps import open_gaps
 from app.discovery.application.skillrun import (
@@ -61,12 +62,13 @@ def run_write(
     overview_runner: ModelRunner,
     connect_runner: ModelRunner,
     digest_runner: ModelRunner,
+    news_runner: ModelRunner,
     sleep: Callable[[float], None] = time.sleep,
 ) -> tuple[dict[str, Any], int | None]:
     """Write what is missing and finish the run; returns the job's result and its tokens."""
     picked = _picked(session, run)
     overviews, relating = Metered(overview_runner), Metered(connect_runner)
-    digests = Metered(digest_runner)
+    digests, telling = Metered(digest_runner), Metered(news_runner)
     interests = Interests.model_validate(run.interests)
     skill = discovery_skill(OVERVIEW_SKILL)
     reader = FullTextReader(client, sleep=sleep)
@@ -102,13 +104,18 @@ def run_write(
     if picked:
         activity.step("digest")
     digest = write_digest(session, picked, interests, runner=digests) if picked else None
+    if digest is not None:
+        activity.step("news")
+        digest["news"] = news.write_news(
+            session, run.id, run.run_date, interests, client=client, runner=telling
+        )
     if not runs.hold(session, run, DiscoveryStage.WRITE):
         return dict(runs.PAST), None
     run.digest = digest
     if picked and digest is None:
         result["note"] = "the digest text could not be written; the papers are shown without it"
     runs.advance(session, run, DiscoveryStage.DONE)
-    spent = [m.tokens for m in (overviews, relating, digests) if m.tokens is not None]
+    spent = [m.tokens for m in (overviews, relating, digests, telling) if m.tokens is not None]
     return result, sum(spent) if spent else None
 
 

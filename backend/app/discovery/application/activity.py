@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 Step = Literal[
     "arxiv", "huggingface", "openalex", "storing",
     "filtering", "comparing", "grading", "choosing",
-    "reading", "connecting", "digest",
+    "reading", "connecting", "digest", "news",
 ]  # fmt: skip
 ReadingState = Literal["waiting", "reading", "done", "failed"]
 

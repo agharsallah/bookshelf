@@ -1,0 +1,262 @@
+"""The free news sources (docs/DISCOVERY.md §14): Hacker News' front page, what a Mastodon server
+for software people passes on most, and RSS or Atom feeds.
+
+    GET https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=50
+        {"hits": [{"objectID", "title", "url" (absent on a text post), "points",
+                   "num_comments", "created_at_i"}]}
+    GET https://fosstodon.org/api/v1/trends/statuses?limit=20
+        [{"url", "content" (HTML), "language", "sensitive", "created_at", "replies_count",
+          "reblogs_count", "favourites_count"}]
+    GET <feed>   RSS <item> or Atom <entry>
+
+Techmeme's items link to Techmeme; the article is the first other link of the description. No key
+is needed anywhere. Only headlines and the feeds' own summaries are read, never the articles.
+"""
+
+import json
+import re
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, replace
+from datetime import UTC, datetime, timedelta
+from email.utils import parsedate_to_datetime
+from textwrap import shorten
+from typing import Any
+
+import httpx
+from lxml import etree, html
+
+from app.discovery.domain.news import NewsItem
+from app.discovery.infrastructure.http import SourceError, get, web_url
+
+HN_URL = "https://hn.algolia.com/api/v1/search"
+HN_ITEM = "https://news.ycombinator.com/item?id="
+MASTODON_URL = "https://fosstodon.org/api/v1/trends/statuses"
+MAX_ITEMS = 12  # a source, newest first
+MAX_SUMMARY = 200
+MAX_POST = 280
+PARALLEL = 6  # sources read at once
+
+_PARSER = etree.XMLParser(resolve_entities=False, no_network=True, huge_tree=False, recover=True)
+_BYLINE = re.compile(r"\s+\([^()]*\)$")  # Techmeme: "Headline (Author/Publisher)"
+_FOOTER = re.compile(r"\s*The post .* appeared first on .*$")  # what WordPress adds to a summary
+_LINK = re.compile(r"https?://\S+")
+_BLOCKS = ("p", "br", "div", "li", "blockquote", "h1", "h2", "h3", "h4")
+
+
+@dataclass(frozen=True, slots=True)
+class Source:
+    name: str
+    section: str
+    read: Callable[[str, httpx.Client], list[NewsItem]]
+    days: float = 2  # how far back it is read
+    most: int = MAX_ITEMS
+    readable: bool = False  # its articles may be the day's one to read
+
+
+def collect(client: httpx.Client, now: datetime) -> tuple[list[NewsItem], list[str]]:
+    """What every source gave, and the names of those that did not answer."""
+
+    def read(source: Source) -> list[NewsItem] | None:
+        try:
+            return source.read(source.name, client)
+        except SourceError:
+            return None
+
+    items: list[NewsItem] = []
+    missing: list[str] = []
+    with ThreadPoolExecutor(PARALLEL) as pool:
+        answers = list(pool.map(read, SOURCES))
+    for source, found in zip(SOURCES, answers, strict=True):
+        if found is None:
+            missing.append(source.name)
+            continue
+        since = now - timedelta(days=source.days)
+        recent = [i for i in found if since <= i.published_at]
+        recent.sort(key=lambda i: i.published_at, reverse=True)
+        items += [
+            replace(i, section=source.section, readable=source.readable)
+            for i in recent[: source.most]
+        ]
+    return items, missing
+
+
+def hacker_news(name: str, client: httpx.Client) -> list[NewsItem]:
+    body = get(client, HN_URL, {"tags": "front_page", "hitsPerPage": 50}, name=name)
+    try:
+        hits = json.loads(body)["hits"]
+    except (ValueError, KeyError, TypeError):
+        hits = None
+    if not isinstance(hits, list):
+        raise SourceError(f"{name} sent something that is not a list of stories.")
+    return [item for hit in hits if isinstance(hit, dict) and (item := _hit(name, hit))]
+
+
+def _hit(name: str, hit: dict[str, Any]) -> NewsItem | None:
+    title, number, at = hit.get("title"), hit.get("objectID"), hit.get("created_at_i")
+    if not isinstance(title, str) or not str(number).isdigit() or not isinstance(at, int):
+        return None
+    discussion = f"{HN_ITEM}{number}"
+    return NewsItem(
+        source=name,
+        title=_squeeze(title),
+        url=web_url(hit.get("url")) or discussion,
+        published_at=datetime.fromtimestamp(at, UTC),
+        discussion_url=discussion,
+        points=_count(hit.get("points")),
+        comments=_count(hit.get("num_comments")),
+    )
+
+
+def mastodon(name: str, client: httpx.Client) -> list[NewsItem]:
+    try:
+        posts = json.loads(get(client, MASTODON_URL, {"limit": 20}, name=name))
+    except ValueError:
+        posts = None
+    if not isinstance(posts, list):
+        raise SourceError(f"{name} sent something that is not a list of posts.")
+    return [item for post in posts if isinstance(post, dict) and (item := _post(name, post))]
+
+
+def _post(name: str, post: dict[str, Any]) -> NewsItem | None:
+    text = _squeeze(_LINK.sub("", _plain(str(post.get("content") or ""))[0]))
+    url, at = web_url(post.get("url")), _when(str(post.get("created_at") or ""))
+    if not text or url is None or at is None or post.get("sensitive"):
+        return None
+    if post.get("language") not in ("en", None):
+        return None
+    shared = (_count(post.get("reblogs_count")) or 0) + (_count(post.get("favourites_count")) or 0)
+    return NewsItem(
+        source=name,
+        title=_cut(text, MAX_POST),
+        url=url,
+        published_at=at,
+        discussion_url=url,
+        points=shared,
+        comments=_count(post.get("replies_count")),
+        post=True,
+    )
+
+
+def feed(url: str) -> Callable[[str, httpx.Client], list[NewsItem]]:
+    def read(name: str, client: httpx.Client) -> list[NewsItem]:
+        try:
+            root = etree.fromstring(get(client, url, {}, name=name), _PARSER)
+        except (etree.XMLSyntaxError, ValueError):
+            root = None
+        if root is None:
+            raise SourceError(f"{name} sent something that is not a feed.")
+        entries = list(root.iter("{*}item", "{*}entry"))
+        return [i for n in entries if (i := _entry(name, n))]
+
+    return read
+
+
+def techmeme(name: str, client: httpx.Client) -> list[NewsItem]:
+    items = feed("https://www.techmeme.com/feed.xml")(name, client)
+    return [replace(i, title=_BYLINE.sub("", i.title)) for i in items]
+
+
+def lobsters(name: str, client: httpx.Client) -> list[NewsItem]:
+    """Its description is only a link to the discussion."""
+    return [replace(i, summary="") for i in feed("https://lobste.rs/rss")(name, client)]
+
+
+def _entry(name: str, node: etree._Element) -> NewsItem | None:
+    title, _ = _plain(_child(node, "title"))
+    summary, links = _plain(_child(node, "description", "summary", "content"))
+    link = _child(node, "link") or next(
+        (
+            n.get("href") or ""
+            for n in node.findall("{*}link")
+            if n.get("rel", "alternate") == "alternate"
+        ),
+        "",
+    )
+    if name == "Techmeme":
+        link = next((u for u in links if "techmeme.com" not in u), link)
+    url = web_url(link)
+    at = _when(_child(node, "pubDate", "published", "updated", "date"))
+    if not title or url is None or at is None:
+        return None
+    discussion = next((u for u in links if "//lobste.rs/s/" in u), None)
+    summary = _cut(_FOOTER.sub("", summary), MAX_SUMMARY)
+    return NewsItem(name, title, url, at, summary, discussion_url=discussion)
+
+
+def _cut(text: str, most: int) -> str:
+    """Ends at a word."""
+    return shorten(text, most, placeholder="…")
+
+
+def _child(node: etree._Element, *names: str) -> str:
+    for name in names:
+        if text := (node.findtext(f"{{*}}{name}") or "").strip():
+            return text
+    return ""
+
+
+def _plain(text: str) -> tuple[str, list[str]]:
+    """The words of a piece of HTML, and its links."""
+    if "<" not in text and "&" not in text:
+        return _squeeze(text), []
+    try:
+        node = html.fromstring(f"<div>{text}</div>")
+    except (etree.ParserError, ValueError):
+        return "", []
+    for block in node.iter(*_BLOCKS):  # only these part two words
+        block.tail = f" {block.tail or ''}"
+    return _squeeze("".join(str(t) for t in node.itertext())), [
+        a.get("href") or "" for a in node.iter("a")
+    ]
+
+
+def _when(text: str) -> datetime | None:
+    for parse in (datetime.fromisoformat, parsedate_to_datetime):
+        try:
+            at = parse(text)
+        except ValueError:
+            continue
+        return at if at.tzinfo else at.replace(tzinfo=UTC)
+    return None
+
+
+def _squeeze(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _count(value: object) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
+
+def _weekly(name: str, url: str) -> Source:
+    """A blog that posts now and then; what was listed on an earlier day is not listed again."""
+    return Source(name, "Engineering", feed(url), days=7, readable=True)
+
+
+# To follow another feed, add a line. The sections are shown in this order.
+SOURCES = (
+    Source("Hacker News", "Discussions", hacker_news, days=4, most=30),
+    Source("Lobsters", "Discussions", lobsters, days=3),
+    Source("Mastodon", "Discussions", mastodon, days=3),
+    Source("Techmeme", "Tech news", techmeme, most=15),
+    Source("TechCrunch", "Tech news", feed("https://techcrunch.com/feed/")),
+    Source("Ars Technica", "Tech news", feed("https://feeds.arstechnica.com/arstechnica/index")),
+    Source("The Verge", "Tech news", feed("https://www.theverge.com/rss/index.xml")),
+    Source("The New Stack", "Tech news", feed("https://thenewstack.io/feed/")),
+    Source("LWN", "Tech news", feed("https://lwn.net/headlines/rss")),
+    Source("BleepingComputer", "Tech news", feed("https://www.bleepingcomputer.com/feed/")),
+    Source("OpenAI", "AI", feed("https://openai.com/news/rss.xml"), days=7),
+    Source("Google DeepMind", "AI", feed("https://deepmind.google/blog/rss.xml"), days=7),
+    Source("Google AI", "AI", feed("https://blog.google/technology/ai/rss/"), days=7),
+    Source("Hugging Face", "AI", feed("https://huggingface.co/blog/feed.xml"), days=7),
+    Source("Latent Space", "AI", feed("https://www.latent.space/feed"), days=3),
+    Source("InfoQ", "Engineering", feed("https://feed.infoq.com/"), days=3, readable=True),
+    _weekly("Simon Willison", "https://simonwillison.net/atom/everything/"),
+    _weekly("GitHub", "https://github.blog/feed/"),
+    _weekly("Stack Overflow", "https://stackoverflow.blog/feed/"),
+    _weekly("Cloudflare", "https://blog.cloudflare.com/rss/"),
+    _weekly("AWS", "https://aws.amazon.com/blogs/aws/feed/"),
+    _weekly("Martin Fowler", "https://martinfowler.com/feed.atom"),
+    _weekly("Pragmatic Engineer", "https://newsletter.pragmaticengineer.com/feed"),
+)

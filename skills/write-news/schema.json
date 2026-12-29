@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bookshelf.local/skills/write-news/schema.json",
+  "title": "write-news output",
+  "description": "The news page of a digest. Ids are the input's; Python checks each item's use, that a story has two sources, and every number.",
+  "type": "object",
+  "required": [
+    "stories",
+    "talked_about",
+    "worth_reading",
+    "headlines"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "stories": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "headline",
+          "text",
+          "item_ids"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "headline": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 110
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 420
+          },
+          "item_ids": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 10,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^N[0-9]+$"
+            }
+          }
+        }
+      }
+    },
+    "talked_about": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^N[0-9]+$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320
+          }
+        }
+      }
+    },
+    "worth_reading": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "text"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^N[0-9]+$"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "headlines": {
+      "type": "array",
+      "maxItems": 60,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^N[0-9]+$"
+      }
+    }
+  }
+}
