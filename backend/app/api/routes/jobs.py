@@ -1,12 +1,8 @@
 """Job queue: enqueue work and watch it (§13). Ingest and re-runs return `202` + a job."""
 
 import uuid
-from collections.abc import Mapping
-from dataclasses import replace
-from typing import Any
 
 from fastapi import APIRouter, Depends, Query, status
-from sqlmodel import col, select
 
 from app.api.deps import LimitDep, OffsetDep, SessionDep, SettingsDep
 from app.api.pipeline import SkillsDirDep, pipeline_errors
@@ -14,22 +10,21 @@ from app.core.security import require_api_key
 from app.distillation.application import job_requests as job_service
 from app.distillation.infrastructure.skills import load_catalogue
 from app.jobs import queue
-from app.jobs.queue_controls import QueueControls, queue_controls, set_queue_controls
-from app.jobs.queue_view import public_job, public_jobs, queue_status
+from app.jobs.queue_changes import change_queue
+from app.jobs.queue_view import model_runs, public_job, public_jobs, queue_status
 from app.jobs.vocabulary import JobKind, JobState
-from app.models import Document, Job, ModelRun
+from app.models import Job
 from app.schemas.common import Page
 from app.schemas.job import (
     JobAccepted,
     JobCreate,
     JobPublic,
-    KindMode,
     ModelRunPublic,
     QueueControlsUpdate,
     QueueStatus,
     RunLogPage,
 )
-from app.shared.errors import ConflictError, InvalidInputError, NotFoundError
+from app.shared.errors import ConflictError, NotFoundError
 from app.telemetry import run_log
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
@@ -89,74 +84,13 @@ def get_queue(session: SessionDep) -> QueueStatus:
     ),
 )
 def update_queue(body: QueueControlsUpdate, session: SessionDep) -> QueueStatus:
-    changes = body.model_dump(include=body.model_fields_set)
-    for key in ("paused", "kinds", *_BOOK_LISTS):  # `null` means "leave it"
-        if key in changes and changes[key] is None:
-            changes.pop(key)
-    if "paused" in changes:  # a person's pause or resume replaces the queue's own reason
-        changes["paused_reason"] = None
-    current = queue_controls(session)
-    if "kinds" in changes:
-        changes["kinds"] = _merged_kinds(current.kinds, changes["kinds"])
-    for key in _BOOK_LISTS:
-        if key in changes:
-            changes[key] = _known_documents(session, changes[key], field=key)
-    _held_or_focused(current, changes)
-    set_queue_controls(session, replace(current, **changes))
+    change_queue(session, body.model_dump(include=body.model_fields_set))
     return queue_status(session)
-
-
-def _merged_kinds(
-    current: Mapping[JobKind, KindMode], given: Mapping[JobKind, KindMode | None]
-) -> dict[JobKind, KindMode]:
-    from app.distillation.application.transitions import ON_FAILURE
-
-    for kind, mode in given.items():
-        if mode == "skip" and kind not in ON_FAILURE:
-            raise InvalidInputError(
-                f"{kind.value} cannot be skipped: the stage after it waits for its output. "
-                "Put it on hold instead.",
-                field=f"kinds.{kind.value}",
-            )
-    merged = {**current, **given}
-    return {kind: mode for kind, mode in merged.items() if mode is not None}
-
-
-_BOOK_LISTS = ("first_documents", "held_documents", "focus_documents")
-
-
-def _held_or_focused(current: QueueControls, changes: dict[str, Any]) -> None:
-    """A book is held or focused, never both: the list given wins over the stored other."""
-    held, focus = changes.get("held_documents"), changes.get("focus_documents")
-    if held is not None and focus is not None:
-        if set(held) & set(focus):
-            raise InvalidInputError(
-                "A book cannot be both held and focused.", field="held_documents"
-            )
-    elif held is not None:
-        changes["focus_documents"] = tuple(d for d in current.focus_documents if d not in held)
-    elif focus is not None:
-        changes["held_documents"] = tuple(d for d in current.held_documents if d not in focus)
-
-
-def _known_documents(
-    session: SessionDep, ids: list[uuid.UUID], *, field: str
-) -> tuple[uuid.UUID, ...]:
-    unique = tuple(dict.fromkeys(ids))
-    found = set(session.exec(select(Document.id).where(col(Document.id).in_(unique))))
-    if missing := [str(d) for d in unique if d not in found]:
-        raise InvalidInputError(
-            f"No document has the id {missing[0]}.", field=field, missing=missing
-        )
-    return unique
 
 
 @router.get("/{job_id}", response_model=JobPublic, summary="Get one job")
 def get_job(job_id: uuid.UUID, session: SessionDep) -> JobPublic:
-    job = session.get(Job, job_id)
-    if job is None:
-        raise NotFoundError(f"Job {job_id} does not exist.")
-    return public_job(session, job)
+    return public_job(session, _job(session, job_id))
 
 
 @router.get(
@@ -171,11 +105,7 @@ def get_job(job_id: uuid.UUID, session: SessionDep) -> JobPublic:
 )
 def get_job_runs(job_id: uuid.UUID, session: SessionDep) -> list[ModelRunPublic]:
     _job(session, job_id)
-    runs = session.exec(
-        select(ModelRun)
-        .where(ModelRun.job_id == job_id)
-        .order_by(col(ModelRun.created_at), col(ModelRun.attempt), col(ModelRun.call))
-    )
+    runs = model_runs(session, job_id)
     return [ModelRunPublic.model_validate(run) for run in runs]
 
 

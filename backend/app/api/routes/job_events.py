@@ -23,12 +23,11 @@ from fastapi import APIRouter, Query
 from fastapi.concurrency import run_in_threadpool
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from sqlalchemy.exc import SQLAlchemyError
-from sqlmodel import Session, col, or_, select
+from sqlmodel import Session
 
 from app.core import lifecycle
-from app.jobs.queue_view import public_jobs, queue_status
+from app.jobs.queue_view import public_jobs, queue_status, recent_jobs
 from app.jobs.vocabulary import JobState
-from app.models import Job
 from app.schemas.job import JobPublic, QueueStatus
 
 logger = logging.getLogger(__name__)
@@ -37,7 +36,6 @@ router = APIRouter(prefix="/jobs", tags=["jobs"])
 
 POLL_SECONDS = 1.0
 _RECENT = timedelta(minutes=5)
-_MAX_JOBS = 500
 
 Fingerprint = tuple[JobState, int, datetime | None, int | None]
 
@@ -47,17 +45,8 @@ def _poll(document_id: uuid.UUID | None, since: datetime) -> tuple[list[JobPubli
     and the queue's health."""
     from app.db.session import engine
 
-    query = select(Job).where(
-        or_(
-            col(Job.state).in_([JobState.QUEUED, JobState.RUNNING]),
-            col(Job.finished_at) >= since,
-            col(Job.created_at) >= since,
-        )
-    )
-    if document_id is not None:
-        query = query.where(Job.document_id == document_id)
     with Session(engine) as session:
-        jobs = session.exec(query.order_by(col(Job.created_at).desc()).limit(_MAX_JOBS))
+        jobs = recent_jobs(session, document_id, since)
         return public_jobs(session, jobs), queue_status(session)
 
 

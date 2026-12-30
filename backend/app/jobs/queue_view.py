@@ -2,17 +2,46 @@
 is there to run it, and whether it is paused or capped (`GET /jobs/queue`, the `queue`
 event of `/jobs/stream`)."""
 
+import uuid
 from collections.abc import Iterable
+from datetime import datetime
 
 from sqlalchemy import text
-from sqlmodel import Session
+from sqlmodel import Session, col, or_, select
 
 from app.core.config import get_settings
 from app.jobs import presence, queue, steering
 from app.jobs.queue_controls import queue_controls
 from app.jobs.vocabulary import JobKind, JobState
-from app.models import Job
+from app.models import Job, ModelRun
 from app.schemas.job import JobPublic, QueueStatus, WorkerPublic
+
+MAX_RECENT = 500
+
+
+def recent_jobs(session: Session, document_id: uuid.UUID | None, since: datetime) -> list[Job]:
+    """Live jobs plus anything that finished or was created since `since`, newest first."""
+    query = select(Job).where(
+        or_(
+            col(Job.state).in_([JobState.QUEUED, JobState.RUNNING]),
+            col(Job.finished_at) >= since,
+            col(Job.created_at) >= since,
+        )
+    )
+    if document_id is not None:
+        query = query.where(Job.document_id == document_id)
+    return list(session.exec(query.order_by(col(Job.created_at).desc()).limit(MAX_RECENT)).all())
+
+
+def model_runs(session: Session, job_id: uuid.UUID) -> list[ModelRun]:
+    """Every model call the job made, over all its attempts, oldest first."""
+    return list(
+        session.exec(
+            select(ModelRun)
+            .where(ModelRun.job_id == job_id)
+            .order_by(col(ModelRun.created_at), col(ModelRun.attempt), col(ModelRun.call))
+        ).all()
+    )
 
 
 def public_jobs(session: Session, jobs: Iterable[Job]) -> list[JobPublic]:
