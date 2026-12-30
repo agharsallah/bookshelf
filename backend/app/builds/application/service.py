@@ -45,7 +45,7 @@ from app.schemas.builds import (
     BuildStops,
     BuildStopsInput,
 )
-from app.settings.application import app_settings
+from app.settings.application.build_defaults import build_defaults
 from app.shared.errors import ConflictError, InvalidInputError, NotFoundError
 
 MAX_EVENTS = 200
@@ -130,7 +130,7 @@ def create_build(
     preset = agent.preset(body.preset)
     if body.preset and preset is None:
         raise InvalidInputError(f"Unknown preset {body.preset!r}.", field="body.preset")
-    defaults = app_settings.build_defaults(session)
+    defaults = build_defaults(session)
     options = resolve_options(body.options, preset, defaults,
                               repo_name=suggested_repo_name(paper, body.preset))  # fmt: skip
     check_shelf_references(session, options)

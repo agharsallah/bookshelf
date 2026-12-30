@@ -15,7 +15,8 @@ from app.schemas.build_options import (
     TestsPolicy,
 )
 from app.schemas.builds import MaxBudget, MaxCommits, MaxMinutes, Owner
-from app.settings.application.app_settings import MAX_CHAPTERS_PER_DAY, AutoApprove
+from app.settings.application.auto_approve import AutoApprove
+from app.settings.application.pills_settings import MAX_CHAPTERS_PER_DAY
 
 
 class AutoDeriveChoice(BaseModel):

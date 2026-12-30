@@ -12,7 +12,8 @@ from app.models import Document, Job, ModelRun, ReadingPosition
 from app.pills.application import generate
 from app.pills.application.feed import scope
 from app.pills.application.feed.config import FeedConfig, FeedSources
-from app.settings.application import app_settings
+from app.settings.application.auto_derive import GROUPS, eligible
+from app.settings.application.pills_settings import set_pills_settings
 from app.shared.errors import InvalidInputError, NotFoundError
 from tests.api.factories import make_artifact
 from tests.pills.conftest import make_shelf_book
@@ -49,7 +50,7 @@ def test_a_full_feed_or_auto_generation_off_queues_nothing(session, book):
     distil(session, book, "ch01", "ch02")
 
     assert top_up(session, unseen=generate.LOW_WATER) == []
-    app_settings.set_pills_settings(session, {"auto_generate": False})
+    set_pills_settings(session, {"auto_generate": False})
     assert top_up(session) == []
     assert queued(session) == []
 
@@ -106,7 +107,7 @@ def test_the_book_read_most_recently_comes_first_and_scope_is_honoured(session, 
 
 def test_the_daily_cap_counts_every_make_pills_job_of_the_day(session, book):
     distil(session, book, "ch01", "ch02", "ch03", "ch04", "ch05")
-    app_settings.set_pills_settings(session, {"max_chapters_per_day": 3})
+    set_pills_settings(session, {"max_chapters_per_day": 3})
 
     assert len(top_up(session)) == 2
     assert len(top_up(session)) == 1  # a third, then the day is spent
@@ -203,5 +204,5 @@ def test_make_pills_is_never_an_auto_derive_choice():
 
     catalogue = load_catalogue(get_settings().skills_dir)
     assert "make-pills" in catalogue
-    for group in app_settings.GROUPS:
-        assert "make-pills" not in app_settings.eligible(catalogue, group)
+    for group in GROUPS:
+        assert "make-pills" not in eligible(catalogue, group)

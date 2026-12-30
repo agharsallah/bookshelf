@@ -12,7 +12,7 @@ from sqlmodel import Session, select
 
 from app.distillation.application.execution import execute_skill_job
 from app.distillation.application.model_runner import FakeRunner
-from app.distillation.application.selectors import select_inputs
+from app.distillation.application.selectors.registry import select_inputs
 from app.distillation.domain import gates
 from app.distillation.domain.selection import Selection, SelectorError
 from app.distillation.domain.skill import GateConfig

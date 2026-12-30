@@ -4,7 +4,7 @@ outside a focus), and kinds that run on a slot of their own outside the running 
 `app.jobs.queue` builds `claim()` and `positions()` from the SQL fragments here, so the two
 always agree on the order.
 
-The settings live in `app_settings.data["queue"]` (`app.settings.application.app_settings`) and are
+The settings live in `app_settings.data["queue"]` (`app.jobs.queue_controls`) and are
 read in SQL on every claim, so every worker obeys a change at once, with no restart.
 """
 

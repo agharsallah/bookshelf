@@ -13,7 +13,7 @@ from typing import Any
 from sqlmodel import Session, col, select
 
 from app.distillation.application import artifacts
-from app.distillation.application.selectors import Context
+from app.distillation.application.selectors.context import Context
 from app.distillation.domain.selection import SelectorError
 from app.distillation.domain.vocabulary import ArtifactType
 from app.library.domain.tree import Tree, block

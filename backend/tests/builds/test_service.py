@@ -16,7 +16,7 @@ from app.schemas.builds import (
     BuildPlan,
     BuildStopsInput,
 )
-from app.settings.application import app_settings
+from app.settings.application.build_defaults import set_build_defaults
 from app.shared.errors import ConflictError, InvalidInputError
 from tests.builds.factories import GOAL, FakeProbe, known_paper, valid_plan
 
@@ -58,7 +58,7 @@ def test_create_queues_the_plan_with_defaults_filled(session: Session):
 
 
 def test_the_form_overrides_the_preset_which_overrides_the_settings(session: Session):
-    app_settings.set_build_defaults(session, {"owner": "acme", "max_commits": 12,
+    set_build_defaults(session, {"owner": "acme", "max_commits": 12,
                                               "visibility": BuildVisibility.PUBLIC})  # fmt: skip
     build = create(session, known_paper(session), preset="minimal-implementation",
                    stops={"max_minutes": 45}, options={"link_paper": False})  # fmt: skip

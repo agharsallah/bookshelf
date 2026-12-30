@@ -35,10 +35,7 @@ from dataclasses import dataclass, field
 from sqlalchemy import delete, or_
 from sqlmodel import Session, col, select
 
-from app.distillation.application.orchestrator import (  # status order, as guide_approved reads it
-    _RANK,
-    PRIORITY,
-)
+from app.distillation.domain.stages import PRIORITY, RANK
 from app.distillation.domain.vocabulary import ArtifactType, Review
 from app.graph.domain.vocabulary import EntityKind
 from app.jobs.queue import JobSpec
@@ -73,7 +70,7 @@ def effective(session: Session, document_id: uuid.UUID, kind: ArtifactType) -> A
 
 
 def _is_indexed(document: Document) -> bool:
-    return _RANK.get(document.status, -1) >= _RANK[DocumentStatus.INDEXED]
+    return RANK.get(document.status, -1) >= RANK[DocumentStatus.INDEXED]
 
 
 # --- Claims ------------------------------------------------------------------------------

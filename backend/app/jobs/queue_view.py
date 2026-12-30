@@ -9,10 +9,10 @@ from sqlmodel import Session
 
 from app.core.config import get_settings
 from app.jobs import presence, queue, steering
+from app.jobs.queue_controls import queue_controls
 from app.jobs.vocabulary import JobKind, JobState
 from app.models import Job
 from app.schemas.job import JobPublic, QueueStatus, WorkerPublic
-from app.settings.application.app_settings import queue_controls
 
 
 def public_jobs(session: Session, jobs: Iterable[Job]) -> list[JobPublic]:
@@ -35,9 +35,7 @@ def public_job(session: Session, job: Job) -> JobPublic:
 
 
 def queue_status(session: Session) -> QueueStatus:
-    from app.distillation.application.orchestrator import (
-        ON_FAILURE,  # it imports the queue and settings
-    )
+    from app.distillation.application.transitions import ON_FAILURE
 
     workers = presence.alive(session)
     rows = session.execute(

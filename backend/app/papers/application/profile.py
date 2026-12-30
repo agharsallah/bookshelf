@@ -35,18 +35,16 @@ from sqlmodel import Session
 
 from app.core.config import get_settings
 from app.distillation.application import artifacts
-from app.distillation.application.orchestrator import (
+from app.distillation.application.transitions import (
     AFTER_APPROVAL,
     AFTER_JOB,
     AFTER_REJECTION,
-    ELEMENT_KINDS,
-    PRIORITY,
     Plan,
     Rules,
     State,
-    element_job,
     guide_approved,
 )
+from app.distillation.domain.stages import ELEMENT_KINDS, PRIORITY, element_job
 from app.distillation.domain.vocabulary import ArtifactType, Review
 from app.distillation.infrastructure.skills import load_catalogue
 from app.jobs.queue import JobSpec
@@ -60,7 +58,7 @@ from app.papers.application.materialize import MATERIALIZERS, materialize
 from app.papers.application.selectors.citing import has_citations
 from app.papers.application.selectors.study import has_math
 from app.papers.domain.units import unit_of, units
-from app.settings.application import app_settings
+from app.settings.application.auto_derive import derive_spec, eligible, stored_auto_derive
 
 # By-products run as `derive` jobs once the card is approved, at the book guide's priority:
 # they read the unit distillations and the approved card, not the index.
@@ -192,14 +190,14 @@ def card_approved(state: State, artifact: Artifact) -> Plan:
         """`PAPER_DERIVES` until the settings choose: then a listed by-product keeps its
         params and `when`, and any other eligible skill runs as it is."""
         known = {d.skill: d for d in PAPER_DERIVES}
-        chosen = app_settings.stored_auto_derive(session).get("paper")
+        chosen = stored_auto_derive(session).get("paper")
         if chosen is None:
             return [d.spec(document.id) for d in PAPER_DERIVES if d.applies(tree)]
-        allowed = app_settings.eligible(load_catalogue(get_settings().skills_dir), "paper")
+        allowed = eligible(load_catalogue(get_settings().skills_dir), "paper")
         return [
             known[name].spec(document.id)
             if name in known
-            else app_settings.derive_spec(allowed[name], document.id)
+            else derive_spec(allowed[name], document.id)
             for name in chosen
             if name in allowed and (name not in known or known[name].applies(tree))
         ]

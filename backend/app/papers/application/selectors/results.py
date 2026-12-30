@@ -16,7 +16,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
 
-from app.distillation.application.selectors import Context, _figures
+from app.distillation.application.selectors.context import Context, element_explanations
 from app.distillation.domain.bodies import count_words
 from app.distillation.domain.selection import Selection, SelectorError
 from app.distillation.domain.vocabulary import ArtifactType
@@ -72,7 +72,7 @@ def paper_results(ctx: Context) -> Selection:
         "setup": _setup(common.preferred_body(ctx, ArtifactType.PAPER_CARD)),
         "units": unit_items,
         "tables": [block(n) for n in tables],
-        "explanations": _figures(ctx, None, only={n.anchor for n in elements}),
+        "explanations": element_explanations(ctx, None, only={n.anchor for n in elements}),
     }
     words = sum(count_words(n.text or "") for u in offered for n in ctx.tree.leaves(u))
     words += sum(count_words(n.text or "") for n in tables)

@@ -20,7 +20,7 @@ from typing import Any
 from sqlmodel import Session, col, select
 
 from app.distillation.application import artifacts
-from app.distillation.application.selectors import Context, _concepts, _figures
+from app.distillation.application.selectors.context import Context, concepts, element_explanations
 from app.distillation.domain.bodies import plain_text
 from app.distillation.domain.selection import Selection, SelectorError
 from app.distillation.domain.vocabulary import ArtifactType, Review
@@ -71,7 +71,7 @@ def _whole_paper(ctx: Context, **extra: Any) -> Selection:
 def paper_assessment(ctx: Context) -> Selection:
     shelf = {
         "papers": shelf_papers(ctx.session, ctx.tree.document.id),
-        "concepts": _concepts(ctx.session),
+        "concepts": concepts(ctx.session),
     }
     return _whole_paper(ctx, shelf=shelf)
 
@@ -86,7 +86,7 @@ def figures(ctx: Context) -> list[dict[str, Any]]:
     nodes = [n for n in ctx.tree.leaves() if n.kind is NodeKind.FIGURE]
     explained = {
         f["anchor"]: {"takeaway": f["takeaway"], "blocks": f["blocks"]}
-        for f in _figures(ctx, None, only={n.anchor for n in nodes})
+        for f in element_explanations(ctx, None, only={n.anchor for n in nodes})
     }
     return [
         {"anchor": n.anchor, "caption": n.text or "", "explanation": explained.get(n.anchor)}
@@ -133,7 +133,7 @@ def paper_notation(ctx: Context) -> Selection:
     anchors = {leaves[i].anchor for i in math}
     described = [
         {"anchor": f["anchor"], "takeaway": f["takeaway"], "blocks": f["blocks"]}
-        for f in _figures(ctx, None, only=anchors)
+        for f in element_explanations(ctx, None, only=anchors)
     ]
     source_words = sum(len((b.get("text") or "").split()) for b in blocks)
     inputs = {"blocks": blocks, "math_descriptions": described, "distilled_formulas": distilled}

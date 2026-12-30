@@ -6,7 +6,7 @@ dedupes a chapter already waiting; the run itself is skipped when an artifact fo
 `input_hash` exists (`pipeline.execution`):
 
 * `top_up(session, document_ids, unseen)`: a feed session whose unseen supply dropped under
-  `LOW_WATER`, with `app_settings.pills.auto_generate` on, queues up to
+  `LOW_WATER`, with the setting `pills.auto_generate` on, queues up to
   `MAX_CHAPTERS_PER_TOP_UP` chapters of the feed's documents (its resolved scope,
   `feed.scope.resolve`) that have a chapter distillation and no
   `pill_set`: the chapters in progress, then the next unread one, then the rest in reading
@@ -43,7 +43,7 @@ from app.pills.application.generatable import (
     today,
 )
 from app.pills.application.harvest.pill_set import SKILL
-from app.settings.application import app_settings
+from app.settings.application.pills_settings import pills_settings
 from app.shared.errors import InvalidInputError
 
 __all__ = [
@@ -106,7 +106,7 @@ def top_up(session: Session, document_ids: Sequence[uuid.UUID], unseen: int) -> 
     day's budget is spent or nothing is open)."""
     if unseen >= LOW_WATER:
         return []
-    settings = app_settings.pills_settings(session)
+    settings = pills_settings(session)
     if not settings.auto_generate:
         return []
     budget = min(MAX_CHAPTERS_PER_TOP_UP, settings.max_chapters_per_day - queued_today(session))

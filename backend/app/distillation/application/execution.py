@@ -22,7 +22,7 @@ from app.core.config import get_settings
 from app.db.session import release
 from app.distillation.application import artifacts, ceiling
 from app.distillation.application.model_runner import ModelRunner, OutputError, run_structured
-from app.distillation.application.selectors import select_inputs
+from app.distillation.application.selectors.registry import select_inputs
 from app.distillation.domain import gates
 from app.distillation.domain.bodies import plain_text
 from app.distillation.domain.hashing import input_hash

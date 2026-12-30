@@ -15,7 +15,7 @@ from app.jobs import queue
 from app.jobs.queue import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.models import Document
-from app.settings.application import app_settings
+from app.settings.application.index_layout import index_layout, set_index_layout
 
 logger = logging.getLogger(__name__)
 
@@ -24,13 +24,13 @@ INDEX_LAYOUT = 2  # 2: long artifacts are indexed in parts (`parts`)
 
 def queue_rebuild_if_outdated(session: Session) -> bool:
     """Queue the rebuild when the stored layout is not this one; whether it did."""
-    if app_settings.index_layout(session) == INDEX_LAYOUT:
+    if index_layout(session) == INDEX_LAYOUT:
         return False
     outdated = session.exec(select(Document.id).limit(1)).first() is not None
     if outdated:
         spec = JobSpec(kind=JobKind.EMBED, input_hash=f"layout:{INDEX_LAYOUT}")
         queue.enqueue(session, spec)
-    app_settings.set_index_layout(session, INDEX_LAYOUT)
+    set_index_layout(session, INDEX_LAYOUT)
     return outdated
 
 

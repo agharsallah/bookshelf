@@ -12,7 +12,7 @@ from sqlmodel import Session
 
 from app.distillation.application.execution import execute_skill_job
 from app.distillation.application.model_runner import FakeRunner
-from app.distillation.application.selectors import select_inputs
+from app.distillation.application.selectors.registry import select_inputs
 from app.distillation.domain.bodies import leaf_spans
 from app.distillation.domain.render_markdown import body_blocks, render_blocks
 from app.distillation.domain.selection import Selection, SelectorError

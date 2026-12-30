@@ -17,7 +17,7 @@ from typing import Any
 
 from sqlmodel import col, select
 
-from app.distillation.application.selectors import Context
+from app.distillation.application.selectors.context import Context
 from app.distillation.domain.bodies import count_words
 from app.distillation.domain.selection import Selection, SelectorError
 from app.library.domain.tree import Tree

@@ -12,7 +12,7 @@ The abstract and the paper outline are orientation: a unit's own blocks are its 
 from collections.abc import Callable
 from typing import Any
 
-from app.distillation.application.selectors import Context, _concepts, _figures
+from app.distillation.application.selectors.context import Context, concepts, element_explanations
 from app.distillation.domain.bodies import count_words, plain_text
 from app.distillation.domain.selection import Selection, SelectorError
 from app.distillation.domain.vocabulary import ArtifactType
@@ -32,7 +32,7 @@ def paper_unit_blocks(ctx: Context) -> Selection:
     leaves = ctx.leaves()
     if not leaves:
         raise SelectorError("no blocks under this unit")
-    figures = _figures(ctx, unit)
+    figures = element_explanations(ctx, unit)
     # The note may copy the figures' checked explanations (their transcribed tables and
     # descriptions), so they count as source for the compression band too.
     figure_words = count_words(plain_text({"blocks": [b for f in figures for b in f["blocks"]]}))
@@ -76,7 +76,7 @@ def paper_explainer(ctx: Context) -> Selection:
     offered = tuple(item["anchor"] for item in inputs["unit_distillations"])
     extra = {
         "paper_card": common.preferred_body(ctx, ArtifactType.PAPER_CARD),
-        "existing_concepts": _concepts(ctx.session),
+        "existing_concepts": concepts(ctx.session),
     }
     return ctx.selection({**inputs, **extra}, chapters=offered)
 

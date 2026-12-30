@@ -21,7 +21,15 @@ from app.schemas.settings import (
     SettingsPublic,
     SettingsUpdate,
 )
-from app.settings.application import app_settings
+from app.settings.application.auto_approve import auto_approve, set_auto_approve
+from app.settings.application.auto_derive import (
+    GROUPS,
+    eligible,
+    set_auto_derive,
+    stored_auto_derive,
+)
+from app.settings.application.build_defaults import build_defaults, set_build_defaults
+from app.settings.application.pills_settings import pills_settings, set_pills_settings
 
 router = APIRouter(prefix="/settings", tags=["settings"])
 
@@ -32,19 +40,19 @@ PAPER_DEFAULT = [d.skill for d in PAPER_DERIVES]
 def _view(
     session: Session, catalogue: Mapping[str, Skill], *, database_admin: bool
 ) -> SettingsPublic:
-    stored = app_settings.stored_auto_derive(session)
+    stored = stored_auto_derive(session)
     groups = {}
-    for group in app_settings.GROUPS:
+    for group in GROUPS:
         on = set(stored.get(group, PAPER_DEFAULT if group == "paper" else []))
         groups[group] = [
             AutoDeriveChoice(skill=name, description=skill.meta.description, enabled=name in on)
-            for name, skill in sorted(app_settings.eligible(catalogue, group).items())
+            for name, skill in sorted(eligible(catalogue, group).items())
         ]
     return SettingsPublic(
         auto_derive=AutoDerivePublic(**groups),
-        auto_approve=app_settings.auto_approve(session),
-        builds=BuildsSettings.model_validate(app_settings.build_defaults(session)),
-        pills=PillsSettings.model_validate(app_settings.pills_settings(session)),
+        auto_approve=auto_approve(session),
+        builds=BuildsSettings.model_validate(build_defaults(session)),
+        pills=PillsSettings.model_validate(pills_settings(session)),
         database_admin=database_admin,
     )
 
@@ -75,11 +83,11 @@ def update_settings(
     catalogue = load_catalogue(skills_dir)
     if body.auto_derive is not None:
         lists = body.auto_derive.model_dump(exclude_none=True)
-        app_settings.set_auto_derive(session, lists, catalogue)
+        set_auto_derive(session, lists, catalogue)
     if body.auto_approve is not None:
-        app_settings.set_auto_approve(session, body.auto_approve)
+        set_auto_approve(session, body.auto_approve)
     if body.builds is not None:
-        app_settings.set_build_defaults(session, body.builds.changes())
+        set_build_defaults(session, body.builds.changes())
     if body.pills is not None:
-        app_settings.set_pills_settings(session, body.pills.model_dump(exclude_none=True))
+        set_pills_settings(session, body.pills.model_dump(exclude_none=True))
     return _view(session, catalogue, database_admin=settings.database_admin)

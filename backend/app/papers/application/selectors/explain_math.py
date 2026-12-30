@@ -13,7 +13,7 @@ reading order, and it raises the same `SelectorError` before a paper without any
 from collections.abc import Callable
 from typing import Any
 
-from app.distillation.application.selectors import Context, _concepts
+from app.distillation.application.selectors.context import Context, concepts
 from app.distillation.domain.selection import Selection
 from app.distillation.domain.vocabulary import ArtifactType
 from app.papers.application.selectors import common
@@ -38,7 +38,7 @@ def paper_math(ctx: Context) -> Selection:
     inputs |= {
         "notation_table": notation_symbols(ctx),
         "paper_card": common.preferred_body(ctx, ArtifactType.PAPER_CARD),
-        "existing_concepts": _concepts(ctx.session),
+        "existing_concepts": concepts(ctx.session),
     }
     return ctx.selection(inputs, source_words=formulas.source_words)
 

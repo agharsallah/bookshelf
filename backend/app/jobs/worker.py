@@ -15,7 +15,7 @@ worker owns state transitions: success → `complete`, `PermanentJobError` → `
 anything else → retry with backoff. Then the orchestrator decides what comes next.
 
 A `UsageLimitError` (the account's usage limit: every run fails until it resets) pauses
-the whole queue for every worker (`app_settings.pause_queue`, reason shown in the
+the whole queue for every worker (`app.jobs.queue_controls.pause_queue`, reason shown in the
 pipeline view) and hands the job back unchanged (`queue.hold`): no attempt is spent and
 nothing new starts until someone resumes. Jobs already running finish; one that hits the
 limit too is held the same way.
@@ -301,14 +301,14 @@ class Worker:
     @staticmethod
     def _turned_off(session: Session, job: Job) -> bool:
         """A job of a kind set to `skip` in the queue, not sent to run now by a person."""
-        from app.settings.application.app_settings import queue_controls
+        from app.jobs.queue_controls import queue_controls
 
         if job.priority <= steering.RUN_NOW_PRIORITY:
             return False
         return queue_controls(session).kinds.get(job.kind) == "skip"
 
     def _pause_for_limit(self, session: Session, job: Job, error: UsageLimitError) -> None:
-        from app.settings.application.app_settings import pause_queue
+        from app.jobs.queue_controls import pause_queue
 
         pause_queue(session, str(error))
         queue.hold(session, job, str(error))

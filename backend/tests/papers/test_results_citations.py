@@ -18,7 +18,7 @@ from app.core.config import get_settings
 from app.distillation.application import orchestrator
 from app.distillation.application.execution import execute_skill_job
 from app.distillation.application.model_runner import FakeRunner
-from app.distillation.application.selectors import select_inputs
+from app.distillation.application.selectors.registry import select_inputs
 from app.distillation.domain import gates
 from app.distillation.domain.vocabulary import ArtifactType, Review, Tier
 from app.distillation.infrastructure.skills import load_catalogue

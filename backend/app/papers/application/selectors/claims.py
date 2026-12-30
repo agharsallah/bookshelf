@@ -10,7 +10,7 @@ method or the results is missing what the paper asserts.
 
 from collections.abc import Callable
 
-from app.distillation.application.selectors import Context
+from app.distillation.application.selectors.context import Context
 from app.distillation.domain.selection import Selection
 from app.distillation.domain.vocabulary import ArtifactType
 from app.papers.application.selectors import common

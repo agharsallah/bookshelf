@@ -19,6 +19,7 @@ from app.distillation.application.job_requests import enqueue_or_live
 from app.distillation.domain.hashing import input_hash
 from app.distillation.domain.vocabulary import Review
 from app.jobs.queue import JobSpec
+from app.jobs.queue_controls import forget_document
 from app.jobs.vocabulary import JobKind, JobState
 from app.library.application import catalogue
 from app.library.application.blurbs import blurbs
@@ -28,7 +29,6 @@ from app.library.infrastructure import library_folder as library
 from app.library.infrastructure.media import prune_document_media
 from app.models import Artifact, Document, Job, Node, Note
 from app.models.document import not_archived
-from app.settings.application import app_settings
 from app.shared.errors import ConflictError, InvalidInputError, NotFoundError
 
 PURGE = "purge"  # `embed` job payload key: a deleted or archived document to drop from search
@@ -217,7 +217,7 @@ def delete_document(session: Session, document: Document, *, remove_original: bo
     session.delete(document)
     session.flush()  # the cascade is gone before the graph is re-synced without it
     graph.refresh_document(session, document_id)  # commits the delete with the withdrawal
-    app_settings.forget_document(session, document_id)  # never focus on a book that is gone
+    forget_document(session, document_id)  # never focus on a book that is gone
     enqueue_or_live(session, purge_job(document_id))
     audio_store.remove_document(settings.audio_dir, document_id)  # its narrations
     prune_document_media(settings.media_dir, slug, referenced=())  # its crops and cover

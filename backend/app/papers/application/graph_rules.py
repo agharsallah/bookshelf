@@ -24,8 +24,7 @@ import uuid
 
 from sqlmodel import Session
 
-from app.distillation.application.orchestrator import (
-    _RANK,
+from app.distillation.application.transitions import (
     Effect,
     JobRule,
     Plan,
@@ -33,6 +32,7 @@ from app.distillation.application.orchestrator import (
     indexed_on_arrival,
     link_finished,
 )
+from app.distillation.domain.stages import RANK
 from app.jobs.queue import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.library.domain.vocabulary import DocumentStatus
@@ -46,7 +46,7 @@ def embed_finished(state: State, job: Job) -> Plan:
     """A paper is indexed: link it with the paper skill (not link-concepts)."""
     if indexed_on_arrival(state, job):
         return Plan()
-    relinks = _RANK.get(state.document.status, -1) < _RANK[DocumentStatus.LINKED]
+    relinks = RANK.get(state.document.status, -1) < RANK[DocumentStatus.LINKED]
     if (job.payload or {}).get("reason") == SEMANTIC_REASON or not relinks:
         return Plan(status=DocumentStatus.INDEXED)
     return Plan(jobs=[state.spec(JobKind.LINK_PAPER_CONCEPTS)], status=DocumentStatus.INDEXED)
@@ -54,7 +54,7 @@ def embed_finished(state: State, job: Job) -> Plan:
 
 def results_approved(state: State, artifact: Artifact) -> Plan:
     """Approved results feed link-paper-concepts: re-link a paper that is already indexed."""
-    if _RANK.get(state.document.status, -1) < _RANK[DocumentStatus.INDEXED]:
+    if RANK.get(state.document.status, -1) < RANK[DocumentStatus.INDEXED]:
         return Plan()
     return Plan(jobs=[state.spec(JobKind.LINK_PAPER_CONCEPTS)])
 

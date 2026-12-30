@@ -5,7 +5,7 @@ import pytest
 from app.distillation.application.model_runner import FakeRunner
 from app.distillation.domain.vocabulary import Review
 from app.jobs.vocabulary import JobKind
-from app.settings.application import app_settings
+from app.settings.application.auto_approve import auto_approve, set_auto_approve
 from tests.pipeline.runtime.conftest import body, paragraph, reply
 from tests.pipeline.runtime.test_execution import GROUNDED, artifacts_of, run
 
@@ -24,7 +24,7 @@ FLAGGED = reply(body(paragraph("cited", "ch01/s01/p001"), paragraph("made up")))
 def test_a_new_artifact_is_approved_only_as_far_as_the_mode_allows(
     session, book, make_job, skills_dir, mode, output, expected
 ):
-    app_settings.set_auto_approve(session, mode)
+    set_auto_approve(session, mode)
 
     outcome = run(
         session, make_job(JobKind.DISTIL_SECTION, book, "ch01/s01"), FakeRunner(output), skills_dir
@@ -37,7 +37,7 @@ def test_a_new_artifact_is_approved_only_as_far_as_the_mode_allows(
 
 
 def test_an_auto_approved_artifact_keeps_its_gate_flags(session, book, make_job, skills_dir):
-    app_settings.set_auto_approve(session, "all")
+    set_auto_approve(session, "all")
 
     job = make_job(JobKind.DISTIL_SECTION, book, "ch01/s01")
     run(session, job, FakeRunner(FLAGGED), skills_dir)
@@ -47,4 +47,4 @@ def test_an_auto_approved_artifact_keeps_its_gate_flags(session, book, make_job,
 
 
 def test_a_new_install_waits_for_a_review(session):
-    assert app_settings.auto_approve(session) == "off"
+    assert auto_approve(session) == "off"

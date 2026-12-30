@@ -15,7 +15,14 @@ from dataclasses import replace
 from sqlmodel import Session
 
 from app.distillation.application import orchestrator
-from app.distillation.application.orchestrator import ON_ARRIVAL, Plan, Rules, State
+from app.distillation.application.transitions import (
+    Plan,
+    Rules,
+    State,
+    element_specs,
+    summary_specs,
+)
+from app.distillation.domain.stages import BLOCKED, ON_ARRIVAL
 from app.distillation.domain.vocabulary import AiStep
 from app.jobs import queue
 from app.jobs.model_free import MODEL_FREE_KINDS
@@ -52,15 +59,15 @@ def start(session: Session, document: Document, step: AiStep) -> list[Job]:
         raise ConflictError("The AI steps of this document are already running or done.")
     if step is AiStep.EVERYTHING:
         return _everything(session, document)
-    if document.status in orchestrator.BLOCKED:
+    if document.status in BLOCKED:
         raise ConflictError("The document is not ready yet: wait until it is parsed.")
     state = State.load(session, document)
     if step is AiStep.EXPLANATIONS:
-        specs = orchestrator.element_specs(state)
+        specs = element_specs(state)
     elif document.genre is Genre.PAPER:
         raise InvalidInputError("Papers have no chapter summaries.", field="body.step")
     else:
-        specs = orchestrator.summary_specs(state)
+        specs = summary_specs(state)
     return [job for spec in specs if (job := queue.enqueue(session, spec))]
 
 
@@ -68,7 +75,7 @@ def _everything(session: Session, document: Document) -> list[Job]:
     """Back to `parsed`, where the pipeline starts. A document still being parsed, or whose
     outline waits for a person, starts when that is done."""
     document.as_is = False
-    if document.status not in orchestrator.BLOCKED:
+    if document.status not in BLOCKED:
         document.status = DocumentStatus.PARSED
     session.add(document)
     session.commit()

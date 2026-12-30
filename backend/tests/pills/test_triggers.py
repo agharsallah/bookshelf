@@ -14,7 +14,7 @@ from app.models.pill import Pill
 from app.pills.application.harvest import HARVESTABLE_TYPES, HARVESTERS
 from app.pills.application.triggers import HARVEST_PRIORITY
 from app.pills.domain.vocabulary import PillKind
-from app.settings.application import app_settings
+from app.settings.application.auto_approve import set_auto_approve
 from tests.api.factories import make_artifact
 from tests.pills.fixtures import example
 
@@ -75,7 +75,7 @@ def test_a_rejection_and_a_reopen_queue_a_harvest(session: Session, book: Docume
 
 
 def test_auto_approval_queues_a_harvest(session: Session, book: Document):
-    app_settings.set_auto_approve(session, "all")
+    set_auto_approve(session, "all")
     artifact = make_artifact(
         session,
         book,

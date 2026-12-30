@@ -4,6 +4,7 @@ import pytest
 from sqlmodel import Session, select
 
 from app.distillation.application import orchestrator
+from app.distillation.domain.stages import GUIDE_SKILL, element_job
 from app.distillation.domain.vocabulary import ArtifactType, Origin, Review
 from app.jobs import queue
 from app.jobs.vocabulary import JobKind, JobState
@@ -145,7 +146,7 @@ def test_brief_waits_for_every_chapter_distillation(session, book, make_job):
 
     assert [(j.kind, j.anchor, j.skill) for j in enqueued] == [
         (JobKind.BRIEF, None, None),
-        (JobKind.DERIVE, None, orchestrator.GUIDE_SKILL),
+        (JobKind.DERIVE, None, GUIDE_SKILL),
     ]
 
 
@@ -278,4 +279,4 @@ LOWERCASE_TABLE = {
 def test_which_elements_get_an_explanation_job(kind, meta, expected):
     node = Node(anchor="ch01/x001", kind=kind, ordinal=0, depth=1, meta=meta)
 
-    assert orchestrator.element_job(node) is expected
+    assert element_job(node) is expected

@@ -7,7 +7,7 @@ queued returns None instead of a second row. While one *runs*, one follow-up may
 (its inputs may have changed meanwhile); `claim()` starts it only after the running one
 finished, so one scope never runs twice at once.
 
-Two controls in `app_settings.data["queue"]` (`services/app_settings.py`) gate `claim()`
+Two controls in `app_settings.data["queue"]` (`app.jobs.queue_controls`) gate `claim()`
 for every worker at once, with no restart: `paused` starts nothing (running jobs finish,
 queued ones wait), and `max_running` caps how many jobs run at once across all workers.
 A job a person said to run now (`run_now()`) goes to the front of the line and is the one

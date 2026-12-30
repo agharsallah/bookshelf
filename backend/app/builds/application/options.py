@@ -1,5 +1,5 @@
 """A build's options and stops, filled in layers (docs/BUILDS.md §3, §7, §7c): the form,
-then the preset, then the settings (`app_settings.build_defaults`); and the preflight a
+then the preset, then the settings (`app.settings.application.build_defaults`); and the preflight a
 create or an approve runs over them. `app.builds.application.service` re-exports what it used to
 hold.
 """
@@ -22,7 +22,7 @@ from app.models import Document
 from app.schemas.build_options import BuildAdvanced
 from app.schemas.build_target import merge_target
 from app.schemas.builds import BuildOptions, BuildOptionsInput, BuildStops, BuildStopsInput
-from app.settings.application import app_settings
+from app.settings.application.build_defaults import BuildDefaults
 from app.shared.errors import ConflictError, InvalidInputError
 
 _NOT_NAME = re.compile(r"[^a-z0-9._-]+")
@@ -35,7 +35,7 @@ def suggested_repo_name(document: Document, preset: str | None) -> str:
 
 
 def resolve_options(
-    given: BuildOptionsInput, preset: Preset | None, defaults: app_settings.BuildDefaults,
+    given: BuildOptionsInput, preset: Preset | None, defaults: BuildDefaults,
     *, repo_name: str,
 ) -> BuildOptions:  # fmt: skip
     """The form's options over the preset's stack over the settings. A `local` build
@@ -136,7 +136,7 @@ def checked_options(
 
 
 def resolve_stops(
-    given: BuildStopsInput, preset: Preset | None, defaults: app_settings.BuildDefaults
+    given: BuildStopsInput, preset: Preset | None, defaults: BuildDefaults
 ) -> BuildStops:
     """The form's stops over the preset's over the settings; minutes capped by the hard cap."""
     from_preset = preset.stops if preset else {}

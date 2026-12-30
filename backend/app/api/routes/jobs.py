@@ -14,6 +14,7 @@ from app.core.security import require_api_key
 from app.distillation.application import job_requests as job_service
 from app.distillation.infrastructure.skills import load_catalogue
 from app.jobs import queue
+from app.jobs.queue_controls import QueueControls, queue_controls, set_queue_controls
 from app.jobs.queue_view import public_job, public_jobs, queue_status
 from app.jobs.vocabulary import JobKind, JobState
 from app.models import Document, Job, ModelRun
@@ -28,7 +29,6 @@ from app.schemas.job import (
     QueueStatus,
     RunLogPage,
 )
-from app.settings.application import app_settings
 from app.shared.errors import ConflictError, InvalidInputError, NotFoundError
 from app.telemetry import run_log
 
@@ -95,21 +95,21 @@ def update_queue(body: QueueControlsUpdate, session: SessionDep) -> QueueStatus:
             changes.pop(key)
     if "paused" in changes:  # a person's pause or resume replaces the queue's own reason
         changes["paused_reason"] = None
-    current = app_settings.queue_controls(session)
+    current = queue_controls(session)
     if "kinds" in changes:
         changes["kinds"] = _merged_kinds(current.kinds, changes["kinds"])
     for key in _BOOK_LISTS:
         if key in changes:
             changes[key] = _known_documents(session, changes[key], field=key)
     _held_or_focused(current, changes)
-    app_settings.set_queue_controls(session, replace(current, **changes))
+    set_queue_controls(session, replace(current, **changes))
     return queue_status(session)
 
 
 def _merged_kinds(
     current: Mapping[JobKind, KindMode], given: Mapping[JobKind, KindMode | None]
 ) -> dict[JobKind, KindMode]:
-    from app.distillation.application.orchestrator import ON_FAILURE
+    from app.distillation.application.transitions import ON_FAILURE
 
     for kind, mode in given.items():
         if mode == "skip" and kind not in ON_FAILURE:
@@ -125,7 +125,7 @@ def _merged_kinds(
 _BOOK_LISTS = ("first_documents", "held_documents", "focus_documents")
 
 
-def _held_or_focused(current: app_settings.QueueControls, changes: dict[str, Any]) -> None:
+def _held_or_focused(current: QueueControls, changes: dict[str, Any]) -> None:
     """A book is held or focused, never both: the list given wins over the stored other."""
     held, focus = changes.get("held_documents"), changes.get("focus_documents")
     if held is not None and focus is not None:

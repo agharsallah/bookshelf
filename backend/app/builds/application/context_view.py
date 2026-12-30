@@ -40,7 +40,7 @@ from app.schemas.builds import (
     ContextSection,
     SuggestedReference,
 )
-from app.settings.application import app_settings
+from app.settings.application.build_defaults import build_defaults
 from app.shared.errors import InvalidInputError
 
 GOAL_PLACEHOLDER = "(your goal)"
@@ -62,7 +62,7 @@ def author_name(settings: Settings) -> str | None:
 
 def preview(session: Session, paper: Document, *, link_paper: bool | None) -> ContextPreview:
     if link_paper is None:
-        link_paper = app_settings.build_defaults(session).link_paper
+        link_paper = build_defaults(session).link_paper
     brief = paper_brief(session, paper)
     return ContextPreview(
         sections=[ContextSection.model_validate(s) for s in paper_sections(brief)],
@@ -84,7 +84,7 @@ def draft(
     preset = agent.preset(body.preset)
     if body.preset and preset is None:
         raise InvalidInputError(f"Unknown preset {body.preset!r}.", field="body.preset")
-    defaults = app_settings.build_defaults(session)
+    defaults = build_defaults(session)
     options = build_options.resolve_options(
         body.options, preset, defaults,
         repo_name=build_options.suggested_repo_name(paper, body.preset),

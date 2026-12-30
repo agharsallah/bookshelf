@@ -9,6 +9,7 @@ from sqlmodel import Session, select
 
 from app.core.config import get_settings
 from app.distillation.application import orchestrator
+from app.distillation.application.transitions import BOOK_RULES
 from app.distillation.domain.vocabulary import ArtifactType, Review
 from app.distillation.infrastructure.skills import load_catalogue
 from app.jobs import queue
@@ -51,7 +52,7 @@ def paper(session: Session) -> Document:
 def test_a_book_keeps_the_book_rules_and_a_paper_gets_the_profile(session, paper):
     book = add_document(session, slug="meadows-systems")
 
-    assert orchestrator.rules_for(book) is orchestrator.BOOK_RULES
+    assert orchestrator.rules_for(book) is BOOK_RULES
     assert orchestrator.rules_for(paper) is profile.RULES
 
 

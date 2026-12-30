@@ -15,7 +15,7 @@ from typing import Any
 from sqlmodel import col, select
 
 from app.distillation.application import artifacts
-from app.distillation.application.selectors import Context
+from app.distillation.application.selectors.context import Context
 from app.distillation.domain.bodies import count_words, plain_text, read_text
 from app.distillation.domain.selection import Selection, SelectorError
 from app.distillation.domain.vocabulary import ArtifactType

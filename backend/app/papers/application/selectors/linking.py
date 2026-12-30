@@ -13,7 +13,7 @@ approved results table re-queues it (`papers.profile`), so its names reach the g
 
 from collections.abc import Callable
 
-from app.distillation.application.selectors import Context, _concepts
+from app.distillation.application.selectors.context import Context, concepts
 from app.distillation.domain.selection import Selection
 from app.distillation.domain.vocabulary import ArtifactType
 from app.papers.application.selectors import common
@@ -26,7 +26,7 @@ def paper_concepts(ctx: Context) -> Selection:
             "unit_distillations": common.unit_distillations(ctx),
             "paper_card": common.preferred_body(ctx, ArtifactType.PAPER_CARD),
             "results_table": common.preferred_body(ctx, ArtifactType.RESULTS_TABLE),
-            "existing_concepts": _concepts(ctx.session),
+            "existing_concepts": concepts(ctx.session),
         }
     )
 

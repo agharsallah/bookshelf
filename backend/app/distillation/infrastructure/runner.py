@@ -134,9 +134,6 @@ def _resolved_model(model_usage: Any) -> str | None:
     return str(max(model_usage, key=output_tokens))
 
 
-# --- Structured runs with the retry-once rule --------------------------------------
-
-
 # --- The CLI runner ------------------------------------------------------------------
 
 _slots_lock = threading.Lock()
@@ -232,6 +229,3 @@ class ClaudeCliRunner:
             tail = (stderr or stdout or "")[-_STDERR_TAIL:].strip()
             raise RunnerError(f"claude exited with {proc.returncode}: {tail}")
         return stdout
-
-
-# --- Test double ---------------------------------------------------------------------

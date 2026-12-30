@@ -5,7 +5,7 @@ from typing import Any
 
 from sqlmodel import Session
 
-from app.distillation.application.selectors import select_inputs
+from app.distillation.application.selectors.registry import select_inputs
 from app.distillation.domain.vocabulary import ArtifactType, Origin, Review
 from app.library.application import catalogue
 from app.library.domain.vocabulary import NodeKind

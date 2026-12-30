@@ -9,7 +9,7 @@ from app.builds.application.options import merge_options, resolve_options
 from app.builds.domain.toolchains import allowed_tools
 from app.schemas.build_target import BuildTarget, BuildTargetInput, branch_problem
 from app.schemas.builds import BuildOptions, BuildOptionsInput
-from app.settings.application import app_settings
+from app.settings.application.build_defaults import BuildDefaults
 
 GH = {"kind": "github", "repo": "octo/site", "folder": "papers/attention"}
 LOCAL = {"kind": "local", "path": "/home/ada/site", "folder": "papers/attention"}
@@ -93,7 +93,7 @@ def test_a_local_target_accepts_what_the_form_sends():
         "repo_name": None, "visibility": "local", "target": LOCAL,
         "advanced": {"delivery": "push_main", "license": "none", "topics": []},
     })  # fmt: skip
-    options = resolve_options(sent, None, app_settings.BuildDefaults(), repo_name="paper-build")
+    options = resolve_options(sent, None, BuildDefaults(), repo_name="paper-build")
 
     assert options.visibility == "local" and options.advanced.delivery == "push_main"
     assert options.repo_name is None
@@ -107,7 +107,7 @@ def test_a_local_target_accepts_what_the_form_sends():
 
 
 def test_a_github_target_defaults_to_a_pull_request_unless_push_main_is_sent():
-    defaults = app_settings.BuildDefaults()  # delivery push_main in the settings
+    defaults = BuildDefaults()  # delivery push_main in the settings
     default = resolve_options(BuildOptionsInput.model_validate({"target": GH}), None, defaults,
                               repo_name="x")  # fmt: skip
     asked = resolve_options(
