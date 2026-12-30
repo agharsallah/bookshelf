@@ -246,7 +246,7 @@ export type ContainerKind = (typeof CONTAINER_KINDS)[number];
 export type LeafKind = (typeof LEAF_KINDS)[number];
 export type NodeKind = ContainerKind | LeafKind;
 
-/** Kind-specific data parsed out of the source (see backend/app/pipeline/parse). */
+/** Kind-specific data parsed out of the source (see backend/app/library/infrastructure/parsing). */
 export interface NodeMeta {
   /** Tables: header + body rows of plain cell strings. */
   table?: { header: string[]; rows: string[][] };
