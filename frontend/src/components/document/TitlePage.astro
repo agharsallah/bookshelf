@@ -1,0 +1,189 @@
+---
+/** The top of the book page: its title and facts, and the one thing to do next, reading on. */
+import AddToCollection from '../collections/AddToCollection';
+import { plural } from '../library/spine';
+import PillsLink from '../pills/PillsLink.astro';
+import { percent } from '../../lib/documents/reading';
+import { pillsHref } from '../../lib/pills/config';
+import ChapterStrip from './ChapterStrip';
+import DocumentHeader from './DocumentHeader';
+import { unitName, type Overview } from './overview';
+
+interface Props {
+  view: Overview;
+}
+
+const { doc, collection, units, first, parsed, positions, progress, resume, started, facts, trail, readAt } = Astro.props.view;
+---
+
+<header class="title-page">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    {collection ? (
+      <a href={`/collections/${collection.slug}`}>
+        <span aria-hidden="true">←</span> {collection.name}
+      </a>
+    ) : (
+      <a href="/library">
+        <span aria-hidden="true">←</span> Library
+      </a>
+    )}
+  </nav>
+  <DocumentHeader
+    client:visible
+    slug={doc.slug}
+    initial={{ title: doc.title, authors: doc.authors, year: doc.year, tags: doc.tags, category: doc.category }}
+    facts={facts}
+  />
+  <AddToCollection client:visible documentId={doc.id} />
+  <div class="reading">
+    <div class="primary-actions">
+      {parsed && resume ? (
+        <a class="read" href={readAt(resume.anchor)}>
+          <span>{resume.kind === 'continue' ? 'Continue reading' : 'Read the next chapter'}</span>
+          <span class="read-where">
+            {unitName(resume.unit)}
+            {resume.progress > 0 ? `, ${percent(resume.progress)}%` : ''}
+          </span>
+        </a>
+      ) : (
+        first &&
+        parsed && (
+          <a class="read" href={readAt(first.anchor)}>
+            {started ? 'Read again' : 'Start reading'}
+          </a>
+        )
+      )}
+      {parsed && (
+        <p class="book-progress">
+          {started ? (
+            <>
+              <strong>{percent(progress.progress)}% read</strong>
+              <span>
+                {progress.finished} of {plural(progress.total, 'chapter')} finished
+              </span>
+            </>
+          ) : (
+            <span>Not started yet</span>
+          )}
+        </p>
+      )}
+      {parsed && <PillsLink href={pillsHref({ sources: { documents: [doc.slug] } })} label="Pills from this book" />}
+    </div>
+    {parsed && units.length > 0 && (
+      <div
+        class="strip"
+        role="group"
+        aria-label="Progress through the book"
+        data-progress={percent(progress.progress)}
+      >
+        <ChapterStrip slug={doc.slug} units={units} positions={positions} current={resume?.unit.anchor ?? null} size="lg" collection={trail} />
+      </div>
+    )}
+  </div>
+</header>
+
+<style>
+  .title-page {
+    display: grid;
+    gap: var(--space-5);
+    padding-block-end: var(--space-6);
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .crumbs {
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+  }
+
+  .crumbs a {
+    color: var(--ink-3);
+    text-decoration: none;
+  }
+
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+
+  /* Reading first: the one filled button, then what the book became, then how far you are. */
+  .reading {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .primary-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+    align-items: center;
+    font-family: var(--font-ui);
+    font-size: var(--text-ui);
+  }
+
+  .read {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    min-block-size: 3rem;
+    padding: var(--space-2) var(--space-5);
+    border-radius: var(--radius-m);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
+    text-decoration: none;
+    transition: background var(--dur-1) var(--ease-out);
+  }
+
+  .read:hover {
+    background: var(--accent-strong);
+    text-decoration: none;
+  }
+
+  .read-where {
+    display: block;
+    max-inline-size: 32ch;
+    overflow: hidden;
+    font-size: var(--text-xs);
+    font-weight: 400;
+    opacity: 0.85;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .book-progress {
+    display: grid;
+    color: var(--ink-3);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .book-progress strong {
+    color: var(--ink);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  /* The one moment on arrival: what you have read inks itself into the strip. */
+  .strip :global(li span[aria-hidden='true']) {
+    animation: ink-in var(--dur-4) var(--ease-stroke) 200ms both;
+    transform-origin: left center;
+  }
+
+  @keyframes ink-in {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .primary-actions > * {
+      flex: 1 1 auto;
+    }
+
+    .read {
+      flex-basis: 100%;
+    }
+  }
+</style>

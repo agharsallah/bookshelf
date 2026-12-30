@@ -13,25 +13,25 @@
  * listening and recall, which work on one chapter, are off meanwhile.
  */
 import { navigate } from 'astro:transitions/client';
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { NoteDetail } from '../../lib/api/types/notes';
 import type { RecallPublic } from '../../lib/api/types/recalls';
 import type { TreeNode } from '../../lib/api/types/documents';
-import type { HighlightColor } from '../../lib/contract';
-import { toCodePointRange, toUtf16Range } from '../../lib/codepoints';
+import { toCodePointRange } from '../../lib/codepoints';
 import { flatten, isUnder, pageMarkers } from '../../lib/documents/tree';
 import { useAnchorSync } from '../../lib/hooks/useAnchorSync';
 import { ChapterListen } from '../listen/ChapterListen';
-import { NoteComposer, type ComposerTarget } from '../notes/NoteComposer';
+import { NoteComposer } from '../notes/NoteComposer';
 import { NotesPanel, type NotesScope } from '../notes/NotesPanel';
 import { useChapterCheer } from '../cheer/useChapterCheer';
 import { canGrade } from '../recall/grade';
 import { useRecallMode } from '../recall/useRecallMode';
 import { useNotes } from '../notes/useNotes';
+import { AddedChapters, TOO_LONG } from './AddedChapters';
 import { DistillPane, type Tab } from './DistillPane';
 import { markSpeaking, revealBlock, sourceBlock, SOURCE_ATTR } from './dom';
 import { paintPaneNotes, paneNoteAt, revealPaneNote } from './paneMarks';
-import { groupMarks, marksFor, notedBlocks, type MarksByAnchor } from './marks';
+import { marksFor } from './marks';
 import { ShortcutHelp } from '../common/ShortcutHelp';
 import { Navigator, type NavSection, type NavUnit } from './Navigator';
 import type { LexTerm } from './lexicon';
@@ -40,17 +40,20 @@ import { minutesLeft, timeLeftLabel, wordCount } from './progress';
 import { figureItems, figureShelf } from './figures';
 import { canDragMeasure, isCentred, readerLayout } from './layout';
 import { MeasureHandle } from './MeasureHandle';
-import { clampSize, prefsVars, WIDTH_REM } from './prefs';
+import { prefsVars, WIDTH_REM } from './prefs';
 import { ReaderToolbar, type ReaderView } from './ReaderToolbar';
 import { ReadingSettings } from './ReadingSettings';
 import { salienceFor, type Salient } from './salience';
 import { SourceBlock } from './SourceBlock';
 import { useReaderPrefs } from './usePrefs';
 import { actionFor, READER_SHORTCUTS, type ReaderAction } from './shortcuts';
+import { runReaderAction } from './readerActions';
+import { useComposer } from './useComposer';
 import { useFigureLightbox } from './useFigureLightbox';
 import { useFollowUrl } from './useFollowUrl';
 import { useReaderEvents } from './useReaderEvents';
 import { useSalienceMode } from './useSalienceMode';
+import { useSourceNotes } from './useSourceNotes';
 import { useSavePosition } from './useSavePosition';
 import { chapterOf, useContinuous } from './useContinuous';
 import { activePass, usePaperMode } from './paper/usePaperMode';
@@ -112,15 +115,12 @@ export function Reader({ document: doc, unit, units, panes, notes: initialNotes,
   const [helpOpen, setHelpOpen] = useState(false);
   const [listening, setListening] = useState(false);
   const [prefs, setPrefs] = useReaderPrefs();
-  const [composer, setComposer] = useState<{ target: ComposerTarget; compose: boolean } | null>(null);
   const [focusedNote, setFocusedNote] = useState<string | null>(null);
   const [notesScope, setNotesScope] = useState<NotesScope>('chapter');
-  const composerHost = useRef<HTMLDivElement>(null);
   const contentsButton = useRef<HTMLButtonElement>(null);
   const settingsButton = useRef<HTMLButtonElement>(null);
   const fullscreen = useFullscreen();
   useFocusChrome(prefs.focus);
-  const toolbarHidden = useAutoHide(prefs.focus, contentsOpen || settingsOpen || composer !== null);
   // Focus mode sets both panes aside without forgetting whether they were shown.
   const showRail = prefs.contents && !prefs.focus;
   const showPane = prefs.pane && !prefs.focus;
@@ -148,17 +148,9 @@ export function Reader({ document: doc, unit, units, panes, notes: initialNotes,
   });
   const addedFlat = useMemo(() => added.flatMap((c) => c.flat), [added]);
   const texts = useMemo(() => new Map([...flat, ...addedFlat].map((f) => [f.node.anchor, f.node.text ?? ''])), [flat, addedFlat]);
-  const chapterNotes = useMemo(() => wireNotes.filter((n) => isUnder(n.anchor, unit.anchor)), [wireNotes, unit.anchor]);
-  // Ranges are code points on the wire and UTF-16 offsets in the DOM (lib/codepoints).
-  const notes = useMemo(
-    () =>
-      wireNotes
-        .filter((n) => n.target === 'source' && (isUnder(n.anchor, unit.anchor) || chapterOf(added, n.anchor)))
-        .map((n) => (n.range ? { ...n, range: toUtf16Range(texts.get(n.anchor) ?? '', n.range) } : n)),
-    [wireNotes, unit.anchor, added, texts],
-  );
-  // Notes on the distillation and summary are painted over the pane (paneMarks.ts).
-  const paneNotes = useMemo(() => chapterNotes.filter((n) => n.target !== 'source' && !n.detached), [chapterNotes]);
+  const { inChapter: chapterNotes, onPane: paneNotes, marks, blockNotes } = useSourceNotes(wireNotes, unit.anchor, added, texts);
+  const { composer, host: composerHost, close: closeComposer, save, select, compose } = useComposer({ documentId: doc.id, sourceRef, texts, add });
+  const toolbarHidden = useAutoHide(prefs.focus, contentsOpen || settingsOpen || composer !== null);
   const currentArtifacts = useMemo(
     () => new Set([panes.distillation?.id, panes.summary?.id].filter((id): id is string => Boolean(id))),
     [panes.distillation, panes.summary],
@@ -172,13 +164,6 @@ export function Reader({ document: doc, unit, units, panes, notes: initialNotes,
         .map((f) => ({ anchor: f.node.anchor, heading: f.node.heading ?? '', level: f.node.depth - unit.depth })),
     [flat, unit.depth],
   );
-
-  const marksCache = useRef<MarksByAnchor>(new Map());
-  const marks = useMemo(() => {
-    marksCache.current = groupMarks(notes, marksCache.current);
-    return marksCache.current;
-  }, [notes]);
-  const blockNotes = useMemo(() => notedBlocks(notes), [notes]);
 
   const active = useAnchorSync(sourceRef, SOURCE_ATTR, [flat.length, added.length]);
   // The added chapter being read, if any; `reading` is the chapter in view either way.
@@ -282,15 +267,6 @@ export function Reader({ document: doc, unit, units, panes, notes: initialNotes,
     });
   };
 
-  /** Close the composer; if focus was in it (or already lost), hand it back to its block. */
-  const closeComposer = () => {
-    const active = window.document.activeElement;
-    const lost = !active || active === window.document.body || Boolean(composerHost.current?.contains(active));
-    const block = composer && sourceRef.current ? sourceBlock(sourceRef.current, composer.target.anchor) : null;
-    if (lost) block?.focus({ preventScroll: true });
-    setComposer(null);
-  };
-
   useReaderEvents({
     sourceRef,
     paneRef,
@@ -299,8 +275,8 @@ export function Reader({ document: doc, unit, units, panes, notes: initialNotes,
     linkFor: readHref,
     prevHref: prev ? readHref(prev.anchor) : null,
     nextHref: next ? readHref(next.anchor) : null,
-    onSelect: (target) => setComposer((current) => (current?.compose ? current : target ? { target, compose: false } : null)),
-    onCompose: (target) => setComposer({ target, compose: true }),
+    onSelect: select,
+    onCompose: compose,
     onEscape: () => {
       if (helpOpen || lightboxOpen) return;
       if (!composer && !contentsOpen && !settingsOpen && prefs.focus) setPrefs({ focus: false });
@@ -324,76 +300,24 @@ export function Reader({ document: doc, unit, units, panes, notes: initialNotes,
     },
   });
 
-  /** A shortcut or toolbar action; `t` and `d` fall back to the popover and view switch where the panes don't fit. */
   function runAction(action: ReaderAction) {
-    switch (action) {
-      case 'focus':
-        setPrefs((p) => ({ focus: !p.focus }));
-        break;
-      case 'fullscreen':
-        fullscreen.toggle();
-        break;
-      case 'contents':
-        if (!prefs.focus && wide) setPrefs((p) => ({ contents: !p.contents }));
-        else setContentsOpen((o) => !o);
-        break;
-      case 'pane':
-        if (narrow) setView((v) => (v === 'source' ? 'distil' : 'source'));
-        else setPrefs((p) => (p.focus ? { focus: false, pane: true } : { pane: !p.pane }));
-        break;
-      case 'semantic':
-        setPrefs((p) => ({ semantic: !p.semantic }));
-        break;
-      case 'salience':
-        setPrefs((p) => ({ salience: !p.salience }));
-        break;
-      case 'nextIdea':
-        if (prefs.salience) salience.next();
-        break;
-      case 'spotlight':
-        setPrefs((p) => ({ spotlight: !p.spotlight }));
-        break;
-      case 'listen':
-        if (!continuous) setListening((l) => !l);
-        break;
-      case 'recall':
-        if (!continuous) recall.open();
-        break;
-      case 'passes':
-        paper.toggle();
-        break;
-      case 'help':
-        setHelpOpen(true);
-        break;
-      case 'bigger':
-      case 'smaller':
-        setPrefs((p) => ({ size: clampSize(p.size + (action === 'bigger' ? 1 : -1)) }));
-        break;
-    }
-  }
-
-  /** `raw` null: a plain highlight (no words, no model call). */
-  const save = async (raw: string | null, color: HighlightColor | null) => {
-    if (!composer) return;
-    const { target } = composer;
-    const { pane } = target;
-    const text = texts.get(target.anchor) ?? '';
-    const range = pane ? pane.range : target.range ? toCodePointRange(text, target.range) : null;
-    const passage = pane ? pane.quote : target.range ? text.slice(target.range.start, target.range.end) : null;
-    const created = await add({
-      documentId: doc.id,
-      anchor: target.anchor,
-      range,
-      raw,
-      color,
-      passage,
-      ...(pane ? { pane: { artifactId: pane.artifactId, block: pane.block, quote: pane.quote } } : {}),
+    runReaderAction(action, {
+      focus: prefs.focus,
+      salienceOn: prefs.salience,
+      continuous,
+      wide,
+      narrow,
+      setPrefs,
+      toggleFullscreen: fullscreen.toggle,
+      toggleContents: () => setContentsOpen((o) => !o),
+      switchView: () => setView((v) => (v === 'source' ? 'distil' : 'source')),
+      nextIdea: salience.next,
+      toggleListening: () => setListening((l) => !l),
+      openRecall: recall.open,
+      togglePasses: paper.toggle,
+      openHelp: () => setHelpOpen(true),
     });
-    if (created) {
-      closeComposer();
-      window.getSelection()?.removeAllRanges();
-    }
-  };
+  }
 
   const navigator = (
     <Navigator
@@ -476,7 +400,7 @@ export function Reader({ document: doc, unit, units, panes, notes: initialNotes,
 
         <article className={styles.source} ref={sourceRef} aria-label="Text">
           {collection ? <CollectionTrail collection={collection} documentId={doc.id} /> : null}
-          {truncated ? <p className={styles.notice}>This chapter is very long; only its first 2,000 blocks are shown.</p> : null}
+          {truncated ? <p className={styles.notice}>{TOO_LONG}</p> : null}
           {flat.length === 0 ? <p className={styles.notice}>This chapter has no text blocks.</p> : null}
           {paper.render(({ node }, i) => (
             <SourceBlock
@@ -491,25 +415,7 @@ export function Reader({ document: doc, unit, units, panes, notes: initialNotes,
               margin={paper.margin(node.anchor)}
             />
           ))}
-          {added.map((c) => {
-            const marked = pageMarkers(c.flat);
-            return (
-              <Fragment key={c.unit.anchor}>
-                <h2 className={styles.continued}>{c.unit.heading ?? c.unit.anchor}</h2>
-                {c.flat.map(({ node }, i) => (
-                  <SourceBlock
-                    key={node.anchor}
-                    node={node}
-                    marks={marksFor(marks, node.anchor)}
-                    page={marked[i] ?? null}
-                    hasBlockNote={blockNotes.has(node.anchor)}
-                    level={node.depth - c.unit.depth}
-                  />
-                ))}
-                {c.truncated ? <p className={styles.notice}>This chapter is very long; only its first 2,000 blocks are shown.</p> : null}
-              </Fragment>
-            );
-          })}
+          <AddedChapters chapters={added} marks={marks} blockNotes={blockNotes} />
           {canDragMeasure(layout) ? (
             <MeasureHandle
               column={sourceRef}

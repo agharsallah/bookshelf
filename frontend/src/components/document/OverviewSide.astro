@@ -1,0 +1,211 @@
+---
+/** Beside the contents: study material to make, then facts, the pipeline, exports and removal. */
+import DocumentActions from './DocumentActions';
+import type { Overview } from './overview';
+import PipelineTimeline from './PipelineTimeline';
+import RemoveBook from './RemoveBook';
+
+interface Props {
+  view: Overview;
+}
+
+const { doc, jobs, units, parsed, documentDerive, distilled, made, listenable, composed } = Astro.props.view;
+const exportsBase = `/api/exports/${doc.slug}`;
+const added = new Date(doc.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+{parsed && documentDerive.length > 0 && (
+  <aside class="side side-material workshop-only" aria-labelledby="study-title">
+    <section class="card">
+      <h2 id="study-title" class="side-title">Make study material</h2>
+      <p class="side-hint">For the whole book. Each chapter’s own sets are made from its details.</p>
+      <DocumentActions
+        client:visible
+        documentId={doc.id}
+        derive={documentDerive}
+        distilled={distilled}
+        initialJobs={jobs}
+        made={made}
+      />
+      {listenable && (
+        <p class="side-hint">
+          <a href={`/documents/${doc.slug}/listen`}>Make an audio summary</a>: 5, 15 or 30 minutes, one to four voices.
+        </p>
+      )}
+    </section>
+  </aside>
+)}
+
+<aside class="side side-ops" aria-label="About this book">
+  <section class="card reading-only" aria-labelledby="about-title">
+    <h2 id="about-title" class="side-title">About this book</h2>
+    <dl class="facts">
+      <div><dt>Chapters</dt><dd>{units.filter((u) => !u.meta.front_matter).length}</dd></div>
+      {doc.page_count ? <div><dt>Pages</dt><dd>{doc.page_count}</dd></div> : null}
+      {doc.counts.figures ? <div><dt>Figures</dt><dd>{doc.counts.figures}</dd></div> : null}
+      {doc.counts.notes ? <div><dt>Your notes</dt><dd>{doc.counts.notes}</dd></div> : null}
+      <div><dt>Added</dt><dd>{added}</dd></div>
+    </dl>
+  </section>
+
+  <div class="card workshop-only">
+    <PipelineTimeline
+      client:visible
+      documentId={doc.id}
+      slug={doc.slug}
+      initialStatus={doc.status}
+      initialJobs={jobs}
+      asIs={doc.as_is}
+    />
+  </div>
+
+  <section aria-labelledby="run-title" class="card workshop-only">
+    <h2 id="run-title" class="side-title">Run again</h2>
+    <p class="side-hint">Re-parsing rebuilds the outline from the file.</p>
+    <DocumentActions client:visible documentId={doc.id} kinds={parsed ? ['parse', 'brief'] : ['parse']} />
+  </section>
+
+  <section aria-labelledby="export-title" class="card">
+    <h2 id="export-title" class="side-title">Export</h2>
+    <ul class="exports">
+      <li><a href={`${exportsBase}.pdf`}>Reading PDF</a><span>distillations, summaries, and the other notes</span></li>
+      {composed && (
+        <li><a href={`${exportsBase}.pdf?edition=composed`}>Composed PDF</a><span>one linked edition</span></li>
+      )}
+      <li><a href={`${exportsBase}.md`}>Markdown</a><span>with anchors and approved artifacts</span></li>
+      <li><a href={`${exportsBase}.json`}>JSON</a><span>in the render contract</span></li>
+      <li><a href={`${exportsBase}/tables.csv`}>Tables</a><span>as CSV</span></li>
+    </ul>
+    {!composed && (
+      <p class="side-hint workshop-only">Compose a linked edition with the study actions, then it exports here as one piece.</p>
+    )}
+    <p class="source workshop-only">
+      {doc.source_uri ? <a href={doc.source_uri}>Original article</a> : doc.source_path}
+    </p>
+  </section>
+
+  {!doc.archived_at && (
+    <section aria-labelledby="remove-title" class="card workshop-only">
+      <h2 id="remove-title" class="side-title">Off the shelf</h2>
+      <p class="side-hint">Archive it to put it away with everything kept, or delete it for good.</p>
+      <RemoveBook
+        client:visible
+        documentRef={doc.slug}
+        title={doc.title}
+        sourcePath={doc.source_path}
+        archivedAt={null}
+      />
+    </section>
+  )}
+</aside>
+
+<style>
+  .facts {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+  }
+
+  .facts div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block-end: var(--space-2);
+    border-block-end: 1px dotted var(--rule);
+  }
+
+  .facts dt {
+    color: var(--ink-3);
+  }
+
+  .facts dd {
+    margin: 0;
+    color: var(--ink);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .side {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .side-material {
+    grid-area: material;
+    margin-block-end: var(--space-4);
+  }
+
+  .side-ops {
+    grid-area: ops;
+  }
+
+  .card {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-l);
+    background: var(--paper-raised);
+  }
+
+  .side-title {
+    font-size: var(--text-md);
+    font-weight: 560;
+  }
+
+  .side-hint {
+    margin-block-start: calc(-1 * var(--space-2));
+    color: var(--ink-3);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+  }
+
+  .exports {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+  }
+
+  .exports li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+    align-items: baseline;
+  }
+
+  .exports a {
+    font-weight: 600;
+  }
+
+  .exports span {
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+  }
+
+  .source {
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--rule);
+    overflow-wrap: anywhere;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  @media (max-width: 56rem) {
+    .side-material {
+      margin-block-end: 0;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .card {
+      padding: var(--space-4);
+    }
+  }
+</style>
