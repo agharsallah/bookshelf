@@ -8,50 +8,15 @@ no longer exists is dropped (a book deleted while its page was open), not an err
 """
 
 import uuid
-from collections import defaultdict
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 
 from sqlalchemy import func, or_
 from sqlalchemy.dialects.postgresql import insert
 from sqlmodel import Session, col, select
 
 from app.models import ActivityMinute, Document
-from app.shared.errors import InvalidInputError
-from app.study.domain.vocabulary import Surface
-
-MAX_AGE = timedelta(days=7)
-CLOCK_SKEW = timedelta(minutes=5)
-MINUTE_SECONDS = 60
-
-
-@dataclass(frozen=True, slots=True)
-class Report:
-    at: datetime
-    surface: Surface
-    seconds: int
-    document: str | None = None  # uuid or slug
-    unit: str = ""
-    anchor: str = ""
-    detail: str = ""
-
-
-Key = tuple[datetime, Surface, uuid.UUID | None, str, str, str]
-
-
-def _minute(at: datetime) -> datetime:
-    return at.astimezone(UTC).replace(second=0, microsecond=0)
-
-
-def _check_time(reports: Sequence[Report], now: datetime) -> None:
-    for i, report in enumerate(reports):
-        if report.at.tzinfo is None:
-            raise InvalidInputError("`at` needs a timezone.", field=f"body.entries.{i}.at")
-        if not now - MAX_AGE <= report.at <= now + CLOCK_SKEW:
-            raise InvalidInputError(
-                "`at` must lie within the last 7 days.", field=f"body.entries.{i}.at"
-            )
+from app.study.domain.attention import MINUTE_SECONDS, Report, check_time, merge
 
 
 def _resolve(session: Session, refs: Iterable[str]) -> dict[str, uuid.UUID]:
@@ -77,24 +42,10 @@ def _resolve(session: Session, refs: Iterable[str]) -> dict[str, uuid.UUID]:
     return out
 
 
-def _merge(reports: Sequence[Report], ids: dict[str, uuid.UUID]) -> dict[Key, int]:
-    """Sum reports per row: one statement may not upsert the same row twice."""
-    merged: dict[Key, int] = defaultdict(int)
-    for r in reports:
-        doc_id = None
-        if r.document is not None:
-            doc_id = ids.get(r.document)
-            if doc_id is None:
-                continue
-        key = (_minute(r.at), r.surface, doc_id, r.unit, r.anchor, r.detail)
-        merged[key] = min(MINUTE_SECONDS, merged[key] + r.seconds)
-    return merged
-
-
 def record(session: Session, reports: Sequence[Report], *, now: datetime | None = None) -> int:
     """Add the reports to their minutes; returns how many rows they touched."""
-    _check_time(reports, now or datetime.now(UTC))
-    merged = _merge(reports, _resolve(session, (r.document for r in reports if r.document)))
+    check_time(reports, now or datetime.now(UTC))
+    merged = merge(reports, _resolve(session, (r.document for r in reports if r.document)))
     if not merged:
         return 0
     table = ActivityMinute.__table__  # type: ignore[attr-defined]

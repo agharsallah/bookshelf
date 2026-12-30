@@ -14,7 +14,7 @@
 import uuid
 from collections import defaultdict
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from sqlalchemy import ARRAY, ColumnElement, Text, bindparam, func, or_, text
@@ -28,52 +28,11 @@ from app.models import Concept, Document, Node, PaperSet, ReadingPosition
 from app.models.document import not_archived
 from app.models.pill import Pill
 from app.pills.application.feed.config import FeedConfig, FeedMode
-from app.reader_stats.domain.facts import FINISHED
+from app.pills.domain.read_state import ReadState, allowed_units
 from app.shared.errors import NotFoundError
 
 NOTHING_READ = "nothing read yet"
-PREVIEW_UNITS = 2
 FRESH = timedelta(days=7)  # a unit read this recently weighs more when consolidating
-
-
-@dataclass(slots=True)
-class ReadState:
-    """Your reading of one document: finished, per-unit progress, the latest unit."""
-
-    finished: bool = False
-    progress: dict[str, float] = field(default_factory=dict)
-    read_at: dict[str, datetime] = field(default_factory=dict)
-    current: str | None = None  # the most recently read unit
-
-    @property
-    def started(self) -> bool:
-        return self.finished or bool(self.progress)
-
-
-def read_units(order: Sequence[str], state: ReadState) -> set[str]:
-    """Units read: all of a finished document, finished units, and those before the latest."""
-    if state.finished:
-        return set(order)
-    done = {unit for unit, p in state.progress.items() if p >= FINISHED}
-    if state.current in order:
-        done |= set(order[: order.index(state.current)])
-    return done & set(order)
-
-
-def allowed_units(
-    mode: FeedMode, order: Sequence[str], state: ReadState, *, spoilers: bool
-) -> set[str]:
-    """The units of one document (in reading `order`) a mode serves pills from."""
-    read = read_units(order, state)
-    if mode is FeedMode.CONSOLIDATE:
-        return read
-    if mode is FeedMode.PREVIEW:
-        return set([u for u in order if u not in read][:PREVIEW_UNITS])
-    if mode is FeedMode.EXPLORE:
-        if spoilers or not state.started:
-            return set(order)
-        return read | ({state.current} & set(order) if state.current else set())
-    return set()
 
 
 @dataclass(slots=True)

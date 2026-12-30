@@ -9,8 +9,8 @@ from sqlalchemy import text
 from sqlmodel import Session
 
 from app.builds.application import planning, plans, service
-from app.builds.application.seed import plan_heading
 from app.builds.application.workspace_files import seed_files
+from app.builds.domain.seed_files import plan_heading
 from app.builds.domain.vocabulary import BuildState
 from app.core.config import get_settings
 from app.db.migrate import MIGRATIONS_DIR

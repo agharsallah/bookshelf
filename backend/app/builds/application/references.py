@@ -14,33 +14,18 @@ The fetcher is injected (`Fetch`: url → `FetchedText`); the default goes throu
 network.
 """
 
-import re
-import unicodedata
-import uuid
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Literal
-from urllib.parse import urlsplit
 
 from sqlmodel import Session, col, select
 
+from app.builds.domain.reading_list import Suggestion, dedupe, url_title
 from app.models import Document, PaperMeta, PaperReference
 from app.schemas.build_options import BuildReference
 
 MAX_CITED = 10
 MAX_SNAPSHOT_CHARS = 200_000
-REFERENCES_DIR = "docs/references"
-Source = Literal["code", "data", "paper", "cited", "shelf"]
-
-
-@dataclass(frozen=True, slots=True)
-class Suggestion:
-    kind: Literal["url", "shelf"]
-    url: str | None
-    document_id: uuid.UUID | None
-    title: str
-    source: Source
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,12 +46,6 @@ Fetch = Callable[[str], FetchedText]
 
 
 # --- suggestions --------------------------------------------------------------------------
-
-
-def _url_title(url: str, prefix: str) -> str:
-    parts = urlsplit(url)
-    where = f"{parts.netloc}{parts.path}".rstrip("/") or url
-    return f"{prefix}: {where}"[:200]
 
 
 def _paper_links(meta: PaperMeta | None) -> list[tuple[str, str]]:
@@ -92,9 +71,9 @@ def suggested_references(session: Session, document: Document) -> list[Suggestio
     meta = session.get(PaperMeta, document.id)
     out: list[Suggestion] = []
     for url in meta.code_urls if meta else []:
-        out.append(Suggestion("url", url, None, _url_title(url, "Code"), "code"))
+        out.append(Suggestion("url", url, None, url_title(url, "Code"), "code"))
     for url in meta.data_urls if meta else []:
-        out.append(Suggestion("url", url, None, _url_title(url, "Data"), "data"))
+        out.append(Suggestion("url", url, None, url_title(url, "Data"), "data"))
     for label, url in _paper_links(meta):
         out.append(Suggestion("url", url, None, f"{document.title} ({label})"[:200], "paper"))
     refs = session.exec(
@@ -117,65 +96,7 @@ def suggested_references(session: Session, document: Document) -> list[Suggestio
             title = (ref.title or ref.raw or link).strip()[:200]
             out.append(Suggestion("url", link, None, title, "cited"))
             cited += 1
-    return _dedupe(out)
-
-
-def _dedupe(items: Iterable[Suggestion]) -> list[Suggestion]:
-    seen: set[str] = set()
-    out = []
-    for item in items:
-        key = item.url.rstrip("/").lower() if item.url else f"doc:{item.document_id}"
-        if key not in seen:
-            seen.add(key)
-            out.append(item)
-    return out
-
-
-# --- files --------------------------------------------------------------------------------
-
-
-def slugify(text: str, limit: int = 50) -> str:
-    ascii_ = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
-    slug = re.sub(r"[^a-z0-9]+", "-", ascii_.lower()).strip("-")
-    return slug[:limit].rstrip("-") or "reference"
-
-
-def reference_path(number: int, ref: BuildReference) -> str | None:
-    """Where reference `number` (1-based) is written: a snapshot or a shelf brief."""
-    if ref.kind == "shelf" or ref.snapshot:
-        return f"{REFERENCES_DIR}/{number:02d}-{slugify(ref.title)}.md"
-    return None
-
-
-def render_references_md(
-    refs: Sequence[BuildReference],
-    shelf_titles: Mapping[uuid.UUID, str],
-    files: Mapping[int, str] | None = None,
-) -> str:
-    """docs/REFERENCES.md. `files` maps a 1-based number to the file written for it (a
-    snapshot, a shelf brief); a reference without one is a link only."""
-    files = files or {}
-    lines = [
-        "# References",
-        "",
-        "Material the reader chose for this build. A file under `docs/references/` holds",
-        "the text itself; a reference without one is a name and a link only.",
-        "",
-    ]
-    for number, ref in enumerate(refs, 1):
-        if ref.kind == "url":
-            head = f"{number}. **[{ref.title}]({ref.url})**"
-        else:
-            shelf = shelf_titles.get(ref.document_id) if ref.document_id else None
-            extra = f" (the paper *{shelf}*)" if shelf and shelf != ref.title else ""
-            head = f"{number}. **{ref.title}**{extra}, a paper from the reader's shelf"
-        lines.append(head)
-        if ref.note:
-            lines.append(f"   - Why: {ref.note.strip()}")
-        if path := files.get(number):
-            label = "snapshot" if ref.kind == "url" else "brief"
-            lines.append(f"   - {label}: [{path}]({path.removeprefix('docs/')})")
-    return "\n".join(lines).rstrip() + "\n"
+    return dedupe(out)
 
 
 # --- snapshots ----------------------------------------------------------------------------

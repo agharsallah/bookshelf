@@ -22,6 +22,7 @@ from pathlib import Path
 
 import httpx
 
+from app.library.domain.naming import slugify
 from app.library.infrastructure import library_folder as library
 from app.papers.domain.works import arxiv_pdf_url
 from app.shared.errors import ConflictError, InvalidInputError, UpstreamError
@@ -74,7 +75,7 @@ def fetch_pdf(
     max_bytes: int = MAX_PDF_BYTES,
 ) -> str:
     """Download the paper to `library/papers/<slug>.pdf`; return that display path."""
-    if library.slugify(slug) != slug:
+    if slugify(slug) != slug:
         raise InvalidInputError(f"Not a valid slug: {slug!r}", field="slug")
     target = target_path(library_dir, slug)
     if target.exists():

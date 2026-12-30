@@ -33,7 +33,8 @@ from app.discovery.domain.paper import Grades, PaperFacts, Signals
 from app.discovery.domain.scoring import Similarity, cosine, matching_topics
 from app.discovery.domain.vocabulary import DiscoveryFeedbackKind
 from app.models import DiscoveryFeedback, DiscoveryPaper, DiscoveryPick, DiscoverySignal
-from app.papers.application.shelf import ShelfIndex, ShelfPaper, latest_ratings, load_shelf, watched
+from app.papers.application.shelf import latest_ratings, load_shelf, watched
+from app.papers.domain.shelf_index import ShelfIndex, ShelfPaper
 from app.papers.domain.works import TITLE_MATCH, title_key
 from app.retrieval.infrastructure.embedding import Embedder
 from app.schemas.discovery import PaperGrades

@@ -1,9 +1,9 @@
-from app.builds.application.seed import (
+from app.builds.application.seed import seed_repo
+from app.builds.domain.seed_files import (
     render_gitignore,
     render_plan,
     render_readme,
     seed_message,
-    seed_repo,
     short_title,
 )
 from app.builds.infrastructure.git import COAUTHOR_TRAILER, Git

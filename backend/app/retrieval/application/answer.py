@@ -35,8 +35,9 @@ from app.distillation.domain.bodies import iter_objects
 from app.distillation.domain.gates import RENDER_BODY_SCHEMA, schema_errors
 from app.distillation.domain.vocabulary import Tier
 from app.retrieval.application import relations, search
-from app.retrieval.application.evidence import Evidence, gather, split_cite
+from app.retrieval.application.evidence import gather
 from app.retrieval.application.router import QueryRouter
+from app.retrieval.domain.evidence import Evidence, split_cite
 from app.retrieval.infrastructure.embedding import Embedder
 from app.schemas.search import (
     AnswerEvent,

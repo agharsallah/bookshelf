@@ -22,14 +22,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from app.builds.application.survey import (
-    Entries,
-    render_survey_md,
-    survey_from,
-    survey_github,
-    survey_local,
-)
+from app.builds.application.survey import survey_from, survey_github, survey_local
 from app.builds.domain.checks import PreflightCheck, failed, passed
+from app.builds.domain.repository_survey import Entries, render_survey_md
 from app.builds.infrastructure.git import Git, GitError
 from app.builds.infrastructure.github import GitHub, GitHubError, matches
 from app.schemas.build_target import (

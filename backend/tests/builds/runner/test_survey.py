@@ -3,6 +3,13 @@
 from pathlib import Path
 
 from app.builds.application import survey as sv
+from app.builds.domain.repository_survey import (
+    TREE_LIMIT,
+    detect_stack,
+    instruction_paths,
+    render_survey_md,
+    survey_tree,
+)
 from app.builds.infrastructure.github import FakeGitHub
 from tests.builds.runner.conftest import commit_in, sh_git
 
@@ -28,14 +35,14 @@ def test_the_tree_stops_at_depth_two_and_200_entries() -> None:
         ("tree", "a"), ("tree", "a/b"), ("tree", "a/b/c"), ("blob", "a/b/c/d.py"),
     ]  # fmt: skip
 
-    tree = sv.survey_tree(entries)
+    tree = survey_tree(entries)
 
-    assert len(tree) == sv.TREE_LIMIT
+    assert len(tree) == TREE_LIMIT
     assert "a/" in tree and "a/b/" in tree and not any(p.startswith("a/b/c") for p in tree)
 
 
 def test_stack_detection_names_where_each_marker_is() -> None:
-    labels, toolchains = sv.detect_stack(
+    labels, toolchains = detect_stack(
         ["backend/pyproject.toml", "frontend/package.json", "frontend/astro.config.mjs",
          "pnpm-workspace.yaml", "Cargo.toml", "a/b/c/package.json"]
     )  # fmt: skip
@@ -46,7 +53,7 @@ def test_stack_detection_names_where_each_marker_is() -> None:
         "Node (frontend/package.json)",
     ]  # fmt: skip
     assert toolchains == ["node", "python"]  # depth 4 is not looked at
-    assert sv.detect_stack(["index.html", "style.css"]) == (
+    assert detect_stack(["index.html", "style.css"]) == (
         ["Static site (index.html)"],
         ["static"],
     )
@@ -56,7 +63,7 @@ def test_instructions_come_from_the_root_and_the_folders_parents() -> None:
     files = {"CLAUDE.md", "papers/AGENTS.md", "papers/attention/CLAUDE.md", "other/CLAUDE.md",
              ".github/copilot-instructions.md"}  # fmt: skip
 
-    assert sv.instruction_paths(files, "papers/attention") == [
+    assert instruction_paths(files, "papers/attention") == [
         "CLAUDE.md",
         "papers/AGENTS.md",
         ".github/copilot-instructions.md",
@@ -83,8 +90,8 @@ def test_the_markdown_carries_the_conventions_only_when_they_are_used(user_repo:
     survey = sv.survey_local(user_repo, base_branch="main")
     kw = {"where": "octo/site", "base_branch": "main", "folder": "papers/attention"}
 
-    used = sv.render_survey_md(survey, **kw)
-    named = sv.render_survey_md(survey, instructions=False, **kw)
+    used = render_survey_md(survey, **kw)
+    named = render_survey_md(survey, instructions=False, **kw)
 
     assert used.startswith("# Repository\n\n`octo/site` at `main`.")
     assert "`papers/attention/`" in used and "- Python (pyproject.toml)" in used

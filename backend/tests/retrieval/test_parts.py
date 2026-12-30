@@ -10,10 +10,11 @@ from app.distillation.domain.vocabulary import ArtifactType
 from app.jobs.vocabulary import JobKind
 from app.models import Artifact, Job
 from app.retrieval.application import search
-from app.retrieval.application.evidence import DISTILLATION_CHARS, gather
+from app.retrieval.application.evidence import gather
 from app.retrieval.application.indexing import index_document
 from app.retrieval.application.layout import queue_rebuild_if_outdated
 from app.retrieval.application.router import QueryRouter
+from app.retrieval.domain.evidence import DISTILLATION_CHARS
 from app.retrieval.domain.parts import PART_WORDS, block_text, parts_of
 from app.retrieval.infrastructure.embedding import FakeEmbedder
 from app.schemas.search import SearchRequest

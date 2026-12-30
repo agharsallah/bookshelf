@@ -30,35 +30,25 @@ from app.distillation.application.model_runner import ModelRunner, extract_json
 from app.distillation.domain.vocabulary import Tier
 from app.models import Document
 from app.retrieval.application import resolve
+from app.retrieval.domain.query import (
+    NUMBER_WORDS,
+    is_lexical,
+    lexical_phrase,
+    normalise,
+    parse_number,
+)
 from app.schemas.search import Intent, SearchMode
 
 logger = logging.getLogger(__name__)
 
 Source = Literal["mode", "rules", "model", "fallback"]
 
-_NUMBER_WORDS = {
-    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
-    "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13,
-    "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18,
-    "nineteen": 19, "twenty": 20,
-}  # fmt: skip
-_ROMAN = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
-_NUM = r"\d+|[ivxlc]+|" + "|".join(_NUMBER_WORDS)
+_NUM = r"\d+|[ivxlc]+|" + "|".join(NUMBER_WORDS)
 
 _ADDRESS = re.compile(r"\b([a-z0-9][a-z0-9-]*)[:/]([a-z]+\d+(?:/[a-z]+\d+)*)\b")
 _CHAPTER = re.compile(rf"\b(?:chapter|ch\.?)\s*({_NUM})(?:\.(\d+))?\b", re.IGNORECASE)
 _SECTION = re.compile(r"\bsection\s+(\d+)\.(\d+)\b", re.IGNORECASE)
 _OF = re.compile(r"^\s*(?:of|in|from)\s+(.+)$", re.IGNORECASE)
-_QUOTED = re.compile(r"[\"“”]([^\"“”]{2,})[\"“”]")
-_LEXICAL = re.compile(
-    r"\b(?:exact(?:ly)?\s+(?:phrase|wording|words|quote)|verbatim|word\s+for\s+word)\b",
-    re.IGNORECASE,
-)
-_LEXICAL_LEAD = re.compile(
-    r"^\s*(?:find|search|where|show)?\s*(?:me\s+)?(?:the\s+)?(?:exact(?:ly)?\s+"
-    r"(?:phrase|wording|words|quote)|verbatim|word\s+for\s+word)\s*[:,]?\s*",
-    re.IGNORECASE,
-)
 _SYNTHESIS = re.compile(
     r"\b(?:compare[sd]?|comparison|contrast|disagree[sd]?|agree|differ(?:s|ence|ences)?|"
     r"vs\.?|versus)\b",
@@ -85,24 +75,6 @@ class Route:
     anchor: str | None = None
     phrase: str | None = None
     document_ids: tuple[uuid.UUID, ...] = field(default=())
-
-
-def parse_number(token: str) -> int | None:
-    token = token.lower()
-    if token.isdigit():
-        return int(token)
-    if token in _NUMBER_WORDS:
-        return _NUMBER_WORDS[token]
-    if token and all(ch in _ROMAN for ch in token):
-        values = [_ROMAN[ch] for ch in token]
-        return sum(
-            -v if i + 1 < len(values) and v < values[i + 1] else v for i, v in enumerate(values)
-        )
-    return None
-
-
-def normalise(query: str) -> str:
-    return " ".join(query.lower().split())
 
 
 # --- Rules ----------------------------------------------------------------------------
@@ -165,17 +137,6 @@ def addressed(session: Session, query: str) -> Route | None:
         or _chapter_address(session, query)
         or _summary_address(session, query)
     )
-
-
-def lexical_phrase(query: str) -> str:
-    quoted = _QUOTED.search(query)
-    if quoted:
-        return quoted.group(1).strip()
-    return _LEXICAL_LEAD.sub("", query).strip(" \t'\"?.!") or query.strip()
-
-
-def is_lexical(query: str) -> bool:
-    return bool(_QUOTED.search(query) or _LEXICAL.search(query))
 
 
 def synthesis(session: Session, query: str, source: Source) -> Route:

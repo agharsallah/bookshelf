@@ -33,7 +33,8 @@ from app.jobs.queue import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.library.domain.vocabulary import Genre
 from app.models import Document, Job, PaperMeta, PaperReference
-from app.papers.application.shelf import ShelfIndex, load_shelf
+from app.papers.application.shelf import load_shelf
+from app.papers.domain.shelf_index import ShelfIndex
 from app.papers.domain.vocabulary import PaperMetaSource
 from app.papers.domain.works import Work, titles_match
 from app.papers.infrastructure.openalex import OpenAlex, OpenAlexNotFoundError

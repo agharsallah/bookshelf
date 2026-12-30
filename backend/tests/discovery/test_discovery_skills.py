@@ -8,11 +8,11 @@ from typing import get_args
 import pytest
 
 from app.discovery.application.skillrun import discovery_skill, id_problems, version_tag
-from app.discovery.application.tune import TUNABLE
 from app.discovery.application.write import LEARNING, PARTS
 from app.discovery.domain.explanation import SourceCheck, drawing_problems, has_picture
 from app.discovery.domain.interests import DEFAULT_INTERESTS, Interests
 from app.discovery.domain.paper import GRADES
+from app.discovery.domain.tuning import TUNABLE
 from app.distillation.domain.skill import batch_prompt
 from app.distillation.domain.vocabulary import Tier
 from app.schemas.discovery import OverviewPart, PaperGrades, PaperOverview

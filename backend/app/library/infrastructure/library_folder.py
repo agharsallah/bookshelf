@@ -7,9 +7,7 @@ checks out the repo; `resolve_source_path` turns it back into a file.
 """
 
 import hashlib
-import re
 import threading
-import unicodedata
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -18,6 +16,7 @@ from pathlib import Path
 from sqlalchemy import or_
 from sqlmodel import Session, col, select
 
+from app.library.domain.naming import free_slug, slugify, title_from_filename
 from app.library.domain.vocabulary import DocumentKind
 from app.models import Document
 from app.shared.errors import InvalidInputError
@@ -29,7 +28,6 @@ SUPPORTED_SUFFIXES: dict[str, DocumentKind] = {
     ".htm": DocumentKind.ARTICLE,
     ".md": DocumentKind.ARTICLE,
 }
-SLUG_MAX_LENGTH = 80
 _CHUNK = 1024 * 1024
 
 
@@ -115,10 +113,6 @@ _hash_cache: dict[tuple[str, int, int], str] = {}
 _hash_lock = threading.Lock()
 
 
-def sha256_bytes(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
-
-
 def sha256_file(path: Path) -> str:
     """sha256 of a file, cached in-process by (path, size, mtime) so rescans are cheap."""
     stat = path.stat()
@@ -138,28 +132,6 @@ def sha256_file(path: Path) -> str:
 
 
 # --- slugs and titles -----------------------------------------------------------
-
-
-def slugify(text: str) -> str:
-    """Kebab-case ASCII slug matching the `documents.slug` check constraint."""
-    ascii_text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
-    slug = re.sub(r"[^a-z0-9]+", "-", ascii_text.lower()).strip("-")
-    slug = slug[:SLUG_MAX_LENGTH].rstrip("-")
-    return slug or "document"
-
-
-def title_from_filename(path: Path) -> str:
-    words = re.sub(r"[-_.]+", " ", path.stem).split()
-    return " ".join(w if w.isupper() else w.capitalize() for w in words) or path.stem
-
-
-def free_slug(base: str, is_taken: Callable[[str], bool]) -> str:
-    """The first of `base`, `base-2`, `base-3`, ... that is not taken."""
-    candidate, n = base, 1
-    while is_taken(candidate):
-        n += 1
-        candidate = f"{base[: SLUG_MAX_LENGTH - len(str(n)) - 1].rstrip('-')}-{n}"
-    return candidate
 
 
 def unique_slug(

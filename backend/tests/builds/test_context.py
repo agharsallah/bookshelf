@@ -4,12 +4,11 @@ import re
 
 from sqlmodel import Session
 
-from app.builds.application.context import (
+from app.builds.application.context import missing_context, paper_brief
+from app.builds.domain.context_sections import clean_text
+from app.builds.domain.paper_brief import (
     SECTIONS,
     PaperBrief,
-    clean_text,
-    missing_context,
-    paper_brief,
     paper_sections,
     render_header,
     render_paper_md,

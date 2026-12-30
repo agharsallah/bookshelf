@@ -29,7 +29,7 @@ from app.builds.application.options import (
     suggested_repo_name,
 )
 from app.builds.application.plans import record_plan
-from app.builds.application.preflight import Probe
+from app.builds.domain.preflight_checks import Probe
 from app.builds.domain.vocabulary import BuildState, StopReason
 from app.builds.infrastructure.agents import AgentPackage, load_agent
 from app.builds.infrastructure.github import GitHub, web_url

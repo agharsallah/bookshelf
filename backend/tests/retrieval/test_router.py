@@ -7,7 +7,8 @@ from sqlmodel import Session
 
 from app.distillation.application.model_runner import FakeRunner, Reply, RunnerError
 from app.library.domain.vocabulary import NodeKind
-from app.retrieval.application.router import QueryRouter, Route, parse_number
+from app.retrieval.application.router import QueryRouter, Route
+from app.retrieval.domain.query import parse_number
 from app.schemas.search import SearchMode
 from tests.api.factories import make_node
 from tests.retrieval.conftest import Shelf

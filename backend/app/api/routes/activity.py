@@ -6,6 +6,7 @@ from app.api.deps import SessionDep
 from app.core.security import require_api_key
 from app.schemas.activity import ActivityBatch, ActivityRecorded
 from app.study.application import activity
+from app.study.domain.attention import Report
 
 router = APIRouter(prefix="/activity", tags=["activity"])
 
@@ -20,5 +21,5 @@ router = APIRouter(prefix="/activity", tags=["activity"])
     "older than 7 days or in the future is a `422`.",
 )
 def report_activity(body: ActivityBatch, session: SessionDep) -> ActivityRecorded:
-    reports = [activity.Report(**entry.model_dump()) for entry in body.entries]
+    reports = [Report(**entry.model_dump()) for entry in body.entries]
     return ActivityRecorded(recorded=activity.record(session, reports))

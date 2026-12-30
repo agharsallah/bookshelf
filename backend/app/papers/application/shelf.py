@@ -9,59 +9,14 @@ for slow HTTP work.
 
 import uuid
 from collections.abc import Iterable
-from dataclasses import dataclass
 
 from sqlmodel import Session, col, select
 
 from app.library.domain.vocabulary import Genre
 from app.models import Document, PaperMeta, PaperRating
-from app.papers.domain.works import titles_match
+from app.papers.domain.shelf_index import ShelfIndex, ShelfPaper
 
 WATCH_MIN_STARS = 4  # papers you rated this high are watched and seed "similar"
-
-
-@dataclass(frozen=True, slots=True)
-class ShelfPaper:
-    document_id: uuid.UUID
-    title: str
-    year: int | None
-    openalex_id: str | None
-    doi: str | None
-    arxiv_id: str | None
-    abstract: str | None
-
-
-@dataclass(frozen=True, slots=True)
-class ShelfIndex:
-    papers: tuple[ShelfPaper, ...]
-
-    def match(
-        self,
-        *,
-        openalex_id: str | None = None,
-        doi: str | None = None,
-        arxiv_id: str | None = None,
-        title: str | None = None,
-        year: int | None = None,
-        exclude: uuid.UUID | None = None,
-    ) -> uuid.UUID | None:
-        """The shelf paper this work is, or None. `exclude`: never match that document."""
-        papers = [p for p in self.papers if p.document_id != exclude]
-        for paper in papers:
-            if (
-                (openalex_id and paper.openalex_id == openalex_id)
-                or (doi and paper.doi and paper.doi.lower() == doi.lower())
-                or (arxiv_id and paper.arxiv_id == arxiv_id)
-            ):
-                return paper.document_id
-        if title:
-            for paper in papers:
-                if _years_agree(year, paper.year) and titles_match(title, paper.title):
-                    return paper.document_id
-        return None
-
-    def by_id(self, document_id: uuid.UUID) -> ShelfPaper | None:
-        return next((p for p in self.papers if p.document_id == document_id), None)
 
 
 def load_shelf(session: Session) -> ShelfIndex:
@@ -108,7 +63,3 @@ def latest_ratings(
 def watched(ratings: dict[uuid.UUID, int]) -> list[uuid.UUID]:
     """Documents whose latest rating is at least `WATCH_MIN_STARS`, in a stable order."""
     return sorted(d for d, stars in ratings.items() if stars >= WATCH_MIN_STARS)
-
-
-def _years_agree(a: int | None, b: int | None) -> bool:
-    return a is None or b is None or abs(a - b) <= 1

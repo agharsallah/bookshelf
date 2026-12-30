@@ -30,7 +30,9 @@ from app.models import Artifact, Node
 from app.retrieval.application import digests, relations, resolve, saved_answers
 from app.retrieval.application.points import flatten_body, undistilled_documents
 from app.retrieval.application.refs import document_ref, load_refs, snippet
-from app.retrieval.application.router import QueryRouter, Route, is_lexical
+from app.retrieval.application.router import QueryRouter, Route
+from app.retrieval.domain.candidates import Candidate, scopes_of
+from app.retrieval.domain.query import is_lexical
 from app.retrieval.infrastructure import hybrid, lexical
 from app.retrieval.infrastructure.collections import (
     QdrantUnavailableError,
@@ -147,7 +149,7 @@ def _scoped(filters: SearchFilters, route: Route) -> SearchFilters:
     return filters.model_copy(update={"document_ids": named})
 
 
-def _hit(candidate: hybrid.Candidate, score: float) -> SearchHit:
+def _hit(candidate: Candidate, score: float) -> SearchHit:
     payload = candidate.payload
     is_distillation = candidate.kind == "distillation"
     return SearchHit(
@@ -169,7 +171,7 @@ def _undistilled(
     filters: SearchFilters,
     *,
     groups: int,
-) -> list[hybrid.Candidate]:
+) -> list[Candidate]:
     """The best blocks of the books with no distillation, which tier 1 cannot find. None when
     the caller asked for types of distillation."""
     if filters.types:
@@ -197,7 +199,7 @@ def _vector(
     groups = max(request.limit, 2) if route.intent == "synthesis" else request.limit
     distillations, _ = hybrid.distillation_groups(client, vectors, filters, groups=groups)
     if distillations:
-        scopes = hybrid.scopes_of(distillations)
+        scopes = scopes_of(distillations)
         evidence, _ = hybrid.evidence_blocks(client, vectors, scopes, filters.tags)
         evidence += _undistilled(session, client, vectors, filters, groups=groups)
     else:  # nothing distilled (yet): search the blocks directly

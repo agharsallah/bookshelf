@@ -12,7 +12,8 @@ from typing import Any
 from pydantic import ValidationError
 from sqlmodel import Session
 
-from app.builds.application.preflight import Preflight, Probe, preflight
+from app.builds.application.preflight import preflight
+from app.builds.domain.preflight_checks import Preflight, Probe
 from app.builds.domain.vocabulary import BuildVisibility
 from app.builds.infrastructure.agents import Preset
 from app.builds.infrastructure.github import GitHub

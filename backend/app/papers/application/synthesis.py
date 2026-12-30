@@ -37,7 +37,7 @@ from app.distillation.infrastructure.skills import load_skill
 from app.jobs.registry import HandlerResult, PermanentJobError
 from app.models import Job, PaperSet, PaperSynthesis
 from app.papers.application.selectors.sets import SetInput, set_input
-from app.retrieval.application.evidence import split_cite
+from app.retrieval.domain.evidence import split_cite
 
 SKILL_NAME = "synthesize-papers"
 MIN_MEMBERS = 2

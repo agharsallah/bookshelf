@@ -22,10 +22,11 @@ from typing import Any
 
 from sqlmodel import Session, col, select
 
-from app.builds.application.context import paper_brief, render_paper_md
+from app.builds.application.context import paper_brief
 from app.builds.application.launch import options_of
 from app.builds.application.plans import record_plan
 from app.builds.application.targets import Surveyed, survey_for
+from app.builds.domain.paper_brief import render_paper_md
 from app.builds.domain.vocabulary import BuildState, StopReason
 from app.builds.infrastructure.agents import load_agent
 from app.builds.infrastructure.github import GhCli, GitHub

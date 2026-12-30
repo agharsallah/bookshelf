@@ -12,7 +12,7 @@ from typing import Any
 
 from sqlmodel import Session, col, func, select
 
-from app.library.infrastructure.library_folder import free_slug, slugify
+from app.library.domain.naming import free_slug, slugify
 from app.models import Collection, CollectionMember, Document
 from app.models._columns import utcnow
 from app.shared.errors import InvalidInputError, NotFoundError

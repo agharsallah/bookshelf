@@ -19,7 +19,7 @@ from app.jobs.vocabulary import JobKind
 from app.library.domain.vocabulary import Genre
 from app.models import Document, Job, PaperSet, PaperSynthesis
 from app.papers.application.synthesis import MIN_MEMBERS
-from app.retrieval.application.evidence import split_cite
+from app.retrieval.domain.evidence import split_cite
 from app.schemas.search import CiteSource, DocumentRef
 from app.shared.errors import InvalidInputError, NotFoundError
 

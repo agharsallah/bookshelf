@@ -15,8 +15,8 @@ from pydantic import (
 
 from app.distillation.domain.vocabulary import AiStep
 from app.jobs.vocabulary import JobKind, JobState
-from app.library.application.catalogue import MAX_THEME_CHARS
 from app.library.application.documents import DocumentStats
+from app.library.domain.library_card import MAX_THEME_CHARS
 from app.library.domain.vocabulary import DocumentKind, DocumentStatus, Genre
 from app.models import Document
 from app.schemas.job import JobPublic

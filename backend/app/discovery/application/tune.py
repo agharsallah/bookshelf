@@ -13,16 +13,15 @@ from sqlmodel import Session, col, select
 from app.discovery.application.profile import get_interests, get_profile, save_interests
 from app.discovery.application.skillrun import Metered, discovery_skill, run_skill
 from app.discovery.domain.interests import Interests
+from app.discovery.domain.tuning import TUNABLE, merged, step_problems
 from app.discovery.domain.vocabulary import DiscoveryFeedbackKind
 from app.distillation.application.model_runner import ModelRunner, OutputError
 from app.jobs.registry import PermanentJobError
 from app.models import DiscoveryFeedback, DiscoveryPaper
 
 SKILL_NAME = "tune-interests"
-TUNABLE = ("topics", "boost_keywords", "block_keywords", "authors")
 MIN_FEEDBACK = 3
 MAX_PAPERS = 60  # the most recent ones
-MAX_EDITS = 10  # items added, removed or reworded; a topic renamed is two
 MAX_ABOUT = 400
 
 _SAID = {
@@ -45,10 +44,10 @@ def run_tune(session: Session, *, runner: ModelRunner) -> tuple[dict[str, Any], 
 
     def valid_step(output: dict[str, Any]) -> list[str]:
         try:
-            proposed = _merged(current, output["interests"])
+            proposed = merged(current, output["interests"])
         except ValidationError as exc:
             return [f"interests/{'/'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors()]
-        return _step_problems(before, _tunable(proposed), output["changes"])
+        return step_problems(before, _tunable(proposed), output["changes"])
 
     meter = Metered(runner)
     inputs = {"interests": before, "papers": papers}
@@ -64,7 +63,7 @@ def run_tune(session: Session, *, runner: ModelRunner) -> tuple[dict[str, Any], 
     if _tunable(latest) != before:
         return result | {"skipped": "your interests changed meanwhile; tune again"}, meter.tokens
     # No change: keep the stored lists as they are, whatever order the model gave them in.
-    proposed = _merged(latest, output["interests"]) if output["changes"] else latest
+    proposed = merged(latest, output["interests"]) if output["changes"] else latest
     profile = get_profile(session) or save_interests(session, latest)
     profile.proposal = {
         "interests": proposed.model_dump(mode="json"),
@@ -78,41 +77,6 @@ def run_tune(session: Session, *, runner: ModelRunner) -> tuple[dict[str, Any], 
 
 def _tunable(interests: Interests) -> dict[str, Any]:
     return interests.model_dump(mode="json", include=set(TUNABLE))
-
-
-def _merged(current: Interests, tuned: dict[str, Any]) -> Interests:
-    """`current` with only the tunable fields replaced, validated as a whole."""
-    fields = {field: tuned[field] for field in TUNABLE}
-    return Interests.model_validate(current.model_dump(mode="json") | fields)
-
-
-def _step_problems(
-    before: dict[str, Any], after: dict[str, Any], changes: list[dict[str, Any]]
-) -> list[str]:
-    """The step is small, it is explained, and no phrase is both boosted and blocked."""
-    edits = sum(len(_items(before[f]) ^ _items(after[f])) for f in TUNABLE)
-    # A reworded topic counts twice above (old and new text): once is enough.
-    old, new = ({t["name"]: t["description"] for t in side["topics"]} for side in (before, after))
-    edits -= sum(old[name] != new[name] for name in old.keys() & new.keys())
-    problems = []
-    if edits and not changes:
-        problems.append("the interests differ from the input, but `changes` is empty")
-    if changes and not edits:
-        problems.append("`changes` is not empty, but the interests are the same as the input")
-    if edits > MAX_EDITS:
-        problems.append(f"{edits} items changed: keep to small steps, at most {MAX_EDITS}")
-    boosted = {word.casefold() for word in after["boost_keywords"]}
-    blocked = {word.casefold() for word in after["block_keywords"]}
-    already = {w.casefold() for w in before["boost_keywords"]} & {
-        w.casefold() for w in before["block_keywords"]
-    }
-    if both := sorted((boosted & blocked) - already):
-        problems.append(f"both boosted and blocked: {', '.join(both)}")
-    return problems
-
-
-def _items(values: list[Any]) -> set[Any]:
-    return {(v["name"], v["description"]) if isinstance(v, dict) else v for v in values}
 
 
 def _feedback(session: Session) -> list[dict[str, Any]]:

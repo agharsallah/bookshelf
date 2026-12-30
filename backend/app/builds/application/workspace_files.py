@@ -21,18 +21,14 @@ from datetime import UTC, datetime
 
 from sqlmodel import Session, col, select
 
-from app.builds.application.context import PaperBrief, paper_brief, render_paper_md, word_count
+from app.builds.application.context import paper_brief
 from app.builds.application.launch import options_of
 from app.builds.application.plans import current_version
-from app.builds.application.references import (
-    Fetch,
-    pending_snapshot,
-    reference_path,
-    render_references_md,
-    snapshot,
-)
-from app.builds.application.seed import plan_heading, render_gitignore, render_plan, render_readme
+from app.builds.application.references import Fetch, pending_snapshot, snapshot
 from app.builds.domain.licenses import license_text
+from app.builds.domain.paper_brief import PaperBrief, render_paper_md, word_count
+from app.builds.domain.reading_list import reference_path, render_references_md
+from app.builds.domain.seed_files import plan_heading, render_gitignore, render_plan, render_readme
 from app.models import Build, Document
 from app.schemas.build_options import BuildReference
 from app.schemas.builds import BuildOptions

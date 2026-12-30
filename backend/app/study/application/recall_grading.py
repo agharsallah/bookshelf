@@ -29,7 +29,8 @@ from app.jobs.registry import HandlerResult, PermanentJobError
 from app.library.domain.tree import document_envelope
 from app.models import Document, Job, Node, Recall, RecallGrade
 from app.study.application import reviews
-from app.study.application.recall_ideas import Idea, key_ideas
+from app.study.application.recall_ideas import key_ideas
+from app.study.domain.ideas import Idea
 from app.study.domain.vocabulary import RecallKind, ReviewSource
 
 SKILL_NAME = "grade-recall"

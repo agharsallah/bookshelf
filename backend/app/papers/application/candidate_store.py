@@ -23,7 +23,8 @@ from app.jobs.queue import JobSpec
 from app.jobs.registry import get_handler
 from app.jobs.vocabulary import JobKind
 from app.models import Job, ReadingCandidate
-from app.papers.application.candidates import Entry, Rebuild, aliases
+from app.papers.application.candidates import Rebuild
+from app.papers.domain.candidate_pool import Entry, aliases
 from app.papers.domain.scoring import CandidateFacts, Scored, Source, score
 from app.papers.domain.vocabulary import CandidateSource, CandidateStatus
 from app.papers.domain.works import Work

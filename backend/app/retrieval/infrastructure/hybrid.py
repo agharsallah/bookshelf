@@ -18,7 +18,6 @@ https://qdrant.tech/documentation/concepts/search/#search-groups ·
 https://qdrant.tech/documentation/tutorials-search-engineering/multi-representation-search/
 """
 
-from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Literal, cast
@@ -26,12 +25,17 @@ from typing import Any, Literal, cast
 from qdrant_client import QdrantClient, models
 
 from app.distillation.domain.vocabulary import Review
+from app.retrieval.domain.candidates import (
+    DISTILLATIONS_PER_DOC,
+    Candidate,
+    best_parts,
+    prefetch_limit,
+)
 from app.retrieval.infrastructure.client import Collection, collection_name
 from app.retrieval.infrastructure.collections import DENSE, SPARSE
 from app.retrieval.infrastructure.embedding import Embedder
 from app.schemas.search import SearchFilters
 
-DISTILLATIONS_PER_DOC = 3
 EVIDENCE_PER_DOC = 3
 # A long artifact is several points (`parts`): fetch more per document, then keep each
 # artifact's best part, so one long chapter does not take every place.
@@ -41,7 +45,6 @@ PARTS_PER_DISTILLATION = 4
 # scope-filtered).
 EXPECTED_DISTILLATIONS = 90
 EXPECTED_BLOCKS = 60
-PREFETCH_CAP = 1000
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,25 +57,7 @@ class QueryVectors:
         return cls(embedder.dense_query(query), embedder.sparse_query(query))
 
 
-@dataclass(frozen=True, slots=True)
-class Candidate:
-    """One vector hit before reranking."""
-
-    kind: Literal["distillation", "block"]
-    document_id: str
-    payload: dict[str, Any]
-    fused: float
-
-    @property
-    def text(self) -> str:
-        return str(self.payload.get("text") or "")
-
-
 Lookups = dict[str, dict[str, Any]]  # document_id → `documents` payload
-
-
-def prefetch_limit(groups: int, per_document: int) -> int:
-    return min(PREFETCH_CAP, max(groups, 1) * per_document)
 
 
 def _match_any(key: str, values: list[str]) -> models.FieldCondition:
@@ -157,21 +142,6 @@ def distillation_groups(
     return best_parts(found), lookups
 
 
-def best_parts(candidates: list[Candidate]) -> list[Candidate]:
-    """The first (best) part of each artifact, up to `DISTILLATIONS_PER_DOC` per document."""
-    kept: list[Candidate] = []
-    seen: set[str] = set()
-    per_document: Counter[str] = Counter()
-    for candidate in candidates:
-        artifact = str(candidate.payload.get("artifact_id"))
-        if artifact in seen or per_document[candidate.document_id] >= DISTILLATIONS_PER_DOC:
-            continue
-        seen.add(artifact)
-        per_document[candidate.document_id] += 1
-        kept.append(candidate)
-    return kept
-
-
 def block_groups(
     client: QdrantClient, vectors: QueryVectors, filters: SearchFilters, *, groups: int
 ) -> tuple[list[Candidate], Lookups]:
@@ -231,16 +201,3 @@ def evidence_blocks(
         group_size=EVIDENCE_PER_DOC,
         per_document=EXPECTED_BLOCKS,
     )
-
-
-def scopes_of(candidates: list[Candidate]) -> dict[str, set[str] | None]:
-    """Per document: the anchors its distillation hits cover (None = the whole document)."""
-    scopes: dict[str, set[str] | None] = {}
-    for candidate in candidates:
-        anchor = candidate.payload.get("anchor")
-        current = scopes.get(candidate.document_id, set())
-        if anchor is None or current is None:
-            scopes[candidate.document_id] = None
-        else:
-            scopes[candidate.document_id] = current | {str(anchor)}
-    return scopes

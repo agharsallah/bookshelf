@@ -26,7 +26,8 @@ from sqlmodel import Session
 from app.api.deps import SessionDep
 from app.api.routes.documents import DocumentRef
 from app.builds.application import context_view, plans, service, targets
-from app.builds.application.preflight import Probe, preflight
+from app.builds.application.preflight import preflight
+from app.builds.domain.preflight_checks import Probe
 from app.builds.domain.vocabulary import BuildVisibility
 from app.builds.infrastructure.agents import load_agent
 from app.builds.infrastructure.github import GhCli, GitHub, GitHubError

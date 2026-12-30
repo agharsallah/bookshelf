@@ -2,10 +2,16 @@
 get an explanation of their own (§8).
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from app.jobs.vocabulary import JobKind
 from app.library.domain.structure.text import is_prose_grid
 from app.library.domain.vocabulary import DocumentStatus, NodeKind
-from app.models import Node
+
+if TYPE_CHECKING:
+    from app.models import Node
 
 ELEMENT_KINDS = frozenset(
     {JobKind.DESCRIBE_FIGURE, JobKind.EXPLAIN_CODE, JobKind.DESCRIBE_MATH, JobKind.EXPLAIN_TABLE}

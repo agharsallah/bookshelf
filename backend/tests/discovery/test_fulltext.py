@@ -5,14 +5,10 @@ import httpx
 import pymupdf
 import pytest
 
+from app.discovery.domain.full_text import GAP, condense, without_references
 from app.discovery.domain.quotes import QuoteChecker
 from app.discovery.infrastructure import fulltext
-from app.discovery.infrastructure.fulltext import (
-    GAP,
-    FullTextReader,
-    condense,
-    without_references,
-)
+from app.discovery.infrastructure.fulltext import FullTextReader
 
 BODY = "Agents forget what they read. " * 60
 REFERENCES = "\n".join(f"[{n}] A. Author. A title. 20{n}." for n in range(10, 20))

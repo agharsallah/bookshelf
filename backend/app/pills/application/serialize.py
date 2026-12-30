@@ -22,7 +22,7 @@ from app.library.application import catalogue
 from app.models import Document, Node
 from app.models.pill import Pill
 from app.pills.domain.contract import DocumentRef, PillDocument, PillOut, PillSource, PillThread
-from app.retrieval.application.evidence import split_cite
+from app.retrieval.domain.evidence import split_cite
 
 
 @dataclass(slots=True)

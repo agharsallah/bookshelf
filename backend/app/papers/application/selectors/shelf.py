@@ -26,7 +26,7 @@ from app.distillation.application import artifacts
 from app.distillation.domain.vocabulary import ArtifactType
 from app.graph.application.evidence import clip
 from app.models import Document, Node, PaperRating, PaperReference, ReadingCandidate, node_ref
-from app.papers.application.candidates import aliases
+from app.papers.domain.candidate_pool import aliases
 
 ABSTRACT_CHARS = 1200
 PASSAGE_CHARS = 500

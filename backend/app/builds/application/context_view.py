@@ -22,10 +22,11 @@ from sqlmodel import Session
 
 from app.builds.application import options as build_options
 from app.builds.application import planning, targets
-from app.builds.application.context import paper_brief, paper_sections, render_header
+from app.builds.application.context import paper_brief
 from app.builds.application.launch import elide_brief, launch_spec, options_of, resolve_toolchains
 from app.builds.application.references import suggested_references
 from app.builds.application.workspace_files import File, context_files, seed_files
+from app.builds.domain.paper_brief import paper_sections, render_header
 from app.builds.infrastructure.agents import AgentPackage, load_agent
 from app.builds.infrastructure.git import Git, GitError
 from app.builds.infrastructure.github import GhCli, GitHub

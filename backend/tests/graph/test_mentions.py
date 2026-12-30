@@ -4,6 +4,7 @@ from sqlmodel import Session, select
 
 from app.graph.application import apply, diagram_seeds, mentions
 from app.graph.application.pipeline import refresh_document
+from app.graph.domain.mentions import mention_weight
 from app.library.domain.vocabulary import NodeKind
 from app.models import Concept, Edge, Node
 from tests.graph.conftest import (
@@ -63,7 +64,7 @@ def test_sections_link_to_the_concepts_they_name(session, make_concept: MakeConc
     cap = found[("ch01/s01", "work in progress limit")]
     assert cap.evidence == [f"{flow.id}#ch01/s01/p001", f"{flow.id}#ch01/s01/p002"]
     assert cap.meta == {"count": 2}
-    assert cap.weight == mentions.mention_weight(2) == 0.3
+    assert cap.weight == mention_weight(2) == 0.3
     assert found[("ch02", "star")].evidence == [f"{flow.id}#ch02/p002"]
 
 

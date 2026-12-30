@@ -26,7 +26,7 @@ from app.pills.application.harvest.base import (
 )
 from app.pills.domain.contract import ConnectionBody, ConnectionSide, DocumentRef
 from app.pills.domain.vocabulary import PillKind
-from app.retrieval.application.evidence import qualify
+from app.retrieval.domain.evidence import qualify
 
 ORIGIN = "harvest:graph"
 SIDE_WORDS = 40  # a passage longer than this is cut at a word boundary (two fit a phone)

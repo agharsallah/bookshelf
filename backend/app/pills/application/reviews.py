@@ -18,7 +18,7 @@ from sqlmodel import Session, col
 from app.models import ReviewItem
 from app.models.pill import Pill
 from app.pills.domain.vocabulary import PillKind
-from app.retrieval.application.evidence import split_cite
+from app.retrieval.domain.evidence import split_cite
 from app.study.application.reviews import ItemDraft, add_item
 from app.study.domain.vocabulary import ReviewSource
 

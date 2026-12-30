@@ -14,9 +14,9 @@ elide_brief(argv)                 the argv with the agent brief replaced, for di
 from dataclasses import dataclass
 from typing import Any
 
-from app.builds.application.seed import toolchain_family
 from app.builds.application.targets import NO_SURVEY, Surveyed, work_branch
 from app.builds.domain.prompting import RepoContext, agent_argv, kickoff_prompt
+from app.builds.domain.seed_files import toolchain_family
 from app.builds.domain.toolchains import TOOLCHAINS, allowed_tools
 from app.builds.domain.vocabulary import BuildVisibility
 from app.builds.infrastructure.agents import AgentPackage

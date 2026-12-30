@@ -17,6 +17,7 @@ from app.jobs.queue import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.library.application import catalogue
 from app.library.domain.genre import human_genre_meta
+from app.library.domain.naming import sha256_bytes, title_from_filename
 from app.library.domain.vocabulary import DocumentKind, Genre
 from app.library.infrastructure import fetch
 from app.library.infrastructure import library_folder as library
@@ -51,7 +52,7 @@ def ingest_path(
     sha = library.sha256_file(file)
     _reject_duplicate(session, sha)
     send(file)
-    title = meta.title or library.title_from_filename(file)
+    title = meta.title or title_from_filename(file)
     document = Document(
         kind=library.kind_for(file),
         slug=library.unique_slug(session, title),
@@ -74,7 +75,7 @@ def ingest_url(
 ) -> tuple[Document, Job]:
     """Fetch an article, keep the original HTML under `library/articles/` (D13), register it."""
     page = fetch.fetch_html(client, url)
-    sha = library.sha256_bytes(page.content)
+    sha = sha256_bytes(page.content)
     _reject_duplicate(session, sha)
     found = fetch.page_metadata(page.content, page.url)
     title = meta.title or found.title or _title_from_url(page.url)
@@ -141,4 +142,4 @@ def _tags(tags: list[str] | None) -> list[str]:
 def _title_from_url(url: str) -> str:
     parts = urlsplit(url)
     tail = parts.path.rstrip("/").rsplit("/", 1)[-1]
-    return library.title_from_filename(Path(tail)) if tail else parts.hostname or url
+    return title_from_filename(Path(tail)) if tail else parts.hostname or url

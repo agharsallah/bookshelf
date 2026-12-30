@@ -10,13 +10,8 @@ from app.library.domain.vocabulary import Genre
 from app.models import Collection, CollectionMember, Concept, Document, PaperSet
 from app.pills.application.feed import candidates
 from app.pills.application.feed.config import FeedConfig, FeedMode
-from app.pills.application.feed.scope import (
-    NOTHING_READ,
-    ReadState,
-    allowed_units,
-    read_units,
-    resolve,
-)
+from app.pills.application.feed.scope import NOTHING_READ, resolve
+from app.pills.domain.read_state import ReadState, allowed_units, read_units
 from app.pills.domain.vocabulary import PillKind
 from app.shared.errors import NotFoundError
 from tests.pills.conftest import make_shelf_book

@@ -6,13 +6,14 @@ import pytest
 from sqlmodel import Session
 
 from app.builds.application import preflight as pf
+from app.builds.domain.preflight_checks import Preflight, token_scopes
 from app.builds.domain.vocabulary import BuildVisibility
 from app.core.config import get_settings
 from app.distillation.domain.vocabulary import Review
 from tests.builds.factories import FakeProbe, known_paper
 
 
-def by_key(result: pf.Preflight) -> dict[str, pf.PreflightCheck]:
+def by_key(result: Preflight) -> dict[str, pf.PreflightCheck]:
     return {c.key: c for c in result.checks}
 
 
@@ -65,8 +66,8 @@ def test_each_machine_problem_blocks_with_its_fix(
 
 
 def test_gh_scopes_are_read_from_the_status_output():
-    assert pf.token_scopes("  - Token scopes: 'gist', 'repo'") == {"gist", "repo"}
-    assert pf.token_scopes("✓ Logged in (keyring)") is None  # fine-grained: cannot tell
+    assert token_scopes("  - Token scopes: 'gist', 'repo'") == {"gist", "repo"}
+    assert token_scopes("✓ Logged in (keyring)") is None  # fine-grained: cannot tell
 
 
 def test_an_unwritable_workspace_blocks(tmp_path: Path):

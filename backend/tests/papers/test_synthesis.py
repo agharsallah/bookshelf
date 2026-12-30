@@ -16,7 +16,8 @@ from app.jobs.vocabulary import JobKind
 from app.library.domain.vocabulary import NodeKind
 from app.models import Claim, Document, Job, PaperSet, PaperSynthesis
 from app.papers.application import synthesis
-from app.papers.application.selectors.sets import results_matrix, set_input
+from app.papers.application.selectors.sets import set_input
+from app.papers.domain.results_matrix import results_matrix
 from app.papers.domain.vocabulary import ClaimKind, ClaimStrength
 from tests.api.factories import make_artifact, make_node
 from tests.papers.conftest import make_paper
