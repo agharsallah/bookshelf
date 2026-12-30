@@ -2,7 +2,7 @@
  * Building into an existing repository (docs/BUILDS.md §7c): where a build lands
  * (`options.target`), the repositories you can pick, and what an inspection of one finds.
  */
-import type { BuildToolchain, PreflightCheck } from './builds';
+import type { BuildToolchain, PreflightCheck } from './build-basics';
 
 /** `new`: a repository of its own (as before); `github` / `local`: a folder of one you have. */
 export const BUILD_TARGET_KINDS = ['new', 'github', 'local'] as const;

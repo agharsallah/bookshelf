@@ -41,6 +41,20 @@ export interface MemberReading {
   finished: boolean;
 }
 
+export interface ShelfEntry {
+  id: string;
+  slug: string;
+  title: string;
+  authors: string[];
+  genre: Genre;
+}
+
+export interface PathEntry extends ShelfEntry, MemberReading {
+  /** Where to pick up, when reading has started. */
+  resume: string | null;
+  note: string | null;
+}
+
 /**
  * A member's reading from its chapter positions and its finished mark. A missing mark (an
  * older backend that does not send it) is not finished.

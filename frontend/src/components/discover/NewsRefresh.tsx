@@ -1,7 +1,7 @@
 /** Asks for the news alone, and follows its job; the papers stay as they are. */
 import type { DigestNews } from '../../lib/api/types/discover';
 import { getRun, refreshNews, type DiscoverApi } from '../../lib/discover/api';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import styles from './DigestReader.module.css';
 import { JobNote } from './JobNote';
 import { useJobRun } from './useJobRun';

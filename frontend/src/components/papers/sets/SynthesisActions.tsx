@@ -9,7 +9,7 @@ import { browserApi, type ApiClient } from '../../../lib/api/client';
 import type { Review } from '../../../lib/api/types/artifacts';
 import type { JobPublic } from '../../../lib/api/types/jobs';
 import { reviewSynthesis, synthesizeSet } from '../../../lib/papers/shelf-api';
-import { problemOf } from '../../common/Problem';
+import { problemOf } from '../../../lib/api/problem';
 import { useJobRun } from '../useJobRun';
 import { verdictsFor } from './set';
 import styles from './Sets.module.css';

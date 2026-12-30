@@ -20,7 +20,7 @@ import type { PassNumber } from '../../../lib/api/types/papers';
 import type { FlatNode } from '../../../lib/documents/tree';
 import { completePass } from '../../../lib/papers/api';
 import type { Shortcut } from '../../common/ShortcutHelp';
-import { problemOf } from '../../common/Problem';
+import { problemOf } from '../../../lib/api/problem';
 import { writeRecall } from '../../recall/api';
 import { revealBlock } from '../dom';
 import type { ReaderPrefs } from '../prefs';

@@ -14,7 +14,7 @@ import type { RenderBlock, Span } from '../../lib/contract';
 import { isRecord, list, str, strings, synthetic } from '../review/body/read';
 import { CONTRIBUTION_LABELS } from './bodies';
 import { INTENT_LABELS } from './labels';
-import { formatValue } from './results';
+import { formatValue } from './format-value';
 import { STRENGTH_LABELS } from './study-labels';
 import { bullets, section } from './study-bodies';
 

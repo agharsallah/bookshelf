@@ -9,7 +9,7 @@ import type { BuildReference } from '../../lib/api/types/builds';
 import type { PaperSummary } from '../../lib/api/types/papers';
 import { CONTEXT_LIMITS, isAdded, linkReference, shelfReference, validateUrl } from '../../lib/builds/context';
 import { listPapers } from '../../lib/papers/api';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { onEnter, Switch } from './Disclosure';
 import { Field } from './Field';
 import fields from './Fields.module.css';

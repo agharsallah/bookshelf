@@ -7,7 +7,7 @@ import type { ApiClient } from '../../lib/api/client';
 import { ApiError } from '../../lib/api/errors';
 import type { DocumentAccepted, DocumentCreate } from '../../lib/api/types/documents';
 import type { JobPublic } from '../../lib/api/types/jobs';
-import { problemOf, type ProblemInfo } from '../common/Problem';
+import { problemOf, type ProblemInfo } from '../../lib/api/problem';
 
 /** Dispatched on `window` when a book was accepted, so the page can refresh its shelf. */
 export const INGESTED_EVENT = 'bookshelf:ingested';

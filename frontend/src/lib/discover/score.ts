@@ -3,8 +3,8 @@
  * sum and at most 1, so it reads as points out of 100; each part's bar is its share of the
  * largest one on the page.
  */
-export { leadingTerms, scoreScale } from '../../components/papers/next/score';
-import type { ScoreTerm, TermInfo } from '../../components/papers/next/score';
+export { leadingTerms, scoreScale } from '../papers/score';
+import type { ScoreTerm, TermInfo } from '../papers/score';
 
 export const SCORE_PARTS: readonly TermInfo[] = [
   { key: 'interest', name: 'Your interests', explain: 'How close it is to your topics, keywords and followed authors.' },

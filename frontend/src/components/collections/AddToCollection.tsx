@@ -8,7 +8,7 @@ import { useEffect, useId, useState } from 'react';
 import { browserApi, type ApiClient } from '../../lib/api/client';
 import type { CollectionPublic } from '../../lib/api/types/collections';
 import { createCollection, listCollections, putMember, removeMember } from '../../lib/collections/api';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import styles from './Collections.module.css';
 
 export interface AddToCollectionProps {

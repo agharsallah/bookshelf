@@ -11,7 +11,7 @@ import type { VoiceCatalogue } from '../../lib/api/types/audio';
 import type { JobPublic } from '../../lib/api/types/jobs';
 import type { SkillParam } from '../../lib/api/types/skills';
 import { enqueueJob } from '../../lib/jobs/api';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { readVoice } from '../../lib/voice';
 import { AUDIO_SKILL, defaultCast, FORMAT_LABELS, LANGUAGE_LABELS, MINUTES_LABELS, voicesFor } from './listening';
 import { useVoicePreview, VoiceSelect } from './VoiceSelect';

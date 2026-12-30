@@ -8,7 +8,7 @@ import type { InterestsPublic } from '../../lib/api/types/discover';
 import type { JobPublic } from '../../lib/api/types/jobs';
 import { saveInterests, type DiscoverApi } from '../../lib/discover/api';
 import { changedFields, serverFieldError, toDraft, validate, type FieldErrors, type InterestsDraft } from '../../lib/discover/interests';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { InterestsForm } from './InterestsForm';
 import { Suggestions } from './Suggestions';
 import styles from './Interests.module.css';

@@ -7,7 +7,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { browserApi, type ApiClient } from '../../lib/api/client';
 import type { SnapshotProgress, SnapshotStatus } from '../../lib/api/types/snapshots';
-import { Problem, problemOf, type ProblemInfo } from '../common/Problem';
+import { problemOf, type ProblemInfo } from '../../lib/api/problem';
+import { Problem } from '../common/Problem';
 import { Section } from './Controls';
 import styles from './Database.module.css';
 import { RestoreDialog } from './RestoreDialog';

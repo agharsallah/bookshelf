@@ -9,7 +9,8 @@ import { ActivityBeacon } from '../lib/activity/ActivityBeacon';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AtlasExplorer from '../components/atlas/AtlasExplorer';
 import { lensFromParams } from '../components/atlas/lens';
-import { Problem, problemOf, type ProblemInfo } from '../components/common/Problem';
+import { problemOf, type ProblemInfo } from '../lib/api/problem';
+import { Problem } from '../components/common/Problem';
 import { serverApi } from '../lib/api/server';
 import { getCollection } from '../lib/collections/api';
 

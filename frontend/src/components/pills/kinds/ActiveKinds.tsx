@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import type { Rating } from '../../../lib/api/types/recalls';
 import { Spans } from '../../blocks/Spans';
-import { problemOf } from '../../common/Problem';
+import { problemOf } from '../../../lib/api/problem';
 import { rateReview } from '../../recall/api';
 import type { KindProps } from './context';
 import styles from './Kinds.module.css';

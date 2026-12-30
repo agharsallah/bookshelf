@@ -16,7 +16,7 @@ import type { TreeNode } from '../../lib/api/types/documents';
 import type { JobPublic } from '../../lib/api/types/jobs';
 import type { RecallPublic } from '../../lib/api/types/recalls';
 import { useJobStream } from '../../lib/hooks/useJobStream';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { toast } from '../document/toast';
 import type { Salient } from '../reader/salience';
 import { gradeAgain, listRecalls, writeRecall, type RecallApi } from './api';

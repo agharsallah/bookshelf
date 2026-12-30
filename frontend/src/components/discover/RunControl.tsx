@@ -11,7 +11,7 @@ import { startRun, type DiscoverApi } from '../../lib/discover/api';
 import { longDay, plural } from '../../lib/discover/format';
 import { isLive, runHref, runView } from '../../lib/discover/run';
 import { useJobStream } from '../../lib/hooks/useJobStream';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { RunProgressPanel } from './RunProgressPanel';
 import { useRunProgress } from './useRunProgress';
 import styles from './Discover.module.css';

@@ -8,7 +8,7 @@ import { useState } from 'react';
 import type { JobPublic } from '../../lib/api/types/jobs';
 import { cancelJob } from '../../lib/jobs/api';
 import { ConfirmButton } from '../builds/ConfirmButton';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { runAll } from './failures';
 import type { JobApi } from './JobRows';
 import styles from './Pipeline.module.css';

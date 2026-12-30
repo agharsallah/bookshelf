@@ -15,7 +15,7 @@ import { Spans } from '../blocks/Spans';
 import { burst } from '../cheer/burst';
 import { Cheer } from '../cheer/Cheer';
 import { reviewsDone } from '../cheer/lines';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { toast } from '../document/toast';
 import { Kbd, ReaderCites } from '../study/ReaderCites';
 import { dueCards, rateReview, revealAnswer, type RecallApi } from './api';

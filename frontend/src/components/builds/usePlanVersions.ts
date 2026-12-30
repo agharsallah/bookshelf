@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import type { ApiClient } from '../../lib/api/client';
 import type { BuildPlanVersion, BuildPublic } from '../../lib/api/types/builds';
 import { listPlanVersions } from '../../lib/builds/api';
-import { problemOf, type ProblemInfo } from '../common/Problem';
+import { problemOf, type ProblemInfo } from '../../lib/api/problem';
 
 export function usePlanVersions(api: Pick<ApiClient, 'get'>, build: Pick<BuildPublic, 'id' | 'plan_version' | 'plan_versions_count'>, enabled: boolean) {
   const [versions, setVersions] = useState<BuildPlanVersion[] | null>(null);

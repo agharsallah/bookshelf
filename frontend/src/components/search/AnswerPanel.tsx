@@ -3,11 +3,12 @@
  * its cites and sources (`AnswerBody`). A finished one can be saved.
  */
 import { useState } from 'react';
-import { Problem, problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
+import { Problem } from '../common/Problem';
 import { browserApi, type ApiClient } from '../../lib/api/client';
 import type { AnswerPayload, AnswerStage } from '../../lib/api/types/search';
 import { AnswerBody } from './AnswerBody';
-import type { AnswerState } from './answer';
+import type { AnswerState } from '../../lib/search/answer';
 import { saveAnswer, savedAnswerHref } from './saved';
 import styles from './Answer.module.css';
 

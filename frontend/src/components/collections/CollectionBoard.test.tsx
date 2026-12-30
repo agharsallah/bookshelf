@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { CollectionBoard } from './CollectionBoard';
-import type { PathEntry } from './CollectionPath';
+import type { PathEntry } from './path';
 
 const member = (id: string, title: string, read = 0, note: string | null = null): PathEntry => ({
   id,

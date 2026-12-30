@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { ApiClient } from '../../lib/api/client';
 import type { QueueControlsUpdate, QueueStatus } from '../../lib/api/types/jobs';
 import { setQueueControls } from '../../lib/jobs/api';
-import { problemOf, type ProblemInfo } from '../common/Problem';
+import { problemOf, type ProblemInfo } from '../../lib/api/problem';
 
 export function useQueueUpdate(api: Pick<ApiClient, 'patch'>, onChanged: (queue: QueueStatus) => void) {
   const [sending, setSending] = useState(false);

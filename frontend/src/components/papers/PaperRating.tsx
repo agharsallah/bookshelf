@@ -8,7 +8,7 @@ import { useId, useReducer, useState, type SubmitEvent } from 'react';
 import { browserApi, type ApiClient } from '../../lib/api/client';
 import { PAPER_VERDICTS, type PaperRatingPublic } from '../../lib/api/types/papers';
 import { ratePaper } from '../../lib/papers/api';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { starsLabel, VERDICT_LABELS } from './labels';
 import { canSave, initialRating, isChanged, ratingBody, ratingReducer } from './rating';
 import styles from './PaperControls.module.css';

@@ -6,7 +6,7 @@
  */
 import { useState } from 'react';
 import type { GenerateResult, Supply } from '../../lib/pills/types';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { chapterLabel } from '../guide/guide';
 import { WORKSHOP_ONLY } from '../../lib/workshop';
 import styles from './SupplyPanel.module.css';

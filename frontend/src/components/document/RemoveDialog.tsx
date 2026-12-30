@@ -7,7 +7,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { browserApi, type ApiClient } from '../../lib/api/client';
 import { archiveDocument, deleteDocument } from '../../lib/documents/archive';
-import { Problem, problemOf, type ProblemInfo } from '../common/Problem';
+import { problemOf, type ProblemInfo } from '../../lib/api/problem';
+import { Problem } from '../common/Problem';
 import styles from './RemoveDialog.module.css';
 
 export interface RemoveDialogProps {

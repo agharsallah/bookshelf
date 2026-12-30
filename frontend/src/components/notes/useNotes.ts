@@ -8,7 +8,7 @@ import { useCallback, useState } from 'react';
 import { browserApi } from '../../lib/api/client';
 import type { NoteDetail } from '../../lib/api/types/notes';
 import type { HighlightColor } from '../../lib/contract';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { toast } from '../document/toast';
 import { ApiError } from '../../lib/api/errors';
 import { addWords, createNote, deleteNote, getNote, recolorNote, reviewStructured, type NewNote, type NotesApi } from './api';

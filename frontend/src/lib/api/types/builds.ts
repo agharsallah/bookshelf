@@ -4,10 +4,12 @@
  * milestone. The vocabularies mirror `BuildState`, `StopReason` and the visibility enum.
  * Where a build lands (§7c) lives in `build-target.ts`, re-exported here.
  */
+import type { BuildToolchain, PreflightCheck } from './build-basics';
 import type { BuildTarget } from './build-target';
 
 export type { BuildTarget, BuildTargetKind, ConfineMode, RepoChoice, RepoInstructionFile, RepoSurvey, TargetInspection } from './build-target';
 export { BUILD_TARGET_KINDS } from './build-target';
+export { BUILD_TOOLCHAINS, type BuildToolchain, type PreflightCheck } from './build-basics';
 
 export const BUILD_STATES = ['planning', 'planned', 'building', 'stopping', 'done', 'stopped', 'failed'] as const;
 export type BuildState = (typeof BUILD_STATES)[number];
@@ -93,9 +95,6 @@ export type BuildModel = (typeof BUILD_MODELS)[number];
 
 export const BUILD_EFFORTS = ['auto', 'low', 'medium', 'high', 'xhigh', 'max'] as const;
 export type BuildEffort = (typeof BUILD_EFFORTS)[number];
-
-export const BUILD_TOOLCHAINS = ['python', 'node', 'static'] as const;
-export type BuildToolchain = (typeof BUILD_TOOLCHAINS)[number];
 
 export type CommitStyle = 'milestone' | 'small';
 export type TestsPolicy = 'each_milestone' | 'smoke' | 'none';
@@ -337,15 +336,6 @@ export interface BuildPreset {
   stack: string | null;
   toolchains: string[];
   stops: BuildStopsInput;
-}
-
-export interface PreflightCheck {
-  key: string;
-  ok: boolean;
-  level: 'error' | 'warning';
-  message: string;
-  /** What to do about it (often a command); null when there is nothing to do. */
-  fix: string | null;
 }
 
 /** `GET /builds/preflight`. `ready`: no failing error. */

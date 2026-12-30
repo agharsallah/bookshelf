@@ -2,15 +2,15 @@
  * The cited answer: `POST /search/answer` read as an event stream (`status` → `hits` →
  * `answer` | `error`), folded into one state by a pure reducer.
  */
-import { toApiError } from '../../lib/api/errors';
+import { toApiError } from '../api/errors';
 import type {
   AnswerError,
   AnswerPayload,
   AnswerStatus,
   SearchRequest,
   SearchResponse,
-} from '../../lib/api/types/search';
-import { eventJson, readEventStream, type SseEvent } from '../../lib/sse';
+} from '../api/types/search';
+import { eventJson, readEventStream, type SseEvent } from '../sse';
 
 export const ANSWER_PATH = '/api/search/answer';
 

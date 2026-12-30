@@ -6,7 +6,7 @@
  *   const active = useAnchorSync(sourceRef, 'data-source-anchor', [blocks.length]);
  */
 import { useEffect, useState, type DependencyList, type RefObject } from 'react';
-import { pickActive, readingLine, type BlockBox } from '../../components/reader/active';
+import { pickActive, readingLine, type BlockBox } from '../documents/active';
 
 export function useAnchorSync(
   root: RefObject<HTMLElement | null>,

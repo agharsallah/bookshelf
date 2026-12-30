@@ -9,7 +9,7 @@ import { anchorLabel } from '../../lib/anchors';
 import { browserApi, type ApiClient } from '../../lib/api/client';
 import type { Page } from '../../lib/api/types';
 import type { NoteDetail } from '../../lib/api/types/notes';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { toast } from '../document/toast';
 import { markedWhen, marginNotes, NOTE_WINDOW, shortTitle, type BookIndex, type MarginNote } from './today';
 import styles from './Margins.module.css';

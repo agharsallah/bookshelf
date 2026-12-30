@@ -4,7 +4,8 @@
  * skills and models that did the work, and what to improve first.
  */
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { Problem, problemOf, type ProblemInfo } from '../../../components/common/Problem';
+import { problemOf, type ProblemInfo } from '../../../lib/api/problem';
+import { Problem } from '../../../components/common/Problem';
 import { ActivityChart } from '../../../components/stats/ActivityChart';
 import { BookTable } from '../../../components/stats/BookTable';
 import { InsightList } from '../../../components/stats/InsightList';

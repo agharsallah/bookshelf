@@ -11,7 +11,7 @@ import type { SettingsPublic } from '../../lib/api/types/settings';
 import { LIMITS, parseOptionalNumber, validateOwner, validateStops, VISIBILITY_OPTIONS } from '../../lib/builds/form';
 import { advancedDefaultsOf } from '../../lib/builds/advanced';
 import { AdvancedDefaultsRows } from './AdvancedDefaultsRows';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { Check, Row, Section, Segmented } from './Controls';
 import styles from './Settings.module.css';
 

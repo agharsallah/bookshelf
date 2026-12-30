@@ -27,6 +27,20 @@ export default defineConfig(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     },
   },
+  // Dependencies point one way: pages → components → lib.
+  {
+    files: ['src/lib/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{ regex: '/(components|pages|layouts)/', message: 'lib/ holds rules and data access: it does not know the components that show them.' }] }],
+    },
+  },
+  {
+    files: ['src/components/**/*.{ts,tsx,astro}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{ regex: '/pages/', message: 'A component does not know the page it is on.' }] }],
+    },
+  },
   {
     files: ['**/*.{test,spec}.{ts,tsx,js,mjs}'],
     languageOptions: {

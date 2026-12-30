@@ -7,7 +7,8 @@ import { useState } from 'react';
 import { browserApi, type ApiClient } from '../../lib/api/client';
 import type { AiStep } from '../../lib/api/types/documents';
 import { startAiSteps } from '../../lib/jobs/api';
-import { Problem, problemOf, type ProblemInfo } from '../common/Problem';
+import { problemOf, type ProblemInfo } from '../../lib/api/problem';
+import { Problem } from '../common/Problem';
 import styles from './AiSteps.module.css';
 
 export interface AiStepsProps {

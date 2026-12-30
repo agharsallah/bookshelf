@@ -8,7 +8,7 @@ import { useState } from 'react';
 import type { JobPublic } from '../../lib/api/types/jobs';
 import { useJobStream } from '../../lib/hooks/useJobStream';
 import { describeJob, type JobProgress } from '../../lib/jobs/progress';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 
 export interface JobRun {
   start: () => Promise<void>;

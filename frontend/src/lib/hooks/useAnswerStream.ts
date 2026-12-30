@@ -6,8 +6,8 @@
  *   const { state, ask, cancel } = useAnswerStream();
  */
 import { useCallback, useEffect, useReducer, useRef } from 'react';
-import { problemOf } from '../../components/common/Problem';
-import { answerReducer, idleAnswer, streamAnswer, type AnswerState } from '../../components/search/answer';
+import { problemOf } from '../api/problem';
+import { answerReducer, idleAnswer, streamAnswer, type AnswerState } from '../search/answer';
 import type { SearchRequest } from '../api/types/search';
 
 export interface UseAnswerStream {

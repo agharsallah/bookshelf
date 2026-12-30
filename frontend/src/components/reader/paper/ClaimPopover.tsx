@@ -9,7 +9,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { browserApi, type ApiClient } from '../../../lib/api/client';
 import type { ClaimWithRelations } from '../../../lib/api/types/paperStudy';
 import { getPaperClaims } from '../../../lib/papers/claims-api';
-import { problemOf } from '../../common/Problem';
+import { problemOf } from '../../../lib/api/problem';
 import { ClaimBadge } from '../../papers/ClaimBadge';
 import { ClaimRelations } from '../../papers/ClaimRelations';
 import type { BlockClaims } from './claimMarks';

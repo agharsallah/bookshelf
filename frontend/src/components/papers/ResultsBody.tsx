@@ -9,7 +9,8 @@ import { CiteMarks } from '../blocks/CiteChip';
 import { HBars } from '../charts/HBars';
 import type { PassageUnit } from '../guide/passage';
 import type { ResultRow } from './extract-bodies';
-import { chartColumns, columnBars, datasetGroups, formatValue, isBest, matrixParts, OTHER_SERIES, PROPOSED_SERIES, resultMatrix, type ResultColumn, type ResultMatrix } from './results';
+import { chartColumns, columnBars, datasetGroups, isBest, matrixParts, OTHER_SERIES, PROPOSED_SERIES, resultMatrix, type ResultColumn, type ResultMatrix } from './results';
+import { formatValue } from './format-value';
 import { useCitedPassages } from './useCitedPassages';
 import styles from './Results.module.css';
 

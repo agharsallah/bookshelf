@@ -5,7 +5,7 @@
  * These are best effort: a failure leaves books unread or without materials rather
  * than failing the page.
  */
-import { problemOf, type ProblemInfo } from '../common/Problem';
+import { problemOf, type ProblemInfo } from '../../lib/api/problem';
 import { fetchAll } from '../../lib/api/fetch-all';
 import { serverApi } from '../../lib/api/server';
 import type { Page } from '../../lib/api/types';

@@ -6,7 +6,7 @@
 import { useRef, useState } from 'react';
 import { browserApi, type ApiClient } from '../../../lib/api/client';
 import { createPaperSet, synthesizeSet } from '../../../lib/papers/shelf-api';
-import { problemOf } from '../../common/Problem';
+import { problemOf } from '../../../lib/api/problem';
 import styles from './Compare.module.css';
 
 export interface SaveAsSetProps {

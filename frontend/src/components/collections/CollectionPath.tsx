@@ -8,28 +8,14 @@
  */
 import { useMemo, useState } from 'react';
 import { browserApi, type ApiClient } from '../../lib/api/client';
-import { GENRE_LABELS, type Genre } from '../../lib/api/types/documents';
+import { GENRE_LABELS } from '../../lib/api/types/documents';
 import { putMember, removeMember, reorderCollection } from '../../lib/collections/api';
 import { markFinished } from '../../lib/documents/finished';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { CollectionBoard } from './CollectionBoard';
 import styles from './Collections.module.css';
 import { MemberNote } from './MemberNote';
-import { memberLabel, memberShare, moved, readHref, upNext, type MemberReading } from './path';
-
-export interface ShelfEntry {
-  id: string;
-  slug: string;
-  title: string;
-  authors: string[];
-  genre: Genre;
-}
-
-export interface PathEntry extends ShelfEntry, MemberReading {
-  /** Where to pick up, when reading has started. */
-  resume: string | null;
-  note: string | null;
-}
+import { memberLabel, memberShare, moved, readHref, upNext, type PathEntry, type ShelfEntry } from './path';
 
 export interface CollectionPathProps {
   collection: string;

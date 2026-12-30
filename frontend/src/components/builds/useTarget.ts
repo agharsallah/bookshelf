@@ -9,7 +9,7 @@ import type { ApiClient } from '../../lib/api/client';
 import type { TargetInspection } from '../../lib/api/types/builds';
 import { inspectTarget } from '../../lib/builds/api';
 import { targetHold, targetOut, validateLocalPath, validateTarget, type TargetDraft } from '../../lib/builds/target';
-import { problemOf, type ProblemInfo } from '../common/Problem';
+import { problemOf, type ProblemInfo } from '../../lib/api/problem';
 
 /** How long typing in the folder or branch waits before inspecting again. */
 export const INSPECT_DELAY_MS = 400;

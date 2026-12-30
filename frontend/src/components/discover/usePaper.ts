@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { DiscoveryPaper, ReportRef } from '../../lib/api/types/discover';
 import type { DiscoverApi } from '../../lib/discover/api';
 import { getPaper, refreshPart, sendReport, takeReportBack } from '../../lib/discover/learn';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { useJobRun } from './useJobRun';
 
 export type PaperPart = 'overview' | 'connections';

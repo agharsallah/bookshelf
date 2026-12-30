@@ -12,7 +12,7 @@ import type { Passage } from '../../lib/api/types/graph';
 import type { ClaimRelation, ClaimRelationCounts } from '../../lib/api/types/paperStudy';
 import { anchorLabel } from '../../lib/anchors';
 import { getClaimRelations, reviewRelation } from '../../lib/papers/claims-api';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { ClaimBadge } from './ClaimBadge';
 import { hasRelations, relationPhrase, relationSummary } from './claims';
 import { paperHref } from './tabs';

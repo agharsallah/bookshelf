@@ -4,7 +4,7 @@
  */
 import { useId, useState, type FormEvent } from 'react';
 import { REPORT_PROBLEMS, type ReportProblem, type ReportRef } from '../../lib/api/types/discover';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import styles from './ReportBox.module.css';
 
 const PROBLEMS: Record<ReportProblem, { choice: string; said: string }> = {

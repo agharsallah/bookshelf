@@ -7,7 +7,8 @@
 import { useState } from 'react';
 import { browserApi, type ApiClient } from '../../lib/api/client';
 import { archivedOn, restoreDocument } from '../../lib/documents/archive';
-import { Problem, problemOf, type ProblemInfo } from '../common/Problem';
+import { problemOf, type ProblemInfo } from '../../lib/api/problem';
+import { Problem } from '../common/Problem';
 import { RemoveDialog } from './RemoveDialog';
 import styles from './RemoveBook.module.css';
 

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { browserApi, type ApiClient } from '../../lib/api/client';
 import type { AutoApprove, SettingsPublic } from '../../lib/api/types/settings';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { Row, Section, Segmented } from './Controls';
 import styles from './Settings.module.css';
 

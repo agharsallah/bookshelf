@@ -5,7 +5,8 @@
  * `?document=<id>` opens it filtered to one document; `state`, `kind` and `q` filter too.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { Problem, problemOf, type ProblemInfo } from '../components/common/Problem';
+import { problemOf, type ProblemInfo } from '../lib/api/problem';
+import { Problem } from '../components/common/Problem';
 import { PipelineView } from '../components/pipeline/PipelineView';
 import { filtersFromSearch } from '../components/pipeline/filters';
 import { loadDocuments, type DocumentLabel } from '../components/review/api';

@@ -8,7 +8,7 @@ import type { DiscoveryPaper, ExplanationRef } from '../../lib/api/types/discove
 import type { DiscoverApi } from '../../lib/discover/api';
 import { OVERVIEW, setRemembered } from '../../lib/discover/learn';
 import { Blocks } from '../blocks/Blocks';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { JobNote } from './JobNote';
 import styles from './Learn.module.css';
 import { ReportBox } from './ReportBox';

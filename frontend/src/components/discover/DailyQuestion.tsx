@@ -12,7 +12,7 @@ import { giveAnswer, gradeAnswerAgain, paperHref, readAnswer } from '../../lib/d
 import { shortError } from '../../lib/discover/run';
 import { useJobStream } from '../../lib/hooks/useJobStream';
 import { Blocks } from '../blocks/Blocks';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import styles from './DailyQuestion.module.css';
 import { JobNote } from './JobNote';
 import { useExplanations } from './useExplanations';

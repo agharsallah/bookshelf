@@ -8,7 +8,7 @@ import { useEffect, useId, useState, type KeyboardEvent } from 'react';
 import type { ApiClient } from '../../lib/api/client';
 import type { RepoChoice } from '../../lib/api/types/builds';
 import { listRepos } from '../../lib/builds/api';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import fields from './Fields.module.css';
 import styles from './Target.module.css';
 

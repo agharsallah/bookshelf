@@ -9,7 +9,8 @@ import type { ApiClient } from '../../lib/api/client';
 import type { BuildVisibility, Preflight, PreflightCheck } from '../../lib/api/types/builds';
 import { preflight } from '../../lib/builds/api';
 import { blocks, failingChecks, fixParts } from '../../lib/builds/plan';
-import { Problem, problemOf, type ProblemInfo } from '../common/Problem';
+import { problemOf, type ProblemInfo } from '../../lib/api/problem';
+import { Problem } from '../common/Problem';
 import { CopyCommand } from '../papers/CopyCommand';
 import styles from './Form.module.css';
 

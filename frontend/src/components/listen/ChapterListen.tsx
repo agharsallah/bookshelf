@@ -16,7 +16,7 @@ import type { ChapterAudio, VoiceCatalogue } from '../../lib/api/types/audio';
 import { useJobStream } from '../../lib/hooks/useJobStream';
 import { enqueueJob } from '../../lib/jobs/api';
 import { describeJob } from '../../lib/jobs/progress';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { AudioPlayer, type PlayerHandle } from './AudioPlayer';
 import {
   apiPath,

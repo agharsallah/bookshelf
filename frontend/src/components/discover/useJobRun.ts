@@ -7,7 +7,7 @@ import type { JobPublic } from '../../lib/api/types/jobs';
 import { shortError } from '../../lib/discover/run';
 import { useJobStream } from '../../lib/hooks/useJobStream';
 import { describeJob, type JobProgress } from '../../lib/jobs/progress';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 
 export interface JobRun<T> {
   /** What is being made, named by whoever asked; null when nothing is. */

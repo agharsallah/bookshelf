@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { browserApi, type ApiClient } from '../../lib/api/client';
 import type { SavedAnswer } from '../../lib/api/types/search';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { ReportBox } from '../discover/ReportBox';
 import styles from './Answer.module.css';
 import { AnswerBody } from './AnswerBody';

@@ -8,7 +8,7 @@ import type { InterestsProposal, InterestsPublic } from '../../lib/api/types/dis
 import type { JobPublic } from '../../lib/api/types/jobs';
 import { acceptProposal, dropProposal, getInterests, tuneInterests, type DiscoverApi } from '../../lib/discover/api';
 import { shortError } from '../../lib/discover/run';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { useJobRun } from '../papers/useJobRun';
 import styles from './Interests.module.css';
 

@@ -9,7 +9,7 @@
  */
 import { useCallback, useEffect, useReducer, useRef, useState, type RefObject } from 'react';
 import { browserApi } from '../../lib/api/client';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { toast } from '../document/toast';
 import { forgetFlashcards, markFlashcard, type RecallApi } from '../recall/api';
 import {

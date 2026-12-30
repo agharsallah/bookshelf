@@ -8,7 +8,8 @@
 import { ActivityBeacon } from '../../lib/activity/ActivityBeacon';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import GraphExplorer from '../../components/graph/GraphExplorer';
-import { Problem, problemOf, type ProblemInfo } from '../../components/common/Problem';
+import { problemOf, type ProblemInfo } from '../../lib/api/problem';
+import { Problem } from '../../components/common/Problem';
 import { refFromPath, viewFromParams } from '../../components/graph/refs';
 import { ApiError } from '../../lib/api/errors';
 import type { Neighborhood } from '../../lib/api/types/graph';

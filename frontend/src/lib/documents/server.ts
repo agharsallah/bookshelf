@@ -3,7 +3,7 @@
  * A missing document is `{ notFound: true }` so the page can answer 404; any other
  * failure is a `ProblemInfo` to show.
  */
-import { problemOf, type ProblemInfo } from '../../components/common/Problem';
+import { problemOf, type ProblemInfo } from '../api/problem';
 import { ApiError } from '../api/errors';
 import { serverApi } from '../api/server';
 import type { ArtifactListItem, ArtifactPublic, ArtifactType } from '../api/types/artifacts';

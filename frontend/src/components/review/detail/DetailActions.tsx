@@ -1,7 +1,8 @@
 /** The reviewer's verbs for one artifact, and what the last one did. */
 import type { ReactNode } from 'react';
 import type { ArtifactPublic } from '../../../lib/api/types/artifacts';
-import { Problem, type ProblemInfo } from '../../common/Problem';
+import type { ProblemInfo } from '../../../lib/api/problem';
+import { Problem } from '../../common/Problem';
 import styles from './Detail.module.css';
 
 export interface DetailActionsProps {

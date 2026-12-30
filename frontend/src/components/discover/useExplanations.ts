@@ -7,7 +7,7 @@ import type { DiscoveryPaper, ExplanationKind, ExplanationRef } from '../../lib/
 import type { Explanation } from '../../lib/api/types/discoverLearning';
 import type { DiscoverApi } from '../../lib/discover/api';
 import { askExplanation, listExplanations } from '../../lib/discover/learn';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { useJobRun, type JobRun } from './useJobRun';
 
 export function useExplanations(paper: Pick<DiscoveryPaper, 'id' | 'explanations'>, api: Pick<DiscoverApi, 'get' | 'post'>, onMade?: () => void) {

@@ -7,7 +7,7 @@
 import { useCallback, useRef } from 'react';
 import type { ApiClient } from '../../../lib/api/client';
 import type { ArtifactListItem } from '../../../lib/api/types/artifacts';
-import { problemOf } from '../../common/Problem';
+import { problemOf } from '../../../lib/api/problem';
 import { reviewArtifact } from '../api';
 import type { Toast } from '../common/Toasts';
 import { propagationNote } from '../labels';

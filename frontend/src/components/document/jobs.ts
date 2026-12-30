@@ -9,7 +9,7 @@ import type { JobAccepted, JobKind, JobPublic } from '../../lib/api/types/jobs';
 import type { Genre } from '../../lib/api/types/documents';
 import type { SkillPublic } from '../../lib/api/types/skills';
 import { enqueueJob } from '../../lib/jobs/api';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { toast } from './toast';
 
 export const JOB_LABELS: Partial<Record<JobKind, string>> = {

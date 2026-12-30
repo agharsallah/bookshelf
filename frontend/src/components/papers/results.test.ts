@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ResultRow } from './extract-bodies';
-import { chartColumns, columnBars, compareHref, datasetGroups, formatValue, isBest, matrixParts, resultColumns, resultMatrix } from './results';
+import { chartColumns, columnBars, compareHref, datasetGroups, isBest, matrixParts, resultColumns, resultMatrix } from './results';
+import { formatValue } from './format-value';
 
 const row = (over: Partial<ResultRow>): ResultRow => ({
   method: 'FiD-base',

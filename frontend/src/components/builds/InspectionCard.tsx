@@ -9,7 +9,8 @@ import type { RepoInstructionFile, TargetInspection } from '../../lib/api/types/
 import { TOOLCHAIN_LABELS } from '../../lib/builds/advanced';
 import { failingChecks } from '../../lib/builds/plan';
 import { repoTree, type TreeNode } from '../../lib/builds/target-view';
-import { Problem, type ProblemInfo } from '../common/Problem';
+import type { ProblemInfo } from '../../lib/api/problem';
+import { Problem } from '../common/Problem';
 import context from './Context.module.css';
 import fields from './Fields.module.css';
 import { CheckList } from './PreflightPanel';

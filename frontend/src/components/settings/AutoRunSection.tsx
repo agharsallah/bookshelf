@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { browserApi, type ApiClient } from '../../lib/api/client';
 import type { AutoDeriveChoice, AutoDeriveGroup, SettingsPublic } from '../../lib/api/types/settings';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { Check, Section } from './Controls';
 import { enabledSkills, sortedChoices, withToggled } from './model';
 import styles from './Settings.module.css';

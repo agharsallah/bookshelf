@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { browserApi, type ApiClient } from '../../../lib/api/client';
 import type { ArtifactPublic, ReviewAction } from '../../../lib/api/types/artifacts';
 import type { SkillPublic } from '../../../lib/api/types/skills';
-import { problemOf, type ProblemInfo } from '../../common/Problem';
+import { problemOf, type ProblemInfo } from '../../../lib/api/problem';
 import { blocksUnder, createArtifact, rerun, reviewArtifact, sourceLookup, type SourceBlock } from '../api';
 import { adaptBody } from '../body/adapters';
 import { ArtifactBody } from '../body/ArtifactBody';

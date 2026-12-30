@@ -3,9 +3,9 @@
  * The frame of every Discover page: the pages' own navigation, the title with one line on
  * what the page is for, then the content.
  */
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import WordTips from '../glossary/WordTips.astro';
-import { DISCOVER_PAGES, type DiscoverPage } from './pages';
+import BaseLayout from './BaseLayout.astro';
+import WordTips from '../components/glossary/WordTips.astro';
+import { DISCOVER_PAGES, type DiscoverPage } from '../components/discover/pages';
 
 interface Props {
   page: DiscoverPage;

@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { browserApi, type ApiClient } from '../../lib/api/client';
 import { createCollection } from '../../lib/collections/api';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import styles from './Collections.module.css';
 
 export interface NewCollectionProps {

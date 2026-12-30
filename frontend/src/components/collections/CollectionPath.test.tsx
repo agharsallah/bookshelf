@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../lib/api/errors';
 import { fakeApi } from '../review/testing/fakeApi';
-import { CollectionPath, type PathEntry, type ShelfEntry } from './CollectionPath';
+import { CollectionPath } from './CollectionPath';
+import type { PathEntry, ShelfEntry } from './path';
 
 const doc = (id: string, title: string, genre: ShelfEntry['genre'] = 'book'): ShelfEntry => ({ id, slug: id, title, authors: [], genre });
 const entry = (d: ShelfEntry, read = 0, finished = false): PathEntry => ({

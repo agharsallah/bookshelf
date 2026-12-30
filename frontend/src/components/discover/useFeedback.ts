@@ -8,7 +8,7 @@ import { useState } from 'react';
 import type { DiscoveryPaper, FeedbackKind } from '../../lib/api/types/discover';
 import { setFeedback, type DiscoverApi } from '../../lib/discover/api';
 import { withFeedback } from '../../lib/discover/card';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 
 const FAILED: Record<FeedbackKind, [on: string, off: string]> = {
   save: ['Could not save it', 'Could not take it off your saved papers'],

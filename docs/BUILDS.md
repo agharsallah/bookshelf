@@ -159,6 +159,10 @@ build runner).
 
 ## 5. Backend layout (`backend/app/builds/`)
 
+Files sit in `domain/`, `application/` or `infrastructure/` by what they need. The rules drawn out
+of them (`paper_brief`, `seed_files`, `reading_list`, `repository_survey`, `preflight_checks`) are
+in `domain/`.
+
 | Module | Role |
 |---|---|
 | `context.py` | paper data (`papers/selectors/sets._paper` + explainer) → `PaperBrief`; `paper_sections` (the nine keyed sections, word counts) and `render_paper_md(…, sections)`, citations stripped |

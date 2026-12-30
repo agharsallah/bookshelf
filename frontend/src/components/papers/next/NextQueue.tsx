@@ -7,10 +7,10 @@ import { useState } from 'react';
 import { browserApi, type ApiClient } from '../../../lib/api/client';
 import type { CandidateStatus, ReadingCandidatePublic } from '../../../lib/api/types/papers';
 import { setCandidateStatus } from '../../../lib/papers/api';
-import { problemOf } from '../../common/Problem';
+import { problemOf } from '../../../lib/api/problem';
 import { CandidateCard } from './CandidateCard';
 import { moveTarget, undoTarget, type CandidateMove, type ShelfIndex } from './candidates';
-import { scoreScale } from './score';
+import { scoreScale } from '../../../lib/papers/score';
 import styles from './Next.module.css';
 
 export interface NextQueueProps {

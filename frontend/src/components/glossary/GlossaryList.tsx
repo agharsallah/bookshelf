@@ -8,7 +8,7 @@ import { browserApi, type ApiClient } from '../../lib/api/client';
 import type { Glossary, GlossaryEntry, GlossaryPaper } from '../../lib/api/types/glossary';
 import { plural } from '../../lib/discover/format';
 import { explainWords, getGlossary, wordId } from '../../lib/glossary/api';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { JobNote } from '../discover/JobNote';
 import { useJobRun } from '../discover/useJobRun';
 import { paperHref } from '../papers/tabs';

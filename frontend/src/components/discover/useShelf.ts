@@ -9,7 +9,7 @@ import { deepRead, type DiscoverApi } from '../../lib/discover/api';
 import { shortError } from '../../lib/discover/run';
 import { useJobStream } from '../../lib/hooks/useJobStream';
 import { describeJob } from '../../lib/jobs/progress';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { fetchedDocument } from '../papers/next/candidates';
 
 export interface Shelf {

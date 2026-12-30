@@ -10,7 +10,7 @@ import { browserApi, type ApiClient } from '../../lib/api/client';
 import type { BuildMilestone, BuildPublic } from '../../lib/api/types/builds';
 import { putPlan } from '../../lib/builds/api';
 import { withMilestones } from '../../lib/builds/plan';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { ApproveBlock } from './ApproveBlock';
 import { WithContext } from './BuildContextTab';
 import fields from './Fields.module.css';

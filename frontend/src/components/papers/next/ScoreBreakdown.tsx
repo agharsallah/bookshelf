@@ -4,7 +4,7 @@
  * A term that lowers the score grows left of the zero line. The numbers are text, so the
  * list is its own table view.
  */
-import { leadingTerms, scoreTerms, signed } from './score';
+import { leadingTerms, scoreTerms, signed } from '../../../lib/papers/score';
 import styles from './Next.module.css';
 
 export interface ScoreBreakdownProps {

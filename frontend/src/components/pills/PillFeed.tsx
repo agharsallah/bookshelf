@@ -19,7 +19,7 @@ import { configToQuery } from '../../lib/pills/config';
 import { currentPill, flatIndex } from '../../lib/pills/session';
 import { localStorageAdapter, type StorageAdapter } from '../../lib/pills/storage';
 import type { Feed, FeedConfig, Pill } from '../../lib/pills/types';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { toast } from '../document/toast';
 import { Lightbox, type LightboxItem } from '../figures/Lightbox';
 import { ReadInPlace, usePassageOpener } from '../guide/ReadInPlace';

@@ -13,7 +13,7 @@ import type { JobPublic, QueueStatus } from '../../lib/api/types/jobs';
 import type { SkillPublic } from '../../lib/api/types/skills';
 import { cancelJob } from '../../lib/jobs/api';
 import { artifactOf, describeJob } from '../../lib/jobs/progress';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { deriveLabel, enqueue } from './jobs';
 import { toast } from './toast';
 import styles from './DeriveButton.module.css';

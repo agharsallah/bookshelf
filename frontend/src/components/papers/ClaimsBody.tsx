@@ -9,7 +9,7 @@ import { browserApi, type ApiClient } from '../../lib/api/client';
 import { relateClaims } from '../../lib/papers/claims-api';
 import { CiteProvider } from '../blocks/CiteContext';
 import { CiteMarks } from '../blocks/CiteChip';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import type { PassageUnit } from '../guide/passage';
 import { ClaimBadge } from './ClaimBadge';
 import { ClaimRelations } from './ClaimRelations';

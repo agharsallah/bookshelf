@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import type { ApiClient } from '../../lib/api/client';
 import type { BuildPublic } from '../../lib/api/types/builds';
 import { replan } from '../../lib/builds/api';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { Field } from './Field';
 import fields from './Fields.module.css';
 

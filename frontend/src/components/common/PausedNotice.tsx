@@ -8,7 +8,8 @@ import { browserApi, type ApiClient } from '../../lib/api/client';
 import type { PausedState } from '../../lib/api/types/documents';
 import type { JobPublic } from '../../lib/api/types/jobs';
 import { resumeDocument } from '../../lib/jobs/api';
-import { Problem, problemOf, type ProblemInfo } from './Problem';
+import { problemOf, type ProblemInfo } from '../../lib/api/problem';
+import { Problem } from './Problem';
 import styles from './PausedNotice.module.css';
 
 export interface PausedNoticeProps {

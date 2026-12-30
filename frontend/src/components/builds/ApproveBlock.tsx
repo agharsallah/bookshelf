@@ -11,7 +11,7 @@ import { approve } from '../../lib/builds/api';
 import { LIMITS, validateRepoName } from '../../lib/builds/form';
 import { stopsLine } from '../../lib/builds/state';
 import { existingTarget, targetSummary } from '../../lib/builds/target-view';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { Field } from './Field';
 import fields from './Fields.module.css';
 import styles from './Plan.module.css';

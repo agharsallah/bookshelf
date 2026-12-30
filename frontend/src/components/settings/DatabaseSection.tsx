@@ -6,7 +6,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { browserApi, type ApiClient } from '../../lib/api/client';
 import type { DatabaseStatus, DatabaseTarget, DatabaseTargetPublic, SyncMode, SyncProgress } from '../../lib/api/types/database';
-import { Problem, problemOf, type ProblemInfo } from '../common/Problem';
+import { problemOf, type ProblemInfo } from '../../lib/api/problem';
+import { Problem } from '../common/Problem';
 import { Section } from './Controls';
 import {
   countsLine,

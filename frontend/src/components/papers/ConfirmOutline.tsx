@@ -6,7 +6,8 @@
 import { useState } from 'react';
 import { browserApi, type ApiClient } from '../../lib/api/client';
 import type { OutlineConfirmed } from '../../lib/api/types/documents';
-import { Problem, problemOf, type ProblemInfo } from '../common/Problem';
+import { problemOf, type ProblemInfo } from '../../lib/api/problem';
+import { Problem } from '../common/Problem';
 
 export interface ConfirmOutlineProps {
   slug: string;

@@ -8,7 +8,7 @@
 import { useState } from 'react';
 import type { JobPublic } from '../../lib/api/types/jobs';
 import { retryJob } from '../../lib/jobs/api';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { relativeTime } from '../review/labels';
 import { compactAnchors, runAll, type FailureGroup } from './failures';
 import { FailedRow, type JobApi } from './JobRows';

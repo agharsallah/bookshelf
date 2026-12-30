@@ -6,7 +6,8 @@
  * in this browser) come first when nothing is typed.
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Problem, problemOf, type ProblemInfo } from '../common/Problem';
+import { problemOf, type ProblemInfo } from '../../lib/api/problem';
+import { Problem } from '../common/Problem';
 import { browserApi, type ApiClient } from '../../lib/api/client';
 import type { Page } from '../../lib/api/types';
 import { CONCEPT_KINDS, CONCEPT_SORTS, type ConceptKind, type ConceptSort, type ConceptSummary } from '../../lib/api/types/graph';

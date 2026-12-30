@@ -7,7 +7,7 @@ import type { ApiClient } from '../../lib/api/client';
 import type { BuildPublic } from '../../lib/api/types/builds';
 import { continueBuild } from '../../lib/builds/api';
 import { stopsOf, validateExtraGoal, validateStops, type DraftErrors } from '../../lib/builds/form';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import { Field } from './Field';
 import fields from './Fields.module.css';
 import { LimitsFields, type Limits } from './LimitsFields';

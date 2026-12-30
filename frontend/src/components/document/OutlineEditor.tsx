@@ -26,7 +26,8 @@ import {
   validate,
   type Outline,
 } from './outline-model';
-import { Problem, problemOf, type ProblemInfo } from '../common/Problem';
+import { problemOf, type ProblemInfo } from '../../lib/api/problem';
+import { Problem } from '../common/Problem';
 import { toast } from './toast';
 import styles from './OutlineEditor.module.css';
 

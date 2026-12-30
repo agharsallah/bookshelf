@@ -12,9 +12,8 @@ import { GENRE_LABELS } from '../../lib/api/types/documents';
 import { burst } from '../cheer/burst';
 import styles from './Board.module.css';
 import { boardFor, levelAt, levelsOf, trackPoints, type BoardCell } from './board';
-import type { PathEntry } from './CollectionPath';
 import { MemberNote } from './MemberNote';
-import { memberLabel, memberShare, readHref } from './path';
+import { memberLabel, memberShare, readHref, type PathEntry } from './path';
 
 export interface CollectionBoardProps {
   collection: string;

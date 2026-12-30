@@ -5,7 +5,7 @@
  *   const { response, loading, problem } = useSearchResults(api, request, delayMs);
  */
 import { useEffect, useState } from 'react';
-import { problemOf, type ProblemInfo } from '../../components/common/Problem';
+import { problemOf, type ProblemInfo } from '../api/problem';
 import type { ApiClient } from '../api/client';
 import type { SearchRequest, SearchResponse } from '../api/types/search';
 

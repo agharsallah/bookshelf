@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { browserApi, type ApiClient } from '../../lib/api/client';
 import type { CandidateStatus } from '../../lib/api/types/papers';
 import { setCandidateStatus } from '../../lib/papers/api';
-import { problemOf } from '../common/Problem';
+import { problemOf } from '../../lib/api/problem';
 import styles from './PaperShelf.module.css';
 
 export interface CandidateActionProps {
