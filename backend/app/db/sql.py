@@ -24,11 +24,19 @@ def contains_pattern(value: str) -> str:
     return f"%{escape_like(value)}%"
 
 
+# Anchors below `c.anchor`, as the range `nodes_under_anchor_idx` can walk: "0" is the character
+# after "/". In a lateral subquery it is one short index scan for each `c`.
+NODES_BELOW = (
+    "n.document_id = c.document_id "
+    "and n.anchor ~>=~ (c.anchor || '/') and n.anchor ~<~ (c.anchor || '0')"
+)
+
+
 def anchor_under(column: Any, prefix: str) -> ColumnElement[bool]:
     """`column` is `prefix` or a descendant of it, respecting segment boundaries.
 
     `ch03` matches `ch03` and `ch03/s01/p002`, never `ch030`. Served by the
-    `nodes_anchor_prefix_idx` (text_pattern_ops) index.
+    `nodes_under_anchor_idx` (text_pattern_ops) index.
     """
     prefix = prefix.rstrip("/")
     return or_(column == prefix, column.like(f"{escape_like(prefix)}/%", escape="\\"))

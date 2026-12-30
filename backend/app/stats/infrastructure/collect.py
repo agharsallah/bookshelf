@@ -13,6 +13,7 @@ from sqlalchemy import text
 from sqlmodel import Session
 
 from app.db.derived import derived
+from app.db.sql import NODES_BELOW
 from app.distillation.domain.vocabulary import Review
 from app.jobs.vocabulary import JobKind, JobState
 from app.models import Document
@@ -65,17 +66,19 @@ _CONTAINERS = text(
 )
 
 _CHAPTERS = text(
-    """
+    f"""
     select c.id, c.document_id, c.anchor, c.heading, c.page_from, c.page_to,
            coalesce(c.meta->>'skip' = 'true', false),
-           count(n.id) filter (where n.kind = 'section'),
-           count(n.id) filter (where n.kind in ('figure', 'table', 'code', 'math')),
-           coalesce(sum(n.words), 0)
+           below.sections, below.elements, below.words
     from nodes c
-    left join nodes n on n.document_id = c.document_id and starts_with(n.anchor, c.anchor || '/')
+    cross join lateral (
+        select count(*) filter (where n.kind = 'section') as sections,
+               count(*) filter (where n.kind in ('figure', 'table', 'code', 'math')) as elements,
+               coalesce(sum(n.words), 0) as words
+        from nodes n where {NODES_BELOW}
+    ) below
     where c.kind = 'chapter' and c.document_id = any(:ids)
-    group by c.id
-    """
+    """  # noqa: S608  (constant fragments)
 )
 
 _SHAPE = text(

@@ -14,6 +14,7 @@ from sqlalchemy import text
 from sqlmodel import Session
 
 from app.db.derived import derived
+from app.db.sql import NODES_BELOW
 from app.reader_stats.domain.facts import (
     BookFact,
     CardFact,
@@ -48,14 +49,15 @@ _CONTAINERS = _scoped(
 )
 
 _CHAPTERS = _scoped(
-    """
+    f"""
     select c.id, c.document_id, c.anchor, coalesce(c.heading, c.anchor), c.page_from, c.page_to,
-           coalesce(c.meta->>'front_matter' = 'true', false), coalesce(sum(n.words), 0)
+           coalesce(c.meta->>'front_matter' = 'true', false), below.words
     from nodes c
-    left join nodes n on n.document_id = c.document_id and starts_with(n.anchor, c.anchor || '/')
-    where c.kind = 'chapter' and {scope}
-    group by c.id
-    """,
+    cross join lateral (
+        select coalesce(sum(n.words), 0) as words from nodes n where {NODES_BELOW}
+    ) below
+    where c.kind = 'chapter' and {{scope}}
+    """,  # noqa: S608  (constant SQL fragment)
     col="c.document_id",
 )
 
