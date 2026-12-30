@@ -12,7 +12,7 @@ from app.graph.application import atlas
 from app.graph.application.neighborhood import neighborhood
 from app.graph.application.refs import Ref, resolve_ref
 from app.graph.domain.vocabulary import EdgeStatus, EntityKind, Relation
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.library.domain.vocabulary import DocumentStatus
 from app.models import Edge, Job

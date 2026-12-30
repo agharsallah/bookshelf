@@ -10,8 +10,11 @@ from app.core.security import require_api_key
 from app.distillation.application import job_requests as job_service
 from app.distillation.infrastructure.skills import load_catalogue
 from app.jobs import queue
+from app.jobs import queue_listing as queue_listing_rules
 from app.jobs.queue_changes import change_queue
+from app.jobs.queue_listing import count_jobs
 from app.jobs.queue_view import model_runs, public_job, public_jobs, queue_status
+from app.jobs.spec import retry_spec
 from app.jobs.vocabulary import JobKind, JobState
 from app.models import Job
 from app.schemas.common import Page
@@ -39,10 +42,10 @@ def list_jobs(
     kind: JobKind | None = Query(default=None),
     document_id: uuid.UUID | None = Query(default=None),
 ) -> Page[JobPublic]:
-    jobs = queue.list_jobs(
+    jobs = queue_listing_rules.list_jobs(
         session, state=state, kind=kind, document_id=document_id, limit=limit, offset=offset
     )
-    total = queue.count_jobs(session, state=state, kind=kind, document_id=document_id)
+    total = count_jobs(session, state=state, kind=kind, document_id=document_id)
     return Page(items=public_jobs(session, jobs), total=total, limit=limit, offset=offset)
 
 
@@ -237,5 +240,5 @@ def retry_job(job_id: uuid.UUID, session: SessionDep) -> JobAccepted:
             f"Only a failed job can be retried; this one is {job.state.value}.",
             [{"field": "state", "state": job.state.value}],
         )
-    again, deduplicated = job_service.enqueue_or_live(session, queue.retry_spec(job))
+    again, deduplicated = job_service.enqueue_or_live(session, retry_spec(job))
     return JobAccepted(job=public_job(session, again), deduplicated=deduplicated)

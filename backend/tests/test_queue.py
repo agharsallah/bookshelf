@@ -8,7 +8,7 @@ from sqlmodel import Session
 
 from app.db.session import engine
 from app.jobs import queue
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from tests.conftest import AUTH
 

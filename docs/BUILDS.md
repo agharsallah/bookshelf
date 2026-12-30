@@ -163,7 +163,7 @@ build runner).
 |---|---|
 | `context.py` | paper data (`papers/selectors/sets._paper` + explainer) → `PaperBrief`; `paper_sections` (the nine keyed sections, word counts) and `render_paper_md(…, sections)`, citations stripped |
 | `context_sections.py` | pure: one renderer per PAPER.md section, and the cite / anchor / `[n]` stripping |
-| `references.py` | suggested references (code, data, the paper's pages, cited works, cited papers on the shelf), `docs/REFERENCES.md`, snapshots through an injected fetcher (`services/fetch.py` + trafilatura) |
+| `references.py` | suggested references (code, data, the paper's pages, cited works, cited papers on the shelf), `docs/REFERENCES.md`, snapshots through an injected fetcher (`library/infrastructure/fetch.py` + trafilatura) |
 | `workspace_files.py` | **the one renderer** (B11): `context_files` (the preview: PAPER, REFERENCES, references/, NOTES, LICENSE; snapshots pending) and `seed_files` (the same, snapshots fetched, plus README, PLAN, .gitignore) |
 | `licenses.py` | the MIT and Apache-2.0 texts for `advanced.license` |
 | `launch.py` | the toolchains, model, effort and branch a run resolves to, and `launch_spec` (argv + kickoff): one function for the runner and the context view |
@@ -187,7 +187,7 @@ build runner).
 | `targets.py` | §7c: `inspect_target` (the target's preflight checks + the survey), `work_branch`, `resolve_base`, `survey_for` and `list_repos` (both cached 60 s) |
 | `existing_repo.py` | §7c: `prepare_workspace` (GitHub clone or local worktree, the work branch, the seed into the folder, the first push) and `release_workspace` (`git worktree remove --force` + `prune`) |
 
-Handlers register in `app/pipeline/handlers/builds.py`. Each external effect (gh, git, the
+Handlers register in `app/jobs/handlers/builds.py`. Each external effect (gh, git, the
 claude process, the clock) sits behind a small seam, so the tests fake them and stay fast.
 
 ### The agent run
@@ -233,7 +233,7 @@ own references and notes, and, if you want, take over the knobs the defaults hid
 |---|---|---|---|
 | B11 | **What is shown is what is sent** | A preview that drifts from the real input is worse than none | One renderer (`context.py` + `references.py`) feeds both the preview endpoint and the seed; once a workspace exists, `/builds/{id}/context` reads its real files |
 | B12 | **Context is sectioned, and each section can be switched off** | Equations or claims can steer a learning build the wrong way; you decide | `options.context.sections`: the keys to keep; `null` keeps them all |
-| B13 | **References are snapshotted by the runner, not fetched by the agent** | The agent stays offline (B5) but can still read a blog post or an API page | `snapshot: true` → `services/fetch.py` (trafilatura) at seed time → `docs/references/NN-<slug>.md`; a failed fetch becomes a link-only entry plus a warning event |
+| B13 | **References are snapshotted by the runner, not fetched by the agent** | The agent stays offline (B5) but can still read a blog post or an API page | `snapshot: true` → `library/infrastructure/fetch.py` (trafilatura) at seed time → `docs/references/NN-<slug>.md`; a failed fetch becomes a link-only entry plus a warning event |
 | B14 | **Advanced options are opt-in and validated as strictly as the rest** | More control should not mean a weaker sandbox | `extra_commands` become `Bash(<cmd>:*)` and go through `toolchains.FORBIDDEN` |
 
 ### Shapes (additions to `BuildOptions`, all optional on input)

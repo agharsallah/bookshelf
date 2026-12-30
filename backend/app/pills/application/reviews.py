@@ -1,7 +1,7 @@
 """Pills into the review queue (docs/PILLS.md §6, L7): one FSRS system for everything.
 
 Saving a pill (or missing a quiz or flip) queues a `review_item` with source `pill` and the
-pill's `source_key` (stable across rebuilds), due now, through `services.reviews.add_item`
+pill's `source_key` (stable across rebuilds), due now, through `study.application.reviews.add_item`
 (which never reschedules an item that exists). Unsaving takes back an item you have not
 reviewed yet. Review pills themselves are rated through `POST /reviews/{id}/rating`.
 

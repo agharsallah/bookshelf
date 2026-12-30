@@ -18,7 +18,7 @@ from sqlmodel import Session
 from app.api.pipeline import get_skills_dir
 from app.distillation.domain.gates import RENDER_BLOCKS_ID
 from app.jobs import queue
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.library.domain.vocabulary import DocumentKind, DocumentStatus, NodeKind
 from app.main import create_app

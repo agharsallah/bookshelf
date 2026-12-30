@@ -17,7 +17,7 @@ from typing import Any, Literal
 from sqlmodel import Session, col, select
 
 from app.db.session import release
-from app.discovery.application.pool import vectors_of
+from app.discovery.application.paper_vectors import vectors_of
 from app.discovery.domain.scoring import cosine
 from app.distillation.domain.vocabulary import ArtifactType, Review
 from app.models import (

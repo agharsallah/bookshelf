@@ -21,6 +21,7 @@ from app.db.session import release
 from app.discovery.application import pool, runs
 from app.discovery.application.activity import Activity
 from app.discovery.application.gaps import open_gaps
+from app.discovery.application.paper_vectors import embed_missing, vectors_of
 from app.discovery.application.triage import triage
 from app.discovery.domain import selection
 from app.discovery.domain.eligibility import FIRST_RUN_DAYS, NEW_DAYS, Out, Window, why_out
@@ -70,7 +71,7 @@ def run_rank(
         else:
             activity.step("comparing", done=done, total=total)
 
-    waiting = pool.embed_missing(session, embedder, papers.values(), report=compared)
+    waiting = embed_missing(session, embedder, papers.values(), report=compared)
     similar = pool.compare(session, list(papers.values()), anchors, embedder.model_id)
     pool.assign_topics(session, papers.values(), similar, interests)
 
@@ -161,7 +162,7 @@ def _reload(
     session: Session, paper_ids: Collection[uuid.UUID], model: str
 ) -> dict[uuid.UUID, PaperFacts]:
     """The shortlisted papers with their grades and vectors."""
-    vectors = pool.vectors_of(session, paper_ids, model)
+    vectors = vectors_of(session, paper_ids, model)
     papers = pool.load_facts(session, col(DiscoveryPaper.id).in_(paper_ids))
     return {
         p.id: replace(p, embedding=tuple(vectors[p.id])) if p.id in vectors else p for p in papers

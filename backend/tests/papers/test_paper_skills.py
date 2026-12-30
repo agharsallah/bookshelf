@@ -24,7 +24,7 @@ from app.distillation.domain.skill import Skill
 from app.distillation.domain.vocabulary import ArtifactType, Tier
 from app.distillation.infrastructure.skills import load_catalogue
 from app.jobs import queue
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.library.domain.vocabulary import Genre
 from app.models import Artifact, Document, Job

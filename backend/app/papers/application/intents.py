@@ -17,7 +17,7 @@ from typing import Any
 from sqlmodel import Session, select
 
 from app.distillation.domain.vocabulary import ArtifactType
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.models import Document, PaperReference
 from app.papers.application import cites
 from app.papers.domain.vocabulary import CitationIntent

@@ -33,13 +33,13 @@ from app.distillation.application.transitions import (
     link_finished,
 )
 from app.distillation.domain.stages import RANK
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.library.domain.vocabulary import DocumentStatus
 from app.models import Artifact, Job
 from app.papers.application import cites
 
-SEMANTIC_REASON = "concepts"  # graph.pipeline.semantic_spec's payload.reason
+SEMANTIC_REASON = "concepts"  # graph.application.pipeline.semantic_spec's payload.reason
 
 
 def embed_finished(state: State, job: Job) -> Plan:

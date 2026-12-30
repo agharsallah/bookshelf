@@ -1,4 +1,4 @@
-"""HUMAN layer: the one row of server-side settings (see `services/app_settings.py`)."""
+"""HUMAN layer: the one row of server-side settings (see `settings/application/store.py`)."""
 
 from datetime import datetime
 from typing import Any

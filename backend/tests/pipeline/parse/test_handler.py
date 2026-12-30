@@ -8,8 +8,8 @@ from sqlmodel import Session, func, select
 from app.core.config import get_settings
 from app.jobs import queue
 from app.jobs.handlers.parse import run_parse
-from app.jobs.queue import JobSpec
 from app.jobs.registry import JobContext, PermanentJobError, get_handler
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.library.domain.vocabulary import DocumentKind, DocumentStatus
 from app.models import Document, Job, Node

@@ -24,7 +24,7 @@ from app.distillation.domain.vocabulary import ArtifactType, Review, Tier
 from app.distillation.infrastructure.skills import load_catalogue
 from app.graph.domain.vocabulary import ConceptKind, Relation
 from app.jobs import queue
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.library.application.outline_tree import read_tree
 from app.library.domain.vocabulary import NodeKind

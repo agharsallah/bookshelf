@@ -38,7 +38,7 @@ from sqlmodel import Session, col, select
 from app.distillation.domain.stages import PRIORITY, RANK
 from app.distillation.domain.vocabulary import ArtifactType, Review
 from app.graph.domain.vocabulary import EntityKind
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.library.application.outline_tree import read_tree
 from app.library.domain.tree import Tree

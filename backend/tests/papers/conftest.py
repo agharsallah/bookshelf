@@ -13,8 +13,8 @@ from sqlmodel import Session
 
 from app.core.config import get_settings
 from app.jobs import queue
-from app.jobs.queue import JobSpec
 from app.jobs.registry import JobContext
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.library.domain.vocabulary import DocumentKind, Genre
 from app.models import Document, Job, PaperMeta, PaperRating

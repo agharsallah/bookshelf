@@ -6,9 +6,10 @@ from datetime import UTC, datetime, timedelta
 from sqlmodel import Session, select
 
 from app.jobs import presence, queue
-from app.jobs.queue import JobSpec
+from app.jobs.queue_listing import positions
 from app.jobs.queue_view import queue_status
 from app.jobs.registry import HandlerResult, JobContext
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.jobs.worker import Worker
 from app.models import Job, WorkerRow
@@ -28,7 +29,7 @@ def test_places_in_line_follow_claim_order_with_backoffs_last(session: Session):
     session.add(backing_off)
     session.commit()
 
-    places = queue.positions(session)
+    places = positions(session)
 
     assert [places[j.id] for j in (urgent, late, backing_off)] == [1, 2, 3]
     assert queue.claim(session).id == urgent.id  # type: ignore[union-attr]

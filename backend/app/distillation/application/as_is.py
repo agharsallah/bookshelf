@@ -26,7 +26,7 @@ from app.distillation.domain.stages import BLOCKED, ON_ARRIVAL
 from app.distillation.domain.vocabulary import AiStep
 from app.jobs import queue
 from app.jobs.model_free import MODEL_FREE_KINDS
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.library.domain.vocabulary import DocumentStatus, Genre
 from app.models import Document, Job

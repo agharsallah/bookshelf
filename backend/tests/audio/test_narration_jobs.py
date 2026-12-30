@@ -11,7 +11,7 @@ from app.core.config import Settings
 from app.distillation.application import orchestrator
 from app.distillation.domain.vocabulary import ArtifactType
 from app.jobs import queue
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.models import Document, Job
 from tests.api.factories import make_artifact

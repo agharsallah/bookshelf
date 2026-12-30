@@ -5,7 +5,7 @@ import httpx
 from sqlmodel import Session, select
 
 from app.jobs.handlers.paper_external import run_paper_enrich
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.library.domain.vocabulary import Genre
 from app.models import Job, PaperMeta, PaperReference

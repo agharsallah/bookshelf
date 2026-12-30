@@ -26,16 +26,14 @@ The cap leaves out `own_slot_kinds()`, which run on a single slot of their own.
 
 import json
 import uuid
-from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import func, text
-from sqlmodel import Session, select
-from sqlmodel.sql.expression import SelectOfScalar
+from sqlalchemy import text
+from sqlmodel import Session
 
 from app.core.config import get_settings
-from app.distillation.domain.vocabulary import RunMode
+from app.jobs.spec import JobSpec
 from app.jobs.steering import (
     BOOK_WAITS,
     FIRST_ORDER,
@@ -60,19 +58,6 @@ STALE_AFTER = timedelta(seconds=HEARTBEAT_SECONDS * 5)
 RUNS = "runs"
 # Serialises claims, so two workers cannot both take the last slot under `max_running`.
 _CLAIM_LOCK = 0x626F6F6B  # "book"
-
-
-@dataclass(frozen=True, slots=True)
-class JobSpec:
-    kind: JobKind
-    document_id: uuid.UUID | None = None
-    anchor: str | None = None
-    skill: str | None = None
-    skill_version: str | None = None
-    input_hash: str | None = None
-    payload: dict[str, Any] | None = None
-    priority: int = 100
-    run_mode: RunMode = RunMode.BATCH
 
 
 def _now() -> datetime:
@@ -316,42 +301,6 @@ def hold(session: Session, job: Job, error: str) -> None:
     session.commit()
 
 
-def positions(session: Session) -> dict[uuid.UUID, int]:
-    """Each queued job's place in line (1 = next), in `claim()`'s order: runnable jobs
-    first, then held ones (a kind on `hold`, a held book, a book outside the focus), then
-    jobs still waiting out a retry backoff."""
-    rows = session.execute(
-        text(
-            f"""
-            select id, row_number() over (
-              order by run_after > now(),
-                       (({KIND_MODE} = 'hold' or {BOOK_WAITS}) and priority > :run_now),
-                       {FIRST_ORDER}, created_at
-            ) as place
-            from jobs j where state = 'queued'
-            """  # noqa: S608  (constant fragments, values are bound)
-        ),
-        {"run_now": RUN_NOW_PRIORITY, "book_exempt": book_exempt_kinds(get_settings())},
-    ).all()
-    return {row[0]: int(row[1]) for row in rows}
-
-
-def retry_spec(job: Job) -> JobSpec:
-    """The same work again (kind, scope, skill, dedupe key, payload), without `force`, and
-    without a run-now: the new job waits its turn and is held by a pause like any other."""
-    payload = {k: v for k, v in (job.payload or {}).items() if k != "force"}
-    return JobSpec(
-        kind=job.kind,
-        document_id=job.document_id,
-        anchor=job.anchor,
-        skill=job.skill,
-        input_hash=job.input_hash,
-        payload=payload or None,
-        priority=max(job.priority, RUN_NOW_PRIORITY + 1),
-        run_mode=job.run_mode or RunMode.BATCH,
-    )
-
-
 def fail(session: Session, job: Job, error: str, *, retry: bool = True) -> None:
     """Record a failure; requeue with backoff while attempts remain."""
     job.error = error[:4000]
@@ -364,46 +313,3 @@ def fail(session: Session, job: Job, error: str, *, retry: bool = True) -> None:
         job.finished_at = _now()
     session.add(job)
     session.commit()
-
-
-def _filtered[Q: SelectOfScalar[Any]](
-    query: Q,
-    *,
-    state: JobState | None,
-    kind: JobKind | None,
-    document_id: uuid.UUID | None,
-) -> Q:
-    if state is not None:
-        query = query.where(Job.state == state)
-    if kind is not None:
-        query = query.where(Job.kind == kind)
-    if document_id is not None:
-        query = query.where(Job.document_id == document_id)
-    return query
-
-
-def count_jobs(
-    session: Session,
-    *,
-    state: JobState | None = None,
-    kind: JobKind | None = None,
-    document_id: uuid.UUID | None = None,
-) -> int:
-    query = _filtered(
-        select(func.count()).select_from(Job), state=state, kind=kind, document_id=document_id
-    )
-    return int(session.exec(query).one())
-
-
-def list_jobs(
-    session: Session,
-    *,
-    state: JobState | None = None,
-    kind: JobKind | None = None,
-    document_id: uuid.UUID | None = None,
-    limit: int = 50,
-    offset: int = 0,
-) -> list[Job]:
-    query = _filtered(select(Job), state=state, kind=kind, document_id=document_id)
-    query = query.order_by(Job.created_at.desc()).offset(offset).limit(limit)  # type: ignore[attr-defined]
-    return list(session.exec(query))

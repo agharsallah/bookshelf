@@ -3,9 +3,9 @@ from sqlmodel import Session, select
 from app.core.config import get_settings
 from app.jobs import queue
 from app.jobs.build_runner import BuildRunner
-from app.jobs.queue import JobSpec
 from app.jobs.registry import HandlerResult
 from app.jobs.runners import _job_worker
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.models import Job
 

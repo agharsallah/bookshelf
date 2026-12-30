@@ -5,12 +5,14 @@
       → stream with a size cap → content-type is not HTML → body starts with %PDF-
       → library/papers/<slug>.pdf, never overwriting an existing file
 
-Returns the `library/papers/<slug>.pdf` display path, which `services.ingest.ingest_path`
-accepts as is. The client is injected: production passes `services.fetch.make_client()`
+Returns the `library/papers/<slug>.pdf` display path, which `library.application.ingest.ingest_path`
+accepts as is. The client is injected: production passes
+`library.infrastructure.fetch.make_client()`
 (SSRF guard on every hop, since `pdf_url` comes from third-party metadata); tests pass an
 `httpx.MockTransport`.
 
-The slug comes from the caller, normally `services.library.unique_slug(session, title,
+The slug comes from the caller, normally `library.infrastructure.library_folder.unique_slug(session,
+title,
 is_taken=pdf_is_taken(library_dir))`, so it is free both in `documents` and on disk.
 """
 

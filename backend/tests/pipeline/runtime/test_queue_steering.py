@@ -6,9 +6,10 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
 from app.jobs import queue
-from app.jobs.queue import JobSpec
 from app.jobs.queue_controls import QueueControls, set_queue_controls
+from app.jobs.queue_listing import positions
 from app.jobs.registry import HandlerResult, JobContext
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.jobs.worker import Worker
 from app.library.domain.vocabulary import DocumentStatus
@@ -59,7 +60,7 @@ def test_a_first_book_goes_first_and_a_first_kind_of_it_before_either(session: S
 
     assert order[0] == "both"
     assert order[-1] == "other book"
-    assert queue.positions(session) == {}  # all claimed
+    assert positions(session) == {}  # all claimed
 
 
 def test_a_held_kind_waits_last_in_line_until_a_person_runs_one_now(session: Session):
@@ -67,7 +68,7 @@ def test_a_held_kind_waits_last_in_line_until_a_person_runs_one_now(session: Ses
     other = enqueue(session, JobKind.SUMMARIZE, "summary", priority=60)
     steer(session, kinds={JobKind.DESCRIBE_FIGURE: "hold"})
 
-    assert queue.positions(session) == {other.id: 1, held.id: 2}
+    assert positions(session) == {other.id: 1, held.id: 2}
     assert queue.claim(session) == other
     assert queue.claim(session) is None
 
@@ -159,7 +160,7 @@ def test_a_held_book_waits_last_in_line_until_a_person_runs_one_now(session: Ses
     other = enqueue(session, JobKind.SUMMARIZE, "other summary", doc=shelf, priority=60)
     steer(session, held_documents=(held.id,))
 
-    assert queue.positions(session) == {other.id: 1, waiting.id: 2}
+    assert positions(session) == {other.id: 1, waiting.id: 2}
     assert queue.claim(session) == other
     assert queue.claim(session) is None
 

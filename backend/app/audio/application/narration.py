@@ -19,7 +19,7 @@ from app.audio.domain.speech import FORMAT_SPEAKERS, default_cast, default_voice
 from app.audio.infrastructure import voices as voice_catalogue
 from app.distillation.domain.skill import ParamValue, Skill
 from app.distillation.domain.vocabulary import ArtifactType
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.models import Artifact, Document
 from app.shared.errors import InvalidInputError

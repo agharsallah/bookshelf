@@ -1,6 +1,7 @@
 """The paper card and explainer bodies as render blocks, in reading order.
 
-`services.render_markdown.body_blocks` flattens every artifact body into blocks for exports,
+`distillation.domain.render_markdown.body_blocks` flattens every artifact body into blocks for
+exports,
 search indexing (`retrieval.points.flatten_body`), search hits and evidence. The paper bodies
 (skills/dissect-paper, skills/simplify-paper) keep their fields as cited spans and block
 lists; this turns them into headed blocks. `numbers` is left to `body_blocks`, which already

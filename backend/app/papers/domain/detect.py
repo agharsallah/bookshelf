@@ -6,7 +6,7 @@
                Introduction), docs/PAPERS.md §3
 
 The guess only applies when a person has not chosen the genre (`documents.meta.genre_source
-!= "human"`, see `services.documents.GENRE_SOURCE`); `paper_mode` reads that. Signals come
+!= "human"`, see `library.domain.genre.GENRE_SOURCE`); `paper_mode` reads that. Signals come
 either from PDF blocks (`papers.outline`, during parsing) or from any parsed tree
 (`tree_signals`, for EPUB / HTML / Markdown and outline overrides).
 """

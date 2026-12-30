@@ -12,13 +12,13 @@ from app.audio.application import narration
 from app.core.config import get_settings
 from app.distillation.domain.skill import Skill
 from app.jobs import queue
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.models import Document, Job, Note
 from app.shared.errors import InvalidInputError, NotFoundError
 
 
-def enqueue_or_live(session: Session, spec: queue.JobSpec) -> tuple[Job, bool]:
+def enqueue_or_live(session: Session, spec: JobSpec) -> tuple[Job, bool]:
     """Enqueue `spec`, or return the live job that already covers the same scope.
 
     Returns `(job, deduplicated)`. Commits (via `queue.enqueue`), so anything added to the

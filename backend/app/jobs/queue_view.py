@@ -10,8 +10,9 @@ from sqlalchemy import text
 from sqlmodel import Session, col, or_, select
 
 from app.core.config import get_settings
-from app.jobs import presence, queue, steering
+from app.jobs import presence, steering
 from app.jobs.queue_controls import queue_controls
+from app.jobs.queue_listing import positions
 from app.jobs.vocabulary import JobKind, JobState
 from app.models import Job, ModelRun
 from app.schemas.job import JobPublic, QueueStatus, WorkerPublic
@@ -47,7 +48,7 @@ def model_runs(session: Session, job_id: uuid.UUID) -> list[ModelRun]:
 def public_jobs(session: Session, jobs: Iterable[Job]) -> list[JobPublic]:
     """`JobPublic`s with `queue_position` filled in for the queued ones, and `run_now`."""
     jobs = list(jobs)
-    places = queue.positions(session) if any(j.state is JobState.QUEUED for j in jobs) else {}
+    places = positions(session) if any(j.state is JobState.QUEUED for j in jobs) else {}
     return [
         JobPublic.model_validate(j).model_copy(
             update={

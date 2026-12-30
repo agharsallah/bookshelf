@@ -1,4 +1,5 @@
-"""HUMAN layer, attention: seconds spent per minute on each surface (see `services/activity.py`)."""
+"""HUMAN layer, attention: seconds spent per minute on each surface (see
+`study/application/activity.py`)."""
 
 import uuid
 from datetime import datetime

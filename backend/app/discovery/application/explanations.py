@@ -29,8 +29,8 @@ from app.discovery.domain.vocabulary import ExplanationKind
 from app.discovery.infrastructure.fulltext import FullTextReader
 from app.distillation.application.job_requests import enqueue_or_live
 from app.distillation.application.model_runner import ModelRunner, OutputError
-from app.jobs.queue import JobSpec
 from app.jobs.registry import PermanentJobError
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.models import DiscoveryExplanation, DiscoveryPaper, Job
 from app.models._columns import utcnow

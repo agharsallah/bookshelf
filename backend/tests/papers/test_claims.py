@@ -18,7 +18,7 @@ from app.distillation.domain.vocabulary import ArtifactType
 from app.distillation.infrastructure.skills import load_catalogue
 from app.graph.domain.vocabulary import EdgeStatus, EntityKind, Relation
 from app.jobs import queue
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.library.domain.vocabulary import DocumentStatus
 from app.models import Artifact, Claim, Document, Edge, Job

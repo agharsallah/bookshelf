@@ -14,8 +14,8 @@ from app.distillation.application.execution import execute_skill_job
 from app.distillation.application.model_runner import FakeRunner
 from app.distillation.domain.vocabulary import ArtifactType, Origin
 from app.jobs import queue
-from app.jobs.queue import JobSpec
 from app.jobs.registry import JobContext
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.jobs.worker import Worker
 from app.library.domain.vocabulary import DocumentStatus

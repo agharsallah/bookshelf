@@ -17,7 +17,7 @@ from app.graph.application.neighborhood import neighborhood
 from app.graph.application.refs import Ref
 from app.graph.domain.vocabulary import ConceptKind, EntityKind, Relation
 from app.jobs import queue
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.library.application.documents import delete_document
 from app.library.domain.vocabulary import DocumentStatus

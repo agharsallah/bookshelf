@@ -18,8 +18,8 @@ from app.db.sql import contains_pattern
 from app.distillation.application.job_requests import enqueue_or_live
 from app.distillation.domain.hashing import input_hash
 from app.distillation.domain.vocabulary import Review
-from app.jobs.queue import JobSpec
 from app.jobs.queue_controls import forget_document
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.library.application import catalogue
 from app.library.application.blurbs import blurbs

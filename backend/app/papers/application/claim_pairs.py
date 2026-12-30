@@ -41,8 +41,8 @@ from app.graph.application.edges import EdgeDraft, find_edge
 from app.graph.application.evidence import clip
 from app.graph.application.refs import Ref
 from app.graph.domain.vocabulary import EdgeStatus, EntityKind, Relation
-from app.jobs.queue import JobSpec
 from app.jobs.registry import HandlerResult, PermanentJobError
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.models import Claim, Document, Edge, Job, Node, node_ref
 

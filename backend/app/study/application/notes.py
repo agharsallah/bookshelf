@@ -22,7 +22,7 @@ from sqlmodel import Session, col, select
 from app.db.sql import anchor_under
 from app.distillation.application.job_requests import enqueue_or_live
 from app.distillation.domain.vocabulary import ArtifactType
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.models import Artifact, Document, Job, Node, Note
 from app.shared.errors import ConflictError, InvalidInputError, NotFoundError

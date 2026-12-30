@@ -30,8 +30,8 @@ from app.distillation.domain.hashing import input_hash
 from app.graph.application import apply, diagram_seeds, mentions
 from app.graph.application.bridges import run_bridges
 from app.graph.application.dedup import DenseEmbedder, run_dedup
-from app.jobs.queue import JobSpec
 from app.jobs.registry import HandlerResult, PermanentJobError
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.models import Document, Job
 from app.papers.application import cites

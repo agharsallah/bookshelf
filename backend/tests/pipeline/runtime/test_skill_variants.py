@@ -14,8 +14,8 @@ from app.distillation.domain.skill import ParamError, Skill
 from app.distillation.domain.vocabulary import ArtifactType, Origin, Review
 from app.distillation.infrastructure.skills import load_catalogue
 from app.jobs import queue
-from app.jobs.queue import JobSpec
 from app.jobs.registry import PermanentJobError
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.models import Artifact, Document
 from tests.pipeline.runtime.conftest import (

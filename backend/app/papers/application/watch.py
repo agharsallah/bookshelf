@@ -19,7 +19,7 @@ from sqlmodel import Session, col, select
 
 from app.db.session import release
 from app.distillation.application.job_requests import enqueue_or_live
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.models import Job
 from app.papers.application import candidate_store

@@ -5,7 +5,7 @@ Each module exports a `SELECTORS` dict; this package merges them, and
 registry
 on first
 use (lazily: these modules build on its `Context` and `Selection`). A new paper skill adds a
-module here and one line below; nothing in `app/pipeline` changes.
+module here and one line below; nothing in `app/distillation` changes.
 
     common.py   shared pieces: paper meta, the abstract, unit outline, unit distillations
     core.py     paper_unit_blocks · paper_distillations · paper_explainer

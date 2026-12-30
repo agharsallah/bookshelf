@@ -11,8 +11,8 @@ from app.distillation.domain.vocabulary import Review
 from app.graph.domain.vocabulary import EdgeStatus
 from app.jobs import queue
 from app.jobs.handlers import skills as skill_handler
-from app.jobs.queue import JobSpec
 from app.jobs.registry import JobContext
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.library.domain.vocabulary import DocumentStatus
 from app.models import Concept, Document, Edge, Job

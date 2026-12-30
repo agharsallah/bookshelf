@@ -10,7 +10,7 @@ from sqlalchemy import event
 from sqlmodel import Session, select
 
 from app.db.session import engine
-from app.discovery.application import pool, rank, runs
+from app.discovery.application import paper_vectors, pool, rank, runs
 from app.discovery.domain.interests import DEFAULT_INTERESTS
 from app.discovery.domain.vocabulary import (
     DiscoveryFeedbackKind,
@@ -339,7 +339,7 @@ def test_a_paper_merged_away_while_embedding_does_not_stop_the_run(session):
 
 def test_papers_over_the_embedding_limit_wait_and_are_counted(session, embedder, monkeypatch):
     """Not compared yet is not "outside your topics": it must not become the wildcard."""
-    monkeypatch.setattr(pool, "MAX_EMBEDDED", 1)
+    monkeypatch.setattr(paper_vectors, "MAX_EMBEDDED", 1)
     noticed = new_paper(session, "Agent paper", upvotes=50)
     later = new_paper(session, "Quiet agent paper", upvotes=40)
     run = start(session, wildcard=True)

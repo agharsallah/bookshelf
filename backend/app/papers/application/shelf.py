@@ -50,7 +50,9 @@ def latest_ratings(
     query = select(PaperRating).order_by(
         col(PaperRating.document_id),
         col(PaperRating.created_at).desc(),
-        col(PaperRating.id).desc(),  # the same tie-break as the shelf (services.papers)
+        col(
+            PaperRating.id
+        ).desc(),  # the same tie-break as the shelf (papers.application.paper_shelf)
     )
     if document_ids is not None:
         query = query.where(col(PaperRating.document_id).in_(list(document_ids)))

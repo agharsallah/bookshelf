@@ -35,7 +35,7 @@ from app.builds.infrastructure.agents import AgentPackage, load_agent
 from app.builds.infrastructure.github import GitHub, web_url
 from app.core.config import get_settings
 from app.distillation.domain.vocabulary import Origin
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.models import Build, Document
 from app.schemas.builds import (
@@ -90,7 +90,8 @@ def list_builds(session: Session, document_id: uuid.UUID) -> list[Build]:
 
 def _queue(session: Session, build: Build, kind: JobKind, payload: dict[str, Any]) -> uuid.UUID:
     """Queue `kind` for `build`, committing the build with it."""
-    # Imported here: `services.jobs` sits in an import cycle (audio ↔ documents) that only
+    # Imported here: `distillation.application.job_requests` sits in an import cycle (audio ↔
+    # documents) that only
     # resolves when something else loaded it first, and the job runners import this module.
     from app.distillation.application.job_requests import enqueue_or_live
 

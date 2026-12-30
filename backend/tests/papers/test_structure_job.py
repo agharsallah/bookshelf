@@ -12,8 +12,8 @@ from app.distillation.application import orchestrator
 from app.jobs import queue
 from app.jobs.handlers.paper_structure import run_paper_structure
 from app.jobs.handlers.parse import run_parse
-from app.jobs.queue import JobSpec
 from app.jobs.registry import get_handler
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.library.domain.vocabulary import DocumentKind, DocumentStatus, Genre
 from app.models import Document, Job, Node, PaperMeta, PaperReference

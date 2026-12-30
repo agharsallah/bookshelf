@@ -24,8 +24,8 @@ from app.discovery.domain.vocabulary import DiscoveryStage
 from app.discovery.infrastructure import newsfeeds, newssearch
 from app.distillation.application.job_requests import enqueue_or_live
 from app.distillation.application.model_runner import ModelRunner, OutputError
-from app.jobs.queue import JobSpec
 from app.jobs.registry import PermanentJobError
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.models import DiscoveryRun, Job
 from app.shared.errors import InvalidInputError

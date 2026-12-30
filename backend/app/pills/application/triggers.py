@@ -18,7 +18,7 @@ import uuid
 from sqlmodel import Session, col, select
 
 from app.jobs import queue
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.models import Artifact, Document, Job
 from app.models.document import not_archived

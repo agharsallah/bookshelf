@@ -6,7 +6,7 @@ from sqlmodel import Session, select
 
 from app.jobs.handlers import paper_shelf  # noqa: F401  (registers recommend_next)
 from app.jobs.handlers.paper_external import run_paper_candidates
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.models import Job, PaperReference, ReadingCandidate
 from app.papers.application import candidate_store

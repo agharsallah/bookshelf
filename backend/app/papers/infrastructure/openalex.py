@@ -1,6 +1,7 @@
 """A small typed OpenAlex client (docs/PAPERS.md §5, P7: fetched on demand, never crawled).
 
-The `httpx.Client` is injected (production: `services.fetch.make_client()`, so the SSRF
+The `httpx.Client` is injected (production: `library.infrastructure.fetch.make_client()`, so the
+SSRF
 guard and limits apply; tests: an `httpx.MockTransport`), and so is `sleep`, so a 429
 test never waits.
 

@@ -3,7 +3,7 @@
 Nothing is composed when a book is added. Three entry points, all queueing `derive` jobs of
 make-pills, one per chapter (`anchor`), keyed `skill:make-pills:<style>` so the queue
 dedupes a chapter already waiting; the run itself is skipped when an artifact for its exact
-`input_hash` exists (`pipeline.execution`):
+`input_hash` exists (`distillation.application.execution`):
 
 * `top_up(session, document_ids, unseen)`: a feed session whose unseen supply dropped under
   `LOW_WATER`, with the setting `pills.auto_generate` on, queues up to
@@ -31,7 +31,7 @@ from app.core.config import get_settings
 from app.distillation.domain.skill import ParamError, Skill
 from app.distillation.domain.vocabulary import ArtifactType, Tier
 from app.distillation.infrastructure.skills import load_catalogue
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.library.application.documents import get_document
 from app.models import Job, ModelRun
@@ -68,8 +68,9 @@ def _skill() -> Skill | None:
 
 
 def _spec(skill: Skill, document_id: uuid.UUID, anchor: str, style: str | None) -> JobSpec:
-    """A make-pills job keyed like the same run started by hand (`services.jobs.job_spec`),
-    so the queue dedupes the two. `ParamError` for a style the skill does not offer."""
+    """A make-pills job keyed like the same run started by hand
+    (`distillation.application.job_requests.job_spec`), so the queue dedupes the two. `ParamError`
+    for a style the skill does not offer."""
     params = skill.meta.resolve_params({"style": style} if style else None)
     return JobSpec(
         kind=JobKind.DERIVE,

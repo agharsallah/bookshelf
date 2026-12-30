@@ -3,7 +3,7 @@
 A paper is parsed like a book, with its IMRaD sections at chapter depth, each carrying
 `meta.role` (a `SectionRole`). The paper profile and the paper selectors ask the same
 questions of that tree — which sections are distilled, which one is the abstract — so they
-live here, over `pipeline.tree.Tree` only (no orchestrator, no selectors, no database).
+live here, over `library.domain.tree.Tree` only (no orchestrator, no selectors, no database).
 
 Not distilled:
 

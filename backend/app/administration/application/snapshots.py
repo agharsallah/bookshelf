@@ -30,8 +30,8 @@ from app.db import snapshot, sync
 from app.db.migrate import migrate
 from app.db.targets import DatabaseTarget, label, url_for
 from app.jobs import queue
-from app.jobs.queue import JobSpec
 from app.jobs.runners import Runners
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.models import Job
 from app.schemas.snapshots import SnapshotAction, SnapshotFile, SnapshotProgress, SnapshotStatus

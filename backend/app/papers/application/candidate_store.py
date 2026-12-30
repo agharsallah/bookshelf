@@ -19,8 +19,8 @@ from typing import Any
 from sqlmodel import Session, col, select
 
 from app.jobs import queue
-from app.jobs.queue import JobSpec
 from app.jobs.registry import get_handler
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.models import Job, ReadingCandidate
 from app.papers.application.candidates import Rebuild

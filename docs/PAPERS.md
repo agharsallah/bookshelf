@@ -323,7 +323,7 @@ As built (study and critique skills, `derive` jobs in `PAPER_DERIVES`, selectors
   re-embeds it (`profile.INDEXED_DERIVES` → `orchestrator.guide_approved`).
 
 As built (shelf-level skills, both utility skills run inline by their Python job, like
-`grade-recall`; handlers in `pipeline/handlers/paper_shelf.py`):
+`grade-recall`; handlers in `jobs/handlers/paper_shelf.py`):
 
 - **`recommend-next`** (`papers/recommend.py`, input `papers/selectors/shelf.py`): the
   `recommend_next` job reads `payload.candidate_ids` (queued by `candidate_store` after every
@@ -378,7 +378,7 @@ As built (shelf-level skills, both utility skills run inline by their Python job
   downloads to `library/papers/<slug>.pdf` and ingests with `genre = paper`.
 
 As built (claim tracker, `papers/claims.py · materialize.py · claim_points.py ·
-claim_pairs.py`, `services/paper_claims.py`, `api/routes/paper_claims.py`):
+claim_pairs.py`, `papers/application/claim_tracker.py`, `api/routes/paper_claims.py`):
 
 - **`extract-claims`** (distil, derive, last of `PAPER_DERIVES`; `paper_claims` selector =
   `paper_distillations` + preferred card). `claims[{key C1…, text, kind, strength, cites}]`.
@@ -438,10 +438,10 @@ As built (results, citation intents, linking and the citation graph):
   `cited_at` (else the entry's anchor) qualified `<doc>#<anchor>`, weight by intent (extends
   1.0 · contradicts 0.9 · uses 0.8 · compares 0.7 · background 0.4 · none 0.5), `meta
   {ordinal, intent}`. `cites.refresh(doc)` reconciles the paper and every paper citing it; run
-  by every graph refresh (`graph.pipeline.refresh_document`), after `paper_structure` and
+  by every graph refresh (`graph.application.pipeline.refresh_document`), after `paper_structure` and
   `paper_enrich`, and by the intents materializer. The atlas and neighbourhoods already draw
   document endpoints, so the edges show with relation `cites`.
-- **Compare** (`papers/compare.py`, `services/paper_compare.py`, `GET /papers/compare?ids=`,
+- **Compare** (`papers/compare.py`, `papers/application/comparison.py`, `GET /papers/compare?ids=`,
   ids or slugs, comma-separated or repeated, 1–20, non-paper 404): each paper's latest
   approved `results_table`; a name that is a concept's canonical or alias takes the concept's
   canonical (unless the concept is a *different* paper kind), else `normalize()` casefolding.
@@ -512,8 +512,8 @@ POST   /paper-sets/{id}/synthesis/{version}/review   {verdict: approve | reject}
 Paper artifacts (`paper_card`, `paper_explainer`, …) go through the existing `/artifacts`
 endpoints and review queue.
 
-As built (shelf routes, `api/routes/papers.py` → `services/papers.py` for the shelf and
-`services/paper_records.py` for meta / ratings / passes / references; wire shapes in
+As built (shelf routes, `api/routes/papers.py` → `papers/application/paper_shelf.py` for the shelf and
+`papers/application/records.py` for meta / ratings / passes / references; wire shapes in
 `schemas/paper_shelf.py`): `GET /papers` also takes `verdict=` and
 `sort=recent|title|year|stars|cited_by`; `pass=0` means no pass yet, `pass=n` the highest
 completed pass; `min_stars` and `verdict` read the latest rating; `year` is `paper_meta.year`,
@@ -522,7 +522,7 @@ row lists the preferred document-scope artifact per paper type and variant (late
 else latest non-rejected). `PATCH /meta` normalizes DOI / arXiv / OpenAlex ids. Routers with
 fixed `/papers/<word>` paths (candidates, compare…) are included before `papers`.
 
-As built (sets, `api/routes/paper_sets.py` → `services/paper_sets.py`, tag "paper sets"):
+As built (sets, `api/routes/paper_sets.py` → `papers/application/paper_sets.py`, tag "paper sets"):
 `POST /paper-sets` takes papers only (`422` otherwise), keeps order and drops duplicates;
 `GET /paper-sets` is a `Page`; `GET /paper-sets/{id}` returns `members` as shelf rows
 (`PaperSummary`) and a `synthesis` summary `{id, version, review, created_at}`;
@@ -592,7 +592,7 @@ backend/app/papers/
   detect.py  structure.py  refparse.py  citations.py  grobid.py     # parsing (deterministic)
   sections.py  headings.py  refblocks.py  outline.py  frontpage.py  # (parse-time outline strategy)
   works.py  openalex.py  http.py  shelf.py  enrich.py  candidates.py  candidate_store.py  # external
-  scoring.py  watch.py  fetch_pdf.py  add.py                       # (handlers: pipeline/handlers/paper_external.py)
+  scoring.py  watch.py  fetch_pdf.py  add.py                       # (handlers: jobs/handlers/paper_external.py)
   materialize.py  claim_pairs.py  compare.py  intents.py  cites.py # derived projections
   claims.py  claim_points.py                                       # claim gate + identity · Qdrant points
   citation_context.py  extraction_checks.py  graph_rules.py        # classify-citations input · gates · link/graph rules

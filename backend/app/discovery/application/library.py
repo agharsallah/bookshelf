@@ -19,7 +19,7 @@ from app.discovery.domain.interests import DEFAULT_INTERESTS
 from app.discovery.domain.schedule import next_run_at
 from app.discovery.domain.vocabulary import DiscoveryFeedbackKind, DiscoveryStage
 from app.distillation.application.job_requests import enqueue_or_live
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.models import (
     DiscoveryFeedback,

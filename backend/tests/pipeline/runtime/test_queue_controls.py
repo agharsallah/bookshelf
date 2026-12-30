@@ -11,9 +11,10 @@ from sqlmodel import Session
 from app.core.config import get_settings
 from app.distillation.application.model_runner import UsageLimitError
 from app.jobs import presence, queue, steering
-from app.jobs.queue import JobSpec
 from app.jobs.queue_controls import QueueControls, set_queue_controls
+from app.jobs.queue_listing import positions
 from app.jobs.registry import HandlerResult, JobContext
+from app.jobs.spec import JobSpec, retry_spec
 from app.jobs.vocabulary import JobKind, JobState
 from app.jobs.worker import Worker
 from app.models import Job
@@ -209,7 +210,7 @@ def test_a_job_run_now_goes_next_but_waits_for_a_slot_under_the_cap(session: Ses
     assert running is not None
 
     assert queue.run_now(session, urgent.id) is not None
-    assert queue.positions(session)[urgent.id] == 1
+    assert positions(session)[urgent.id] == 1
     assert queue.claim(session) is None  # the cap still holds
 
     queue.complete(session, running)
@@ -254,4 +255,4 @@ def test_a_retry_of_a_job_run_now_waits_its_turn(session: Session):
     queue.run_now(session, job.id)
     session.refresh(job)
 
-    assert queue.retry_spec(job).priority > steering.RUN_NOW_PRIORITY
+    assert retry_spec(job).priority > steering.RUN_NOW_PRIORITY

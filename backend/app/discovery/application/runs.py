@@ -15,8 +15,8 @@ from sqlmodel import Session, col, delete, select
 from app.discovery.application.profile import get_interests
 from app.discovery.domain.vocabulary import DiscoveryStage, DiscoveryTrigger
 from app.distillation.application.job_requests import enqueue_or_live
-from app.jobs.queue import JobSpec
 from app.jobs.registry import PermanentJobError
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.models import DiscoveryPick, DiscoveryRun, Job
 

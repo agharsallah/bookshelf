@@ -21,10 +21,17 @@ from itertools import batched
 from typing import Any
 
 from pydantic import ValidationError
-from sqlalchemy import ColumnElement, and_, bindparam, or_, update
+from sqlalchemy import ColumnElement, and_, or_
 from sqlmodel import Session, col, select
 
 from app.db.session import release
+from app.discovery.application.paper_vectors import (
+    Vector,
+    embed_missing,
+    paper_text,
+    save_columns,
+    vectors_of,
+)
 from app.discovery.application.views import latest_signals
 from app.discovery.domain.eligibility import Standing, Window
 from app.discovery.domain.focus import Focus, Gap, focuses
@@ -39,8 +46,6 @@ from app.papers.domain.works import TITLE_MATCH, title_key
 from app.retrieval.infrastructure.embedding import Embedder
 from app.schemas.discovery import PaperGrades
 
-MAX_EMBEDDED = 2000  # per run; about ten minutes of bge-small on a laptop CPU
-EMBED_BATCH = 32  # also the unit a retry resumes from
 MAX_ANCHORS = 50  # liked papers, and dismissed ones, a paper is compared with: the newest
 _ROWS = 1000
 
@@ -50,8 +55,6 @@ _FACTS = (
     "arxiv_id",
 )  # fmt: skip
 _IDENTITY = ("id", "arxiv_id", "doi", "openalex_id", "title", "title_key", "published_on")
-
-Vector = Sequence[float]
 
 
 @dataclass(frozen=True, slots=True)
@@ -192,93 +195,6 @@ def _similar_titles(
 # --- Embeddings ----------------------------------------------------------------------
 
 
-def embed_missing(
-    session: Session,
-    embedder: Embedder,
-    papers: Iterable[PaperFacts],
-    *,
-    report: Callable[[int, int], None] | None = None,
-) -> int:
-    """Embed and store the papers that have no vector of this model yet; returns how many are
-    left for the next run. Commits per batch, and holds no transaction while embedding.
-    `report(done, total)` is called before the first batch and after each."""
-    model = embedder.model_id
-    wanted = {p.id: p for p in papers}
-    known = select(DiscoveryPaper.id).where(
-        DiscoveryPaper.embedding_model == model, col(DiscoveryPaper.embedding).is_not(None)
-    )
-    before = len(wanted)
-    for paper_id in session.exec(known):
-        wanted.pop(paper_id, None)
-    done = before - len(wanted)  # embedded by an earlier run, or before a restart
-    ordered = sorted(
-        wanted.values(),
-        key=lambda p: (-_noticed(p), -p.published_on.toordinal(), str(p.id)),
-    )
-    # Texts of one length together: a batch is padded to its longest.
-    queue = sorted(ordered[:MAX_EMBEDDED], key=lambda p: (len(p.abstract or ""), str(p.id)))
-    total = done + len(queue)
-    release(session)
-    if report:
-        report(done, total)
-    for batch in batched(queue, EMBED_BATCH):
-        release(session)
-        vectors = embedder.dense([_text(p.title, p.abstract) for p in batch])
-        _store(
-            session,
-            {
-                p.id: {"embedding": v, "embedding_model": model, "topic_scores": {}}
-                for p, v in zip(batch, vectors, strict=True)
-            },
-        )
-        release(session)
-        done += len(batch)
-        if report:
-            report(done, total)
-    release(session)
-    return len(ordered) - len(queue)
-
-
-def _store(session: Session, changes: Mapping[uuid.UUID, dict[str, Any]]) -> None:
-    """Set these columns per paper. A row that is gone, merged into its duplicate, is skipped:
-    the ORM's own bulk update would fail the whole run for it."""
-    if not changes:
-        return
-    names = next(iter(changes.values()))
-    table = DiscoveryPaper.__table__  # type: ignore[attr-defined]
-    statement = (
-        update(table)
-        .where(table.c.id == bindparam("paper"))
-        .values({name: bindparam(f"new_{name}", type_=table.c[name].type) for name in names})
-    )
-    rows = [
-        {"paper": paper_id, **{f"new_{name}": value for name, value in values.items()}}
-        for paper_id, values in changes.items()
-    ]
-    session.connection().execute(statement, rows)
-
-
-def _noticed(paper: PaperFacts) -> int:
-    signals = paper.signals
-    return max(signals.citations or 0, signals.upvotes or 0, signals.stars or 0)
-
-
-def _text(title: str, abstract: str | None) -> str:
-    return f"{title}. {abstract or ''}".strip()
-
-
-def vectors_of(
-    session: Session, paper_ids: Iterable[uuid.UUID], model: str
-) -> dict[uuid.UUID, Vector]:
-    """The stored vectors of this model; papers without one are left out."""
-    query = select(DiscoveryPaper.id, DiscoveryPaper.embedding).where(
-        col(DiscoveryPaper.id).in_(list(paper_ids)),
-        DiscoveryPaper.embedding_model == model,
-        col(DiscoveryPaper.embedding).is_not(None),
-    )
-    return {paper_id: vector for paper_id, vector in session.exec(query) if vector}
-
-
 def compare(
     session: Session, papers: Sequence[PaperFacts], anchors: Anchors, model: str
 ) -> dict[uuid.UUID, Similarity]:
@@ -308,7 +224,7 @@ def compare(
                 liked=nearest(paper_id, vector, anchors.liked),
                 dismissed=nearest(paper_id, vector, anchors.dismissed),
             )
-        _store(session, changes)
+        save_columns(session, changes)
     return out
 
 
@@ -341,7 +257,7 @@ def assign_topics(
         matches = matching_topics(similar[paper.id]) if paper.id in similar else []
         if added := [t for t in matches if t in topics and t not in paper.topics]:
             changes[paper.id] = {"topics": [*paper.topics, *added]}
-    _store(session, changes)
+    save_columns(session, changes)
     release(session)
 
 
@@ -371,7 +287,7 @@ def load_anchors(
     embed_missing(session, embedder, rated)  # ends with the session released
 
     wanted = focuses(interests, gaps)
-    texts = [f.text for f in wanted] + [_text(p.title, p.abstract) for p in loved]
+    texts = [f.text for f in wanted] + [paper_text(p.title, p.abstract) for p in loved]
     embedded = embedder.dense(texts)
     count = len(wanted)
     vectors = vectors_of(session, [*liked, *dismissed], embedder.model_id)

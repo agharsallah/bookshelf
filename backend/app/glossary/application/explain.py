@@ -29,7 +29,7 @@ from app.glossary.domain import checks
 from app.glossary.domain.names import key
 from app.glossary.domain.paper_texts import PaperTexts
 from app.glossary.infrastructure import store
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.models import Job
 

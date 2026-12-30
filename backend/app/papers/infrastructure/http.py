@@ -1,6 +1,7 @@
 """The outbound HTTP seam for paper jobs (OpenAlex, open-access PDFs).
 
-Handlers call `http_client()`; production gets `services.fetch.make_client()` (SSRF guard on
+Handlers call `http_client()`; production gets `library.infrastructure.fetch.make_client()` (SSRF
+guard on
 every hop, timeouts, redirect cap), tests install a factory returning an `httpx.Client` over
 an `httpx.MockTransport` with `set_http_client_factory`, so no job ever touches the network.
 """

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from sqlmodel import Session, col, select
 
 from app.distillation.application.job_requests import enqueue_or_live
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.library.domain.vocabulary import NodeKind
 from app.models import Document, Job, Node, Recall, RecallGrade

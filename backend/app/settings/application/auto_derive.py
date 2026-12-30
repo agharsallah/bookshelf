@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from sqlmodel import Session
 
 from app.distillation.domain.skill import Skill
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.library.domain.vocabulary import Genre
 from app.settings.application.store import read, save
@@ -45,7 +45,7 @@ def eligible(catalogue: Mapping[str, Skill], group: str) -> dict[str, Skill]:
 
 def derive_spec(skill: Skill, document_id: object) -> JobSpec:
     """A whole-document `derive` job, keyed like the same run started by hand
-    (`services.jobs.job_spec`) so the queue dedupes the two."""
+    (`distillation.application.job_requests.job_spec`) so the queue dedupes the two."""
     params = skill.meta.resolve_params(None)
     variant = skill.meta.variant_of(params) if params else None
     return JobSpec(

@@ -19,8 +19,8 @@ from app.builds.infrastructure.process import EVENTS_NAME, RunLock, read_lock, w
 from app.core.config import get_settings
 from app.jobs import queue
 from app.jobs.handlers import builds_run
-from app.jobs.queue import JobSpec
 from app.jobs.registry import JobContext, PermanentJobError
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.models import Build
 from tests.builds.runner import ndjson

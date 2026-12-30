@@ -4,7 +4,8 @@ from app.builds.domain.reading_list import FetchedText
 
 
 def fetch_readable(url: str) -> FetchedText:
-    """The default fetcher: `services.fetch` (guarded, bounded), then trafilatura's text."""
+    """The default fetcher: `library.infrastructure.fetch` (guarded, bounded), then trafilatura's
+    text."""
     # Imported lazily: trafilatura costs ~1 s at import time, paid only when a build seeds.
     import trafilatura
 

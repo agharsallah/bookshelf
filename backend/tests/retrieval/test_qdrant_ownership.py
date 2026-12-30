@@ -16,8 +16,8 @@ from sqlmodel import Session
 from app.core.config import get_settings
 from app.jobs import queue
 from app.jobs.embedded import EmbedRunner
-from app.jobs.queue import JobSpec
 from app.jobs.registry import HandlerResult
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.main import create_app
 from app.models import Job

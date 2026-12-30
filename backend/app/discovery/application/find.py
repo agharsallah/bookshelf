@@ -13,7 +13,7 @@ from collections.abc import Sequence
 from sqlalchemy import text
 from sqlmodel import Session, col, select
 
-from app.discovery.application.pool import vectors_of
+from app.discovery.application.paper_vectors import vectors_of
 from app.discovery.application.views import papers_public
 from app.discovery.domain.scoring import cosine
 from app.models import DiscoveryPaper

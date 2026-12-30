@@ -6,7 +6,7 @@
     passes          three-pass progress; PUT and DELETE are idempotent
     references      the bibliography with its shelf match and reading-candidate status
 
-Callers pass a document already resolved by `services.papers.get_paper`.
+Callers pass a document already resolved by `papers.application.paper_shelf.get_paper`.
 """
 
 import uuid

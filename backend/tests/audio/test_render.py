@@ -11,8 +11,8 @@ from app.audio.infrastructure.runner import FakeSpeechRunner, SpeechError
 from app.core.config import Settings
 from app.distillation.domain.vocabulary import ArtifactType
 from app.jobs import queue
-from app.jobs.queue import JobSpec
 from app.jobs.registry import PermanentJobError
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.models import Artifact, Document, Job
 from tests.api.factories import make_artifact

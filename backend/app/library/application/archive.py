@@ -14,7 +14,7 @@ from sqlmodel import Session, col, select
 
 from app.distillation.application.job_requests import enqueue_or_live
 from app.jobs import queue
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec, retry_spec
 from app.jobs.vocabulary import JobKind, JobState
 from app.library.application.documents import purge_job
 from app.models import Document, Job
@@ -66,7 +66,7 @@ def restore(session: Session, document: Document) -> list[Job]:
     ).all()
     queued: list[Job] = []
     for job in held:
-        again = queue.enqueue(session, queue.retry_spec(job))  # None: identical work queued
+        again = queue.enqueue(session, retry_spec(job))  # None: identical work queued
         job.result = {**(job.result or {}), REQUEUED_AS: str(again.id) if again else None}
         session.add(job)
         session.commit()

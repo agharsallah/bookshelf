@@ -136,24 +136,48 @@ Postgres only (JSONB, arrays, FTS, `SKIP LOCKED`). The schema lives in
 
 ## Layout
 
+The code is organised by the business, not by technical kind. Each context below has up to three
+layers, and dependencies point inward: `infrastructure` and `application` know the `domain`; the
+`domain` knows neither, nor any database, web framework or network
+(`tests/test_architecture.py` fails when that changes).
+
+| Layer | Holds | May use |
+|---|---|---|
+| `domain/` | the rules and the words of the business (`vocabulary.py`), as plain functions and values | the domain of other contexts, `shared`, the wire shapes in `schemas` |
+| `application/` | the use cases: load, decide through the domain, store | the domain, SQL sessions, ports |
+| `infrastructure/` | parsers, git, model CLIs, Qdrant, HTTP | the domain, and the port it implements |
+
+A context has only the layers it needs. SQLModel tables are shared in `models/` and used directly
+by the use cases: a repository class around each would only repeat the query.
+
 ```
 app/
-├── main.py              app factory, middleware, lifespan (embed runner, shutdown signals)
-├── core/                settings, OpenAPI docs, errors, logging, middleware, auth, lifecycle
-├── db/                  engine/session, migration runner
-├── models/              SQLModel tables (database shape)
-├── schemas/             Pydantic wire models (incl. the shared outline override shape)
-├── services/            documents, notes, ingest (+ SSRF-guarded fetch), library, media, jobs
-├── api/                 deps (session, settings, pagination), router, routes/ per resource
-├── jobs/                queue (jobs table), registry, worker CLI, in-API embed runner
-├── pipeline/            orchestrator, execution, selectors, gates, runner, skills, ceiling,
-│   ├── parse/           PDF / EPUB / HTML / Markdown parsers, anchors, override, tree upsert
-│   └── handlers/        parse, skills (generic), embed, export
-├── retrieval/           Qdrant client/collections, embedders, indexing, router, hybrid and
-│                        lexical search, relations, cited answers, suggest
-└── graph/               concept links → graph, dedup, merge, neighborhoods, curation, views
+├── library/             documents: ingest, parsing, outline, collections, covers, archive
+├── distillation/        skills, gates, the pipeline's stages, model runs, artifacts and review
+├── retrieval/           search, cited answers, indexing
+├── graph/               concepts, edges, echoes, neighbourhoods, the atlas
+├── study/               notes, recall, reviews, attention
+├── reading/             the reading edition and where you are in it
+├── papers/              paper profile, claims, sets, syntheses, candidates to read
+├── discovery/           the daily digest: sources, scoring, news, quizzes
+├── builds/              an agent builds a repository from a paper
+├── pills/               feeds of small cards
+├── audio/               scripts, voices, narration
+├── glossary/            words explained where you meet them
+├── stats/ reader_stats/ statistics of the pipeline, and of your reading
+├── settings/            what you can change in the app
+├── administration/      two databases, sync, snapshots
+│
+├── api/                 the web: routes per resource, dependencies, encoding. Nothing imports it
+├── jobs/                the queue, its workers, and one handler per kind of job
+├── models/ schemas/     tables, and what goes over the wire
+├── db/ core/ shared/ telemetry/   engine and migrations, settings and middleware, errors, run logs
+└── main.py              the app factory
 tests/                   pytest; real Postgres, in-memory Qdrant, fake embedder and runner
 ```
+
+To add a feature, start in the context whose words it uses: the rule in `domain/` with a test that
+needs no database, the use case in `application/`, then a route or a job handler that calls it.
 
 ## Configuration
 
@@ -189,7 +213,7 @@ Generate an API key: `python -c "import secrets; print(secrets.token_urlsafe(32)
 | Fail-fast config | `core/config.py` | production refuses to boot without a key or with wildcard hosts/origins |
 | Rate limiting | `core/ratelimit.py` | fixed window per key or IP; `429` + `Retry-After` (in-process) |
 | Body size cap | `core/middleware.py` | `413` above `MAX_REQUEST_BYTES` |
-| SSRF guard | `services/fetch.py` | URL ingest refuses hosts resolving to internal addresses, on every redirect hop |
+| SSRF guard | `library/infrastructure/fetch.py` | URL ingest refuses hosts resolving to internal addresses, on every redirect hop |
 | Uniform errors | `core/errors.py` | one envelope with `request_id` (also on unhandled 500s); no tracebacks on the wire |
 | Request correlation | `core/middleware.py` | `X-Request-ID` generated or validated, echoed, on every log line |
 | Idempotency | `artifacts_idempotency_idx` | one live artifact per `(type, input_hash, skill_version)` |

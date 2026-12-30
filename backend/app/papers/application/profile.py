@@ -47,7 +47,7 @@ from app.distillation.application.transitions import (
 from app.distillation.domain.stages import ELEMENT_KINDS, PRIORITY, element_job
 from app.distillation.domain.vocabulary import ArtifactType, Review
 from app.distillation.infrastructure.skills import load_catalogue
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.library.domain.tree import Tree
 from app.library.domain.vocabulary import DocumentStatus
@@ -69,7 +69,8 @@ DERIVE_PRIORITY = PRIORITY[JobKind.DISSECT_PAPER] + 5
 class Derive:
     """One by-product skill the approved card queues. `variant` is the skill's episode key
     for `params` (its meta.yaml `variant` filled in), so the job dedupes with the same run
-    queued by hand (`services.jobs.job_spec`: `skill:<name>:<variant>`). `when`, if set,
+    queued by hand (`distillation.application.job_requests.job_spec`: `skill:<name>:<variant>`).
+    `when`, if set,
     says whether this paper has what the skill needs (no formulas, no notation table)."""
 
     skill: str

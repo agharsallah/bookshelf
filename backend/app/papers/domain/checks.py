@@ -1,6 +1,7 @@
 """Cross-field hard gates of the paper skills: rules a JSON Schema cannot state.
 
-`pipeline.execution.output_problems` runs `CHECKS[skill.name](output, selection)` after the
+`distillation.application.execution.output_problems` runs `CHECKS[skill.name](output, selection)`
+after the
 schema and anchor gates pass (so shapes are guaranteed), in batch runs and interactive
 imports alike; a problem fails the output and is sent back on the retry, phrased for the
 model. Human edits keep D15's bypass (schema only). A new paper skill adds one entry.

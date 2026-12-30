@@ -35,8 +35,9 @@ from app.distillation.application.model_runner import (
 )
 from app.distillation.domain.vocabulary import Tier
 from app.jobs import queue
-from app.jobs.queue import RUNS, JobSpec
+from app.jobs.queue import RUNS
 from app.jobs.registry import PermanentJobError
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.models import Document, Job
 

@@ -1,4 +1,4 @@
-"""HUMAN layer: where you are in each chapter you have opened (see `services/reading.py`)."""
+"""HUMAN layer: where you are in each chapter you have opened (see `app/reading`)."""
 
 import uuid
 from datetime import datetime

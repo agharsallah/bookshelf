@@ -1,7 +1,7 @@
 """`paper_fetch`: put a reading candidate on the shelf (docs/PAPERS.md §5 "Add to shelf").
 
     candidate ─► fetch_pdf (arXiv, else the open-access URL) ─► library/papers/<slug>.pdf
-        ─► services.ingest.ingest_path(genre = paper) ─► parse job
+        ─► library.application.ingest.ingest_path(genre = paper) ─► parse job
         ─► paper_meta from the candidate (source = openalex) ─► candidate: ingested, document_id
 
 Content that is already on the shelf (same sha256) is not ingested twice: the candidate is

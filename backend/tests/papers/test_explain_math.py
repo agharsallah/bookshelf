@@ -19,7 +19,7 @@ from app.distillation.domain.selection import Selection, SelectorError
 from app.distillation.domain.vocabulary import ArtifactType, Review, Tier
 from app.graph.domain.vocabulary import ConceptKind
 from app.jobs import queue
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.models import Concept, Document
 from app.papers.domain.math_checks import (

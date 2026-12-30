@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from app.discovery.application import activity as activity_module
 from app.discovery.application import collect, pool, runs
 from app.discovery.application.activity import Activity
+from app.discovery.application.paper_vectors import embed_missing
 from app.discovery.application.proven import best_of
 from app.discovery.domain.focus import focuses
 from app.discovery.domain.interests import DEFAULT_INTERESTS, Topic
@@ -114,7 +115,7 @@ def test_a_paper_is_compared_with_a_topic_once(session, monkeypatch):
     embedder, model = FakeEmbedder(), FakeEmbedder().model_id
     papers = [facts(make_paper(session, f"Agents and memory {n}")) for n in range(3)]
     anchors = pool.load_anchors(session, embedder, DEFAULT_INTERESTS)
-    pool.embed_missing(session, embedder, papers)
+    embed_missing(session, embedder, papers)
     first = pool.compare(session, papers, anchors, model)
     session.commit()
 

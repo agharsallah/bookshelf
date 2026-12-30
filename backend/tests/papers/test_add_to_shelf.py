@@ -7,8 +7,8 @@ import pytest
 from sqlmodel import Session, select
 
 from app.jobs.handlers.paper_external import run_paper_fetch
-from app.jobs.queue import JobSpec
 from app.jobs.registry import PermanentJobError
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.library.domain.vocabulary import Genre
 from app.models import Document, Job, PaperMeta, ReadingCandidate

@@ -10,7 +10,7 @@ import uuid
 from sqlmodel import Session, col, func, select
 
 from app.distillation.application.job_requests import enqueue_or_live
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.models import Job, ReadingCandidate
 from app.papers.application.watch import watch_spec

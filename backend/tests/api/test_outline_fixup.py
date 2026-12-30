@@ -10,8 +10,8 @@ from sqlmodel import Session, select
 from app.distillation.application import orchestrator
 from app.jobs import queue
 from app.jobs.handlers import parse as parse_handler
-from app.jobs.queue import JobSpec
 from app.jobs.registry import JobContext
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.library.domain.vocabulary import DocumentKind, DocumentStatus
 from app.models import Document, Job

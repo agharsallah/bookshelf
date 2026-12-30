@@ -113,10 +113,10 @@ flowchart LR
   subgraph REPO["repo (local)"]
     LIB["library/*.pdf<br/>originals, git-lfs or ignored"]:::truth
     SKILLS["skills/*/<br/>SKILL.md · schema.json · meta.yaml"]:::infra
-    PY["backend/app/pipeline<br/>parsers · runner · gates"]:::infra
+    PY["backend/app/library · distillation<br/>parsers · runner · gates"]:::infra
   end
 
-  API["FastAPI<br/>routes · services · jobs"]:::infra
+  API["FastAPI<br/>routes · contexts · jobs"]:::infra
   WORKER["Job worker (Postgres queue)<br/>parse · describe-figure · summarize<br/>distil · brief · derive · embed · link"]:::infra
   CLI["Claude Code CLI (local)<br/>claude -p --model haiku|sonnet|opus<br/>or interactive /skill in a session"]:::infra
 
@@ -145,6 +145,12 @@ guardrails, error envelope, and a `books` resource — that resource becomes `do
 `frontend/` is Astro; it stays Astro with React islands (§12). The Qdrant key in `.env` is for
 the index in §10. Postgres is the Supabase project or a self-hosted server (a VM); schema
 changes go through `supabase/migrations/`.
+
+**The backend follows the business.** `backend/app/` has one package per context (library,
+distillation, retrieval, graph, study, papers, discovery, builds, pills, …), each split into
+`domain` (rules, free of databases and frameworks), `application` (use cases) and
+`infrastructure` (parsers, model CLIs, Qdrant, git). Dependencies point inward, which
+`backend/tests/test_architecture.py` checks. The map is in `backend/README.md` (Layout).
 
 **PDFs stay in the repo for now** (D13). `library/` holds the originals; ingest takes a path,
 not an upload. `documents.source_path` points at the file, `sha256` guards against duplicates.
@@ -1716,10 +1722,10 @@ narration forms cast first. **Pipeline** choices live on the server, in the one-
 `app_settings` table (`GET`/`PATCH /settings`): `auto_derive.book` and `.paper` list the
 study-material skills queued when a document is distilled (its brief, or a paper's card,
 approved). Books default to none; papers default to their `PAPER_DERIVES`, as before. Only
-whole-document, non-narrated `derive` skills are offered (`services/app_settings.eligible`).
+whole-document, non-narrated `derive` skills are offered (`settings/application/auto_derive.eligible`).
 `auto_approve` skips the human review of skill output: `off` (default, every artifact waits),
 `passing` (a `draft` that passed every soft gate is approved on arrival) or `all`
-(`needs_review` too; its `gates.flags` stay on the row). `pipeline/auto_approval.settle`
+(`needs_review` too; its `gates.flags` stay on the row). `distillation/application/auto_approval.settle`
 applies it right after a batch job or an interactive import stores the artifact, and
 propagates the approval through `orchestrator.on_review` like a human one. Artifacts already
 waiting are left alone. `pills.auto_generate` (default on) lets a pills feed running low queue
@@ -1727,7 +1733,7 @@ waiting are left alone. `pills.auto_generate` (default on) lets a pills feed run
 (default 4, 1–50) a day (docs/PILLS.md §5); `make-pills` is chapter-scope, so it is never an
 `auto_derive` choice.
 
-**Database** (`/database`, `app/db/targets.py`, `app/db/sync.py`, `services/database.py`).
+**Database** (`/database`, `app/db/targets.py`, `app/db/sync.py`, `administration/application/database.py`).
 Two databases can be configured: `BOOKSHELF_DATABASE_URL` (the main one: Supabase, or any Postgres server) and
 `BOOKSHELF_LOCAL_DATABASE_URL` (blank by default: only the main one is used; `scripts/dev-backend.sh`
 points it at a Podman Postgres 17, `scripts/pg-podman.sh`, started and stopped with the API). Settings shows both
@@ -1750,9 +1756,9 @@ copy. Either fails as a whole or not at all. It refuses when the schemas differ,
 databases are migrated first (`app.db.migrate`), except a Supabase one, which applies its own. `workers` and `_local_migrations` are
 not copied. Qdrant and the files on disk are shared, so they are not copied either.
 A sync, a switch, a snapshot and a restore hold one lock between them
-(`services/exclusive.py`), so only one runs at a time.
+(`administration/application/exclusive.py`), so only one runs at a time.
 
-**Snapshot** (`/database/snapshot`, `app/db/snapshot.py`, `services/snapshots.py`). To give
+**Snapshot** (`/database/snapshot`, `app/db/snapshot.py`, `administration/application/snapshots.py`). To give
 another install the same state, rows *and* files: `POST /database/snapshot` packs the
 database in use and `library/`, `.media/` and `.audio/` into one
 `.backups/snapshots/bookshelf-<stamp>.tar.gz` on a background thread (only the newest is kept).

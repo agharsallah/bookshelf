@@ -12,7 +12,7 @@ from sqlmodel import Session, select
 
 from app.db.session import get_engine
 from app.jobs import queue
-from app.jobs.queue import JobSpec
+from app.jobs.spec import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.models import Document
 from app.settings.application.index_layout import index_layout, set_index_layout
