@@ -12,7 +12,7 @@ from app.discovery.application.news import ask, request_of, run_refresh, write_n
 from app.discovery.application.runs import local_today
 from app.discovery.domain.interests import DEFAULT_INTERESTS
 from app.discovery.domain.news import Likeness, NewsItem, one_a_page, unknown_numbers, url_key
-from app.discovery.infrastructure import newsfeeds
+from app.discovery.infrastructure import newsfeeds, newssearch
 from app.jobs.registry import JobContext, PermanentJobError, get_handler
 from app.models import Job
 from app.models.enums import DiscoveryStage, JobKind
@@ -88,11 +88,13 @@ def client(**answers):
 
 # N1 the post, N2 Galaxy on HN, N3 bees, N4 the question, N5 Techmeme, N6 the blog
 GALAXY = {"headline": "Galaxy is offline", "text": "It was breached.", "item_ids": ["N2", "N5"]}
+TOPIC = DEFAULT_INTERESTS.topics[0].name
 
 
 def reply(stories=(GALAXY,), talked=(), read=None, headlines=()):
-    body = {"stories": list(stories), "talked_about": list(talked), "worth_reading": read}
-    return json.dumps(body | {"headlines": list(headlines)})
+    stories = [{"why": None} | s for s in stories]
+    body = {"stories": stories, "talked_about": list(talked), "worth_reading": read}
+    return json.dumps(body | {"headlines": list(headlines), "searches": ["agent memory"]})
 
 
 def news(session, *replies, **answers):
@@ -175,6 +177,50 @@ def test_a_source_that_fails_is_named_and_the_others_are_read():
     assert [i.source for i in items] == ["Simon Willison"]
 
 
+GOOGLE = f"""<rss><channel>
+<item><title>Agents get a memory - Example Daily</title><link>https://news.google.com/rss/a/1</link>
+<pubDate>{(NOW - timedelta(hours=3)).strftime("%a, %d %b %Y %H:%M:%S GMT")}</pubDate>
+<description>Agents get a memory Example Daily</description>
+<source url="https://www.daily.example">Example Daily</source></item>
+<item><title>We are the leader - Wire</title><link>https://news.google.com/rss/a/2</link>
+<pubDate>Mon, 28 Dec 2026 15:35:23 GMT</pubDate>
+<source url="https://www.prnewswire.com">Wire</source></item>
+<item><title>Ansible Galaxy down over 24 hours - Paper</title><link>https://news.google.com/3</link>
+<pubDate>Mon, 28 Dec 2026 15:35:23 GMT</pubDate>
+<source url="https://paper.example">Paper</source></item></channel></rss>"""
+
+
+def test_a_search_on_your_topics_adds_what_no_feed_had(session):
+    asked = []
+
+    def handle(request):
+        asked.append(request.url)
+        return feeds(**{"news.google": GOOGLE})(request)
+
+    runner = FakeRunner(reply([], headlines=["N1"]))
+    run = make_run(session, TODAY, digest=PAPERS)
+    http = httpx.Client(transport=httpx.MockTransport(handle))
+    run_refresh(session, run, client=http, runner=runner, now=NOW)
+
+    (found,) = [i for i in shown(runner.calls[0])["items"] if i["section"] == "Your topics"]
+    assert (found["title"], found["source"]) == ("Agents get a memory", "Example Daily")
+    (link,) = run.digest["news"]["sections"][0]["links"]
+    assert link["site"] == "daily.example" and link["url"].startswith("https://news.google.com/")
+    queries = [u.params["q"] for u in asked if u.host == "news.google.com"]
+    assert f'"{TOPIC}" when:2d' in queries and len(queries) == len(DEFAULT_INTERESTS.topics)
+
+    asked.clear()  # the next day looks for what this page asked for
+    tomorrow = make_run(session, TODAY + timedelta(days=1), digest=PAPERS)
+    run_refresh(session, tomorrow, client=http, runner=runner, now=NOW)
+    queries = [u.params["q"] for u in asked if u.host == "news.google.com"]
+    assert queries == ["agent memory when:2d"]
+
+
+def test_a_search_that_fails_is_named_once():
+    found, missing = newssearch.search(client(**{"news.google": None}), ["a", "b"], NOW)
+    assert found == [] and missing == ["Google News"]
+
+
 def test_what_an_item_may_be_used_for():
     items, _ = newsfeeds.collect(client(), NOW)
     uses = {i.title.split()[0]: i.uses[1:] for i in items}
@@ -235,6 +281,35 @@ def test_a_page_of_news(session):
     assert len(runner.calls) == 1
 
 
+def test_what_repeats_comes_first_and_then_the_best_of_the_rest(session):
+    alone = {"headline": "A test was hidden", "text": "A maker says so.", "item_ids": ["N1"]}
+    strangers = {"headline": "Bees and Galaxy", "text": "Both.", "item_ids": ["N2", "N3"]}
+    body, _ = news(session, reply([alone | {"why": "It touches agents."}, strangers, GALAXY]))
+    assert [s["headline"] for s in body["stories"]] == ["Galaxy is offline", "A test was hidden"]
+    assert [s["why"] for s in body["stories"]] == [None, "It touches agents."]
+
+
+def test_an_old_post_is_no_story_and_two_links_to_one_page_are_one_report(session):
+    page = "https://kafka.example/a"
+    linked = rss("Kafka is down", "").replace("https://a.example/1", page)
+    stories = [
+        {"headline": "Kafka is down", "text": "All of it.", "item_ids": ["N1", "N3"]},
+        {"headline": "Git repos", "text": "They are static.", "item_ids": ["N5"]},
+        {"headline": "Galaxy is offline", "text": "It was breached.", "item_ids": ["N2", "N4"]},
+    ]
+    body, runner = news(
+        session,
+        reply(stories),
+        algolia={"hits": [hit(1, "Kafka is down", page), HITS[1]]},
+        lobste=linked,
+        simonwillison=ATOM.replace("2026-12-28", "2026-12-10"),
+    )
+    ages = {i["id"]: i["days_old"] for i in shown(runner.calls[0])["items"]}
+    assert ages["N1"] == 0 and ages["N5"] == 18
+    assert "older than 3 days" in runner.calls[1]["prompt"]
+    assert [s["headline"] for s in body["stories"]] == ["Galaxy is offline", "Kafka is down"]
+
+
 BAD = [
     {**GALAXY, "item_ids": ["N2", "N3"]},  # nothing in common
     {**GALAXY, "item_ids": ["N2", "N99"]},  # not an item
@@ -250,17 +325,17 @@ def test_a_story_that_does_not_hold_is_sent_back_once_then_left_out(session, bad
     assert body["stories"] == [] and body["worth_reading"] is not None
 
 
-def test_the_first_three_stories_that_hold_are_shown_in_the_order_given(session):
-    names = ["Kafka", "Redis", "Postgres", "Docker"]
+def test_the_first_five_stories_that_hold_are_shown_in_the_order_given(session):
+    names = ["Kafka", "Redis", "Postgres", "Docker", "Consul", "Vault"]
     hits = [hit(n, f"{name} outage", points=n) for n, name in enumerate(names)]
-    ids = {n: [f"N{i}", f"N{i + 9}"] for i, n in enumerate(names, 1)}
+    ids = {n: [f"N{i}", f"N{i + 11}"] for i, n in enumerate(names, 1)}
     told = [{"headline": n, "text": "It is down.", "item_ids": ids[n]} for n in names]
     posts = [
         {"url": f"https://m.example/{n}", "content": f"{n} is down", "created_at": NOW.isoformat()}
         for n in names
     ]
     hits += [hit(n, f"Other {n}", f"https://a.example/{n}") for n in range(10, 15)]
-    listed = [f"N{n}" for n in range(1, 10)]  # more than one source may have
+    listed = [f"N{n}" for n in range(1, 12)]  # more than one source may have
     body, _ = news(
         session,
         reply(told, headlines=listed),
@@ -268,10 +343,10 @@ def test_the_first_three_stories_that_hold_are_shown_in_the_order_given(session)
         fosstodon=posts,
         techmeme=EMPTY,
     )
-    assert [s["headline"] for s in body["stories"]] == names[:3]
-    (rest,) = body["sections"]  # the fourth leads the headlines
+    assert [s["headline"] for s in body["stories"]] == names[:5]
+    (rest,) = body["sections"]  # the sixth leads the headlines
     assert [k["title"] for k in rest["links"]] == [
-        "Docker outage",
+        "Vault outage",
         "Other 10",
         "Other 11",
         "Other 12",

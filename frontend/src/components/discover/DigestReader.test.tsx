@@ -90,6 +90,7 @@ describe('the news', () => {
     expect(screen.queryByRole('article')).toBeNull();
     const page = within(screen.getByRole('region', { name: 'News highlights' }));
     expect(page.getByText('Seen on Hacker News and Techmeme')).toBeTruthy();
+    expect(page.getByText('For you: It touches your topic Agents.')).toBeTruthy();
     expect(page.getByRole('link', { name: 'Read on lava.example' }).getAttribute('href')).toBe('https://lava.example/a');
     expect(page.getByRole('link', { name: 'Publishing Git repos' })).toBeTruthy();
     expect(page.getByText(/TechCrunch could not be read/)).toBeTruthy();
@@ -115,7 +116,7 @@ describe('the news', () => {
   it('says so when no story was repeated', () => {
     history.replaceState(null, '', '/discover#news');
     show({}, { told: news({ stories: [], talked_about: [] }) });
-    expect(screen.getByText(/No story was seen in more than one place/)).toBeTruthy();
+    expect(screen.getByText(/No story stood out/)).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Talked about' })).toBeNull();
   });
 

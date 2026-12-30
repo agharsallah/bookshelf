@@ -21,7 +21,7 @@ from app.discovery.application.skillrun import Metered, discovery_skill, run_ski
 from app.discovery.domain.interests import Interests
 from app.discovery.domain.news import Shown
 from app.discovery.domain.newspage import NewsPage
-from app.discovery.infrastructure import newsfeeds
+from app.discovery.infrastructure import newsfeeds, newssearch
 from app.jobs.queue import JobSpec
 from app.jobs.registry import PermanentJobError
 from app.models import DiscoveryRun, Job
@@ -127,7 +127,12 @@ def _tell(
     release(session)  # no transaction stays open during the requests
     found, missing = newsfeeds.collect(client, now)
     seen = Shown((k["url"], k["title"]) for _, news in before for k in _links(news))
-    items = [i for i in found if not seen.has(i)]
+    fresh = [i for i in found if not seen.has(i)]
+    searched, silent = newssearch.search(client, _queries(before, interests), now)
+    known = Shown((i.url, i.title) for i in fresh)
+    # A search often finds what a feed gave: that is one source telling it, not two.
+    items = [*known.new(i for i in searched if not seen.has(i)), *fresh]
+    missing = list(dict.fromkeys([*missing, *silent]))
     if not items:
         return None
     page = NewsPage(items)
@@ -148,7 +153,13 @@ def _tell(
     body = page.build(output)
     if not any(body.values()):
         return None
-    return {**body, "missing": missing, "read_at": now.isoformat()}
+    return {**body, "searches": output["searches"], "missing": missing, "read_at": now.isoformat()}
+
+
+def _queries(before: list[tuple[date, dict[str, Any]]], interests: Interests) -> list[str]:
+    """What the last page asked to look for; until there is one, the names of the topics."""
+    last = max(before, key=lambda page: page[0], default=None)
+    return (last[1].get("searches") if last else None) or [f'"{t.name}"' for t in interests.topics]
 
 
 def _shown_before(session: Session, today: date) -> list[tuple[date, dict[str, Any]]]:

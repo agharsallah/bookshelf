@@ -3,6 +3,7 @@
     {
       "headline": "A package registry is offline after a break-in",
       "text": "Example Registry, where teams download shared build scripts, has been down for over 24 hours. Its maintainers say an attacker got in through a flaw nobody knew about.",
+      "why": null,
       "item_ids": [
         "N1",
         "N3"
@@ -24,5 +25,9 @@
     "N2",
     "N3",
     "N4"
+  ],
+  "searches": [
+    "AI coding agents",
+    "software supply chain"
   ]
 }

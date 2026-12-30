@@ -183,10 +183,12 @@ export interface NewsLink {
   comments: number | null;
 }
 
-/** An event that several sources report. */
+/** An event of the day. */
 export interface NewsStory {
   headline: string;
   text: string;
+  /** What it means for a goal or topic of yours. */
+  why?: string | null;
   sources: string[];
   links: NewsLink[];
 }
@@ -197,7 +199,7 @@ export interface NewsEntry {
 }
 
 export interface DigestNews {
-  /** The most repeated first. */
+  /** What several sources tell, then the best of the rest. */
   stories: NewsStory[];
   talked_about: NewsEntry[];
   worth_reading: NewsEntry | null;

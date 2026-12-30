@@ -2,24 +2,26 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bookshelf.local/skills/write-news/schema.json",
   "title": "write-news output",
-  "description": "The news page of a digest. Ids are the input's; Python checks each item's use, that a story has two sources, and every number.",
+  "description": "The news page of a digest. Ids are the input's; Python checks each item's use, that a story's items belong together, and every number.",
   "type": "object",
   "required": [
     "stories",
     "talked_about",
     "worth_reading",
-    "headlines"
+    "headlines",
+    "searches"
   ],
   "additionalProperties": false,
   "properties": {
     "stories": {
       "type": "array",
-      "maxItems": 5,
+      "maxItems": 8,
       "items": {
         "type": "object",
         "required": [
           "headline",
           "text",
+          "why",
           "item_ids"
         ],
         "additionalProperties": false,
@@ -34,9 +36,16 @@
             "minLength": 1,
             "maxLength": 420
           },
+          "why": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
           "item_ids": {
             "type": "array",
-            "minItems": 2,
+            "minItems": 1,
             "maxItems": 10,
             "uniqueItems": true,
             "items": {
@@ -98,11 +107,20 @@
     },
     "headlines": {
       "type": "array",
-      "maxItems": 60,
+      "maxItems": 70,
       "uniqueItems": true,
       "items": {
         "type": "string",
         "pattern": "^N[0-9]+$"
+      }
+    },
+    "searches": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 80
       }
     }
   }

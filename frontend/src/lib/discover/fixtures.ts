@@ -80,6 +80,7 @@ export const news = (over: Partial<DigestNews> = {}): DigestNews => ({
       sources: ['Hacker News', 'Techmeme'],
       links: [newsLink(), newsLink({ source: 'Techmeme', site: 'lava.example', url: 'https://lava.example/a', discussion_url: null, points: null, comments: null })],
     },
+    { headline: 'A language gets proofs', text: 'It is for agents.', why: 'It touches your topic Agents.', sources: ['InfoQ'], links: [newsLink({ source: 'InfoQ', url: 'https://infoq.com/proofs', title: 'Proofs' })] },
   ],
   talked_about: [{ text: 'A post says reviews by agents are slow.', link: newsLink({ site: 'x.com', url: 'https://x.com/a/status/1', points: 828, comments: 1 }) }],
   worth_reading: { text: 'How to publish repositories.', link: newsLink({ source: 'Simon Willison', site: 'simonwillison.net', title: 'Publishing Git repos', url: 'https://simonwillison.net/git' }) },

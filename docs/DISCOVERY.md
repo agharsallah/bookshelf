@@ -170,7 +170,7 @@ backend/app/discovery/
                    views · library · proven · feedback · shelf (what the API calls)
                    explanations · cards · find (§11)
                    knowledge · connections · gaps · quiz · reports · refresh · met (§12) · news (§14)
-  infrastructure/  arxiv · huggingface · openalex · repository · fulltext · newsfeeds
+  infrastructure/  arxiv · huggingface · openalex · repository · fulltext · newsfeeds · newssearch
 backend/app/pipeline/handlers/discovery.py · app/jobs/discovery_schedule.py
 backend/app/api/routes/discovery.py · app/schemas/discovery.py · app/models/discovery.py
 skills/triage-papers · overview-paper · write-digest · tune-interests
@@ -254,18 +254,19 @@ The lists (best, find, saved) keep the card (`PaperCard`).
 ## 14. The news
 
 A digest has two parts, chosen at its top: **Papers** and **News**. The news holds its highlights (up to
-three stories **seen in several places**, up to two things people are talking about, one article to
+five top stories, up to two things people are talking about, one article to
 read), then a page of headlines per section. It is written at the end of `discovery_write` and kept in
 `digest.news`: `{stories, talked_about, worth_reading, sections: [{name, links}], missing, read_at}`.
 Older digests have none, and then show no parts.
 
 | Section | Sources (`SOURCES` in `infrastructure/newsfeeds.py`) |
 |---|---|
+| Your topics | Google News, searched for your topics (`infrastructure/newssearch.py`) |
 | Discussions | Hacker News' front page, Lobsters, the posts passed on most at fosstodon.org (Mastodon) |
-| Tech news | Techmeme, TechCrunch, Ars Technica, The Verge, The Register, The New Stack, LWN, Phoronix; for security BleepingComputer, The Hacker News, Krebs |
-| AI | The Decoder, Wired, MIT Technology Review, OpenAI, Google DeepMind, Google AI, Google Research, Microsoft Research, NVIDIA, Hugging Face, Latent Space, Interconnects, Ahead of AI, Import AI |
-| Engineering blogs | Netflix, Meta, Stripe, GitHub, Cloudflare, AWS (news and architecture), Microsoft, Shopify, Airbnb, Pinterest, Spotify, Slack, Discord, Dropbox, DoorDash, Grab, Zalando, Canva, Figma, Jane Street, Fly.io, Tailscale, PlanetScale, Honeycomb |
-| Programming | InfoQ, Simon Willison, Stack Overflow, Martin Fowler, Pragmatic Engineer, ByteByteGo, Marc Brooker, Julia Evans, Dan Luu, Kubernetes, Go, Rust |
+| Tech news | Techmeme, TechCrunch, Ars Technica, The Verge, The Register, The New Stack, LWN, Phoronix, SD Times; for security BleepingComputer, The Hacker News, Dark Reading, Krebs, Schneier |
+| AI | The Decoder, Wired, MIT Technology Review, OpenAI, Google DeepMind, Google AI, Google Research, Microsoft Research, Apple, Amazon Science, Berkeley, Mistral, Together AI, PyTorch, NVIDIA, Hugging Face, Latent Space, Interconnects, Ahead of AI, Import AI |
+| Engineering blogs | Netflix, Meta, Stripe, GitHub, Cloudflare, AWS (news and architecture), Microsoft, Shopify, Airbnb, Pinterest, Spotify, Slack, Discord, Dropbox, DoorDash, Grab, Zalando, Canva, Figma, Jane Street, Fly.io, Tailscale, PlanetScale, Honeycomb, Grafana, Sentry, Docker, Temporal, Redis, Supabase, Neon, Expedia, Wise, Trail of Bits |
+| Programming | InfoQ, Simon Willison, Stack Overflow, Martin Fowler, Pragmatic Engineer, ByteByteGo, Marc Brooker, Julia Evans, Dan Luu, Eugene Yan, Hamel Husain, CSS-Tricks, Planet PostgreSQL, Python, TypeScript, Kubernetes, Go, Rust |
 
 All are free and need no key. News is read 2 to 7 days back, blogs 21, because they post less often. The
 article to read comes from the last two sections. To follow another feed, add a line. Uber refuses the
@@ -273,11 +274,17 @@ request; LinkedIn, Anthropic and Google Developers have no working feed (checked
 money for each post read, LinkedIn has no search of public posts and Reddit closed its feeds in November
 2026, so their posts come in only when another source links to them.
 
-- **The model groups and chooses, Python counts.** `write-news` says which headlines tell one event. A story
-  stays when two sources have it and its headlines share a page or words that say something
-  (`domain/news.py`). Numbers must be in its own headlines. What fails is sent back once, then left out.
-- Stories keep the model's order, what matters most to someone who builds software first; the first three
-  that hold are shown, and a further one becomes a headline.
+- **The search** takes at most 10 results a phrase, of the last 2 days. The phrases come from the page of the
+  day before (`digest.news.searches`), where the skill puts each topic in the words of a headline; the first
+  time, they are the topics' names. Goals are never sent. Google names the publisher, who then is the source,
+  but gives a redirect for the address; what a feed already gave is found by its title and left out. Paid
+  press releases are dropped.
+- **The model groups and chooses, Python checks.** `write-news` says which headlines tell one event, judging by
+  titles and summaries. The items of a story must share a page or words that say something
+  (`domain/news.py`), and its numbers must be in them. What fails is sent back once, then left out.
+- **What repeats comes first** (two sources that link to different pages), then the best stories that one
+  source tells, each in the model's order. Five are shown, and a further one becomes a headline. An event whose items are all
+  over 3 days old (`STORY_DAYS`) is no story. `why` ties a story to a topic or goal.
 - A post is "talked about" from 100 points, any other link from 100 comments.
 - A section shows at most 10 headlines, 4 of one source, as their sources wrote them. Each source's best
   comes before the second of any.

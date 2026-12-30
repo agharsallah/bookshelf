@@ -207,4 +207,4 @@ def test_no_transaction_is_open_during_downloads_and_model_calls(session, run):
         session, run, FakeRunner(watch(GOOD)), FakeRunner(watch(digest(["P1", "P2"]))),
         watch(httpx.Response(404)),
     )  # fmt: skip
-    assert seen == [0] * (5 + len(SOURCES))
+    assert seen == [0] * (5 + len(SOURCES) + len(run.interests["topics"]))

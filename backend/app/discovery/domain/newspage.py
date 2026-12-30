@@ -10,7 +10,8 @@ from app.discovery.domain.news import (
     MAX_HEADLINES,
     MAX_STORIES,
     MAX_TALKED,
-    MIN_SOURCES,
+    REPEATED,
+    STORY_DAYS,
     Likeness,
     NewsItem,
     Use,
@@ -27,6 +28,11 @@ class NewsPage:
     def __init__(self, items: Sequence[NewsItem]) -> None:
         self._items = {f"N{n}": item for n, item in enumerate(items, 1)}
         self._likeness = Likeness(items)
+        self._newest = max(i.published_at for i in items)
+
+    def _age(self, item: NewsItem) -> int:
+        """In days, from the newest item."""
+        return (self._newest - item.published_at).days
 
     def shown(self) -> list[dict[str, Any]]:
         return [
@@ -37,6 +43,7 @@ class NewsPage:
                 "site": i.site,
                 "title": i.title,
                 "summary": i.summary,
+                "days_old": self._age(i),
                 "points": i.points,
                 "comments": i.comments,
                 "uses": i.uses,
@@ -51,12 +58,15 @@ class NewsPage:
             name = story["headline"]
             if unknown := [k for k in story["item_ids"] if k not in self._items]:
                 found.append(f"story '{name}': not in the input: {', '.join(unknown)}")
-            elif len(sources_of(self._told_by(story))) < MIN_SOURCES:
+            elif not self._told_by(story):
                 found.append(
-                    f"story '{name}': its items must tell the same event in at least "
-                    f"{MIN_SOURCES} different sources; leave it out otherwise"
+                    f"story '{name}': its items have nothing in common; keep those of one event"
                 )
-            text = f"{name} {story['text']}"
+            elif self._is_old(story):
+                found.append(
+                    f"story '{name}': all its items are older than {STORY_DAYS} days; leave it out"
+                )
+            text = _words_of(story)
             found += self._numbers(name, text, self._told_by(story))
         singles: list[tuple[Use, dict[str, Any]]] = [
             *(("talked_about", entry) for entry in output["talked_about"]),
@@ -80,8 +90,19 @@ class NewsPage:
         return [f"{where}: {', '.join(unknown)} is not in its items"] if unknown else []
 
     def _told_by(self, story: dict[str, Any]) -> list[NewsItem]:
-        given = dict.fromkeys(story["item_ids"])
-        return self._likeness.together([self._items[k] for k in given if k in self._items])
+        """The items of a story that tell one event; none when the model grouped strangers."""
+        ids = dict.fromkeys(story["item_ids"])
+        given = [self._items[k] for k in ids if k in self._items]
+        group = self._likeness.together(given)
+        return group if len(group) > 1 or len(ids) == 1 else []
+
+    def _is_old(self, story: dict[str, Any]) -> bool:
+        return all(self._age(i) > STORY_DAYS for i in self._told_by(story))
+
+    def _repeats(self, story: dict[str, Any]) -> bool:
+        """Several sources that link to one page pass on one report."""
+        items = self._told_by(story)
+        return min(len(sources_of(items)), len(one_a_page(items))) >= REPEATED
 
     def build(self, output: dict[str, Any]) -> dict[str, Any]:
         """What holds, in the order the model gave it; an item is shown in one place only."""
@@ -95,10 +116,11 @@ class NewsPage:
 
         stories: list[dict[str, Any]] = []
         first: list[NewsItem] = []  # headlines of the stories there was no room for
-        for story in output["stories"]:
+        # What repeats, then the best of the rest, each in the model's order.
+        ranked = sorted(output["stories"], key=lambda s: not self._repeats(s))
+        for story in ranked:
             items = fresh(self._told_by(story))
-            invented = unknown_numbers(f"{story['headline']} {story['text']}", items)
-            if len(sources_of(items)) < MIN_SOURCES or invented:
+            if not items or self._is_old(story) or unknown_numbers(_words_of(story), items):
                 continue
             if len(stories) == MAX_STORIES:
                 listed = [self._items.get(k) for k in output["headlines"]]
@@ -109,6 +131,7 @@ class NewsPage:
                 {
                     "headline": story["headline"],
                     "text": story["text"],
+                    "why": story["why"],
                     "sources": sources_of(items),
                     "links": [_link(i) for i in one_a_page(items)],
                 }
@@ -154,6 +177,10 @@ class NewsPage:
                 links.append(_link(item))
         order = list(dict.fromkeys(i.section for i in self._items.values()))
         return [{"name": name, "links": sections[name]} for name in order if name in sections]
+
+
+def _words_of(story: dict[str, Any]) -> str:
+    return f"{story['headline']} {story['text']} {story['why'] or ''}"
 
 
 def _link(item: NewsItem) -> dict[str, Any]:

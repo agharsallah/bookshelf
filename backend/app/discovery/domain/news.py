@@ -12,8 +12,9 @@ from urllib.parse import parse_qsl, unquote, urlencode, urlsplit
 
 Use = Literal["news", "talked_about", "worth_reading"]
 
-MIN_SOURCES = 2  # a story is news here once this many sources tell it
-MAX_STORIES = 3
+REPEATED = 2  # a story told by this many sources comes before the others
+MAX_STORIES = 5
+STORY_DAYS = 3  # blogs are read further back, and an old post is no event of today
 MAX_TALKED = 2
 MAX_HEADLINES = 10  # a section, so that it stays on one screen
 MAX_FROM_SOURCE = 4  # of them
@@ -54,10 +55,11 @@ class NewsItem:
     section: str = ""  # the part of the news its source belongs to
     readable: bool = False  # the feed publishes articles worth reading in full
     post: bool = False  # the source is a social network
+    home: str = ""  # the publisher's site, when `url` is a redirect
 
     @property
     def site(self) -> str:
-        return _host(self.url)
+        return self.home or _host(self.url)
 
     @property
     def is_post(self) -> bool:
@@ -100,9 +102,24 @@ class Shown:
 
     def __init__(self, links: Iterable[tuple[str, str]]) -> None:
         """`links` are addresses and titles."""
-        seen = list(links)
-        self._pages = {url_key(url) for url, _ in seen}
-        self._titles = [w for _, title in seen if len(w := words(title)) >= 3]
+        self._pages: set[str] = set()
+        self._titles: list[set[str]] = []
+        for url, title in links:
+            self._add(url, title)
+
+    def _add(self, url: str, title: str) -> None:
+        self._pages.add(url_key(url))
+        if len(found := words(title)) >= 3:  # fewer do not tell one article from another
+            self._titles.append(found)
+
+    def new(self, items: Iterable[NewsItem]) -> list[NewsItem]:
+        """Those not seen yet; each counts as seen for the ones after it."""
+        found: list[NewsItem] = []
+        for item in items:
+            if not self.has(item):
+                found.append(item)
+                self._add(item.url, item.title)
+        return found
 
     def has(self, item: NewsItem) -> bool:
         title = words(item.title)

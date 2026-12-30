@@ -10,7 +10,7 @@
 .news {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
+  grid-template-rows: auto auto 1fr;
   gap: var(--space-5) var(--space-6);
 }
 
@@ -27,7 +27,7 @@
   line-height: 1.1;
 }
 
-.main > h2,
+.lead > h2,
 .section h2 {
   font-size: clamp(var(--text-lg), 3vw, 2.25rem);
 }
@@ -80,6 +80,11 @@
   line-height: 1.45;
 }
 
+.why {
+  color: var(--accent);
+  font-size: var(--text-sm);
+}
+
 .seen {
   color: var(--ink);
   font-weight: 600;
@@ -93,7 +98,25 @@
   overflow-wrap: anywhere;
 }
 
+/* On a wide sheet the section's parts are laid out in the page's own grid. */
+.main {
+  display: contents;
+}
+
+.lead {
+  min-inline-size: 0;
+}
+
+.more {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  margin: 0;
+}
+
 .aside {
+  grid-row: 1;
+  grid-column: 2;
   display: grid;
   gap: var(--space-5);
   align-content: start;
@@ -128,6 +151,7 @@
   gap: var(--space-4) var(--space-6);
 }
 
+.stories li,
 .headlines li {
   align-content: start;
 }
@@ -159,5 +183,11 @@
   .news {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
+  }
+
+  .more,
+  .aside {
+    grid-row: auto;
+    grid-column: 1;
   }
 }

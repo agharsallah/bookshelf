@@ -213,6 +213,7 @@ class NewsStory(BaseModel):
 
     headline: str
     text: str
+    why: str | None = None  # what it means for a goal or topic; absent before write-news@3
     sources: list[str]
     links: list[NewsLink]
 
@@ -228,7 +229,7 @@ class NewsSection(BaseModel):
 
 
 class DigestNews(BaseModel):
-    stories: list[NewsStory]  # the most repeated first
+    stories: list[NewsStory]  # what several sources tell, then the best of the rest
     talked_about: list[NewsEntry]
     worth_reading: NewsEntry | None
     sections: list[NewsSection]  # the headlines that matter to you

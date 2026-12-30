@@ -15,7 +15,7 @@ is needed anywhere. Only headlines and the feeds' own summaries are read, never 
 
 import json
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
@@ -73,7 +73,7 @@ def collect(client: httpx.Client, now: datetime) -> tuple[list[NewsItem], list[s
             missing.append(source.name)
             continue
         since = now - timedelta(days=source.days)
-        recent = [i for i in found if since <= i.published_at]
+        recent = [i for i in found if since <= i.published_at <= now]  # some list events to come
         recent.sort(key=lambda i: i.published_at, reverse=True)
         items += [
             replace(i, section=source.section, readable=source.readable)
@@ -141,16 +141,22 @@ def _post(name: str, post: dict[str, Any]) -> NewsItem | None:
 
 def feed(url: str) -> Callable[[str, httpx.Client], list[NewsItem]]:
     def read(name: str, client: httpx.Client) -> list[NewsItem]:
-        try:
-            root = etree.fromstring(get(client, url, {}, name=name), _PARSER)
-        except (etree.XMLSyntaxError, ValueError):
-            root = None
-        if root is None or etree.QName(root).localname not in _FEEDS:  # a page instead, say
-            raise SourceError(f"{name} sent something that is not a feed.")
-        entries = list(root.iter("{*}item", "{*}entry"))
-        return [i for n in entries if (i := _entry(name, n))]
+        return [item for _, item in entries(name, client, url, {})]
 
     return read
+
+
+def entries(
+    name: str, client: httpx.Client, url: str, query: Mapping[str, str | int]
+) -> list[tuple[etree._Element, NewsItem]]:
+    """The entries of a feed that can be shown, each with its XML."""
+    try:
+        root = etree.fromstring(get(client, url, query, name=name), _PARSER)
+    except (etree.XMLSyntaxError, ValueError):
+        root = None
+    if root is None or etree.QName(root).localname not in _FEEDS:  # a page instead, say
+        raise SourceError(f"{name} sent something that is not a feed.")
+    return [(n, i) for n in root.iter("{*}item", "{*}entry") if (i := _entry(name, n))]
 
 
 def techmeme(name: str, client: httpx.Client) -> list[NewsItem]:
@@ -253,7 +259,10 @@ SOURCES = (
     Source("Phoronix", "Tech news", feed("https://www.phoronix.com/rss.php"), most=6),
     Source("BleepingComputer", "Tech news", feed("https://www.bleepingcomputer.com/feed/")),
     Source("The Hacker News", "Tech news", feed("https://feeds.feedburner.com/TheHackersNews")),
+    Source("Dark Reading", "Tech news", feed("https://www.darkreading.com/rss.xml"), most=6),
     Source("Krebs on Security", "Tech news", feed("https://krebsonsecurity.com/feed/"), days=7),
+    Source("Schneier on Security", "Tech news", feed("https://www.schneier.com/feed/atom/")),
+    Source("SD Times", "Tech news", feed("https://sdtimes.com/feed/")),
     Source("The Decoder", AI, feed("https://the-decoder.com/feed/")),
     Source("Wired", AI, feed("https://www.wired.com/feed/tag/ai/latest/rss")),
     Source("OpenAI", AI, feed("https://openai.com/news/rss.xml"), days=7),
@@ -269,6 +278,12 @@ SOURCES = (
     ),
     _blog("Google Research", AI, "https://research.google/blog/rss/"),
     _blog("Microsoft Research", AI, "https://www.microsoft.com/en-us/research/feed/"),
+    _blog("Apple Machine Learning", AI, "https://machinelearning.apple.com/rss.xml"),
+    _blog("Amazon Science", AI, "https://www.amazon.science/index.rss"),
+    _blog("Berkeley AI Research", AI, "https://bair.berkeley.edu/blog/feed.xml"),
+    _blog("Mistral", AI, "https://mistral.ai/rss.xml"),
+    _blog("Together AI", AI, "https://www.together.ai/blog/rss.xml"),
+    _blog("PyTorch", AI, "https://pytorch.org/feed/"),
     _blog("NVIDIA", AI, "https://developer.nvidia.com/blog/feed"),
     _blog("Interconnects", AI, "https://www.interconnects.ai/feed"),
     _blog("Ahead of AI", AI, "https://magazine.sebastianraschka.com/feed"),
@@ -298,6 +313,16 @@ SOURCES = (
     _blog("Tailscale", COMPANIES, "https://tailscale.com/blog/index.xml"),
     _blog("PlanetScale", COMPANIES, "https://planetscale.com/blog/feed.atom"),
     _blog("Honeycomb", COMPANIES, "https://www.honeycomb.io/rss/blog.xml"),
+    _blog("Grafana", COMPANIES, "https://grafana.com/blog/index.xml"),
+    _blog("Sentry", COMPANIES, "https://blog.sentry.io/feed.xml"),
+    _blog("Docker", COMPANIES, "https://www.docker.com/blog/feed/"),
+    _blog("Temporal", COMPANIES, "https://temporal.io/blog/feed.xml"),
+    _blog("Redis", COMPANIES, "https://redis.io/blog/feed/"),
+    _blog("Supabase", COMPANIES, "https://supabase.com/rss.xml"),
+    _blog("Neon", COMPANIES, "https://neon.com/blog/rss.xml"),
+    _blog("Expedia", COMPANIES, "https://medium.com/feed/expedia-group-tech"),
+    _blog("Wise", COMPANIES, "https://medium.com/feed/wise-engineering"),
+    _blog("Trail of Bits", COMPANIES, "https://blog.trailofbits.com/feed/"),
     Source("InfoQ", PROGRAMMING, feed("https://feed.infoq.com/"), days=3, readable=True),
     _blog("Simon Willison", PROGRAMMING, "https://simonwillison.net/atom/everything/"),
     _blog("Stack Overflow", PROGRAMMING, "https://stackoverflow.blog/feed/"),
@@ -307,6 +332,12 @@ SOURCES = (
     _blog("Marc Brooker", PROGRAMMING, "https://brooker.co.za/blog/rss.xml"),
     _blog("Julia Evans", PROGRAMMING, "https://jvns.ca/atom.xml"),
     _blog("Dan Luu", PROGRAMMING, "https://danluu.com/atom.xml"),
+    _blog("Eugene Yan", PROGRAMMING, "https://eugeneyan.com/rss/"),
+    _blog("Hamel Husain", PROGRAMMING, "https://hamel.dev/index.xml"),
+    _blog("CSS-Tricks", PROGRAMMING, "https://css-tricks.com/feed/"),
+    _blog("Planet PostgreSQL", PROGRAMMING, "https://planet.postgresql.org/rss20.xml"),
+    _blog("Python", PROGRAMMING, "https://blog.python.org/feeds/posts/default"),
+    _blog("TypeScript", PROGRAMMING, "https://devblogs.microsoft.com/typescript/feed/"),
     _blog("Kubernetes", PROGRAMMING, "https://kubernetes.io/feed.xml"),
     _blog("Go", PROGRAMMING, "https://go.dev/blog/feed.atom"),
     _blog("Rust", PROGRAMMING, "https://blog.rust-lang.org/feed.xml"),
