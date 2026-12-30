@@ -8,6 +8,7 @@ from sqlmodel import Session
 from app.distillation.application.selectors.registry import select_inputs
 from app.distillation.domain.vocabulary import ArtifactType, Origin, Review
 from app.library.application import catalogue
+from app.library.domain.library_card import usual_spelling
 from app.library.domain.vocabulary import NodeKind
 from app.models import Artifact, Document
 from tests.pipeline.runtime.conftest import add_document, add_nodes
@@ -92,6 +93,12 @@ def test_shelf_themes_prefer_approved_cards_and_merge_spellings(session: Session
         {"name": "Career", "documents": 1},
         {"name": "machine Learning", "documents": 1},
     ]
+
+
+def test_equally_common_spellings_always_give_the_same_one():
+    assert usual_spelling({"machine Learning": 1, "Machine learning": 1}) == "Machine learning"
+    assert usual_spelling({"Machine learning": 1, "machine Learning": 1}) == "Machine learning"
+    assert usual_spelling({"Machine learning": 1, "machine learning": 2}) == "machine learning"
 
 
 def test_a_card_shows_in_the_shelfs_spelling_and_says_when_it_is_a_draft(session: Session):

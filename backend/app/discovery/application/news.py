@@ -10,9 +10,8 @@ or alone when you ask.
 import logging
 import uuid
 from datetime import UTC, date, datetime, timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import httpx
 from sqlmodel import Session, col, select
 
 from app.db.session import release
@@ -30,6 +29,9 @@ from app.jobs.registry import PermanentJobError
 from app.jobs.vocabulary import JobKind
 from app.models import DiscoveryRun, Job
 from app.shared.errors import InvalidInputError
+
+if TYPE_CHECKING:
+    import httpx
 
 logger = logging.getLogger(__name__)
 
@@ -71,7 +73,7 @@ def run_refresh(
     session: Session,
     run: DiscoveryRun,
     *,
-    client: httpx.Client,
+    client: "httpx.Client",
     runner: ModelRunner,
     now: datetime | None = None,
 ) -> tuple[dict[str, Any], int | None]:
@@ -101,7 +103,7 @@ def write_news(
     today: date,
     interests: Interests,
     *,
-    client: httpx.Client,
+    client: "httpx.Client",
     runner: ModelRunner,
     now: datetime | None = None,
 ) -> dict[str, Any] | None:
@@ -119,7 +121,7 @@ def _tell(
     today: date,
     interests: Interests,
     *,
-    client: httpx.Client,
+    client: "httpx.Client",
     runner: ModelRunner,
     now: datetime | None,
 ) -> dict[str, Any] | None:

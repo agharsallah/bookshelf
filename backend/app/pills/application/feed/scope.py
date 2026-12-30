@@ -27,7 +27,7 @@ from app.library.domain.vocabulary import NodeKind
 from app.models import Concept, Document, Node, PaperSet, ReadingPosition
 from app.models.document import not_archived
 from app.models.pill import Pill
-from app.pills.application.feed.config import FeedConfig, FeedMode
+from app.pills.domain.feed_config import FeedConfig, FeedMode
 from app.pills.domain.read_state import ReadState, allowed_units
 from app.shared.errors import NotFoundError
 

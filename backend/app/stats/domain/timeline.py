@@ -148,8 +148,7 @@ def passes(
     by_job = calls_by_job(calls)
     out = []
     for index, group in enumerate(split_passes(jobs, gap)):
-        ids = {j.id for j in group}
-        group_calls = [c for c in calls if c.job_id in ids]
+        group_calls = [c for j in group for c in by_job.get(j.id, [])]
         started = min(j.started_at for j in group if j.started_at)
         finished = max(j.finished_at for j in group if j.finished_at)
         out.append(

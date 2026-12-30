@@ -11,16 +11,18 @@ beyond the first, and, for a review, how overdue it is (up to a month).
 import uuid
 from collections.abc import Collection, Sequence
 from datetime import datetime
+from typing import Any, NamedTuple
 
+from sqlalchemy import select as sa_select
 from sqlmodel import Session, col, select
 
 from app.models import ReviewItem
 from app.models.pill import Pill
 from app.pills.application.feed import history
-from app.pills.application.feed.config import FeedMode
 from app.pills.application.feed.rank import Bucket, Candidate
 from app.pills.application.feed.scope import Scope, pill_conditions
 from app.pills.domain.contract import is_active
+from app.pills.domain.feed_config import FeedMode
 from app.pills.domain.vocabulary import PillKind
 
 FRESH_BONUS = 0.5
@@ -29,19 +31,34 @@ OVERDUE_DAYS = 30
 REVIEW_MODES = frozenset({FeedMode.CONSOLIDATE, FeedMode.EXPLORE, FeedMode.REVIEW})
 
 
+class ScopePill(NamedTuple):
+    """What choosing a pill needs of it. A scope can hold the whole shelf's pills, and building
+    a `Pill` for each took longer than reading them."""
+
+    id: uuid.UUID
+    document_id: uuid.UUID
+    anchor: str
+    kind: PillKind
+    body: dict[str, Any]
+    concepts: list[str]
+    thread_key: str | None
+    thread_index: int | None
+    draft: bool
+
+
 def unit_of(anchor: str) -> str:
     """The unit a passage anchor sits in (`ch03/s01/p004` → `ch03`)."""
     return anchor.split("/", 1)[0]
 
 
-def _edge_key(row: Pill) -> frozenset[tuple[str, str]] | None:
+def _edge_key(row: ScopePill) -> frozenset[tuple[str, str]] | None:
     """A connection's two passages, whichever side the pill tells it from."""
     if row.kind is not PillKind.CONNECTION:
         return None
     return frozenset((s["document"]["id"], s["anchor"]) for s in row.body["sides"])
 
 
-def one_per_edge(rows: Sequence[Pill]) -> list[Pill]:
+def one_per_edge(rows: Sequence[ScopePill]) -> list[ScopePill]:
     """Each document holds its own view of a cross-document connection (its side first);
     a scope covering both documents keeps one of the two (the first, by id)."""
     kept: set[frozenset[tuple[str, str]]] = set()
@@ -56,13 +73,14 @@ def one_per_edge(rows: Sequence[Pill]) -> list[Pill]:
     return out
 
 
-def scope_pills(session: Session, scope: Scope) -> list[Pill]:
+def scope_pills(session: Session, scope: Scope) -> list[ScopePill]:
     """Live pills of the scope, in the units its mode allows (one per connection)."""
     if scope.mode is FeedMode.REVIEW or not scope.documents:
         return []
     allowed = {doc_id: scope.allowed(doc_id) for doc_id in scope.documents}
-    rows = session.exec(select(Pill).where(*pill_conditions(scope))).all()
-    rows = one_per_edge([r for r in rows if r.anchor in allowed[r.document_id]])
+    columns = [getattr(Pill, name) for name in ScopePill._fields]
+    found = session.execute(sa_select(*columns).where(*pill_conditions(scope)))
+    rows = one_per_edge([ScopePill(*r) for r in found if r.anchor in allowed[r.document_id]])
     if scope.mode is FeedMode.PREVIEW:
         rows = [r for r in rows if is_active(r.kind, r.body)]
     return rows
@@ -83,7 +101,7 @@ def due_reviews(
     return list(session.exec(query.order_by(col(ReviewItem.due))).all())
 
 
-def _bucket(scope: Scope, row: Pill) -> Bucket:
+def _bucket(scope: Scope, row: Pill | ScopePill) -> Bucket:
     if row.kind is PillKind.CONNECTION:
         return Bucket.CONNECTION
     state = scope.reading.get(row.document_id)
@@ -92,7 +110,7 @@ def _bucket(scope: Scope, row: Pill) -> Bucket:
     return Bucket.MAIN
 
 
-def _scope_match(scope: Scope, row: Pill, now: datetime) -> float:
+def _scope_match(scope: Scope, row: ScopePill, now: datetime) -> float:
     match = 1.0
     if scope.mode is FeedMode.CONSOLIDATE and scope.fresh(row.document_id, row.anchor, now):
         match += FRESH_BONUS

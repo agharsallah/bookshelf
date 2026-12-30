@@ -24,6 +24,7 @@ from app.core.middleware import MaxBodySizeMiddleware, RequestContextMiddleware
 from app.core.ratelimit import RateLimitMiddleware
 from app.core.security import API_KEY_HEADER
 from app.jobs.runners import Runners
+from app.retrieval.application.warm import start_warming
 from app.retrieval.infrastructure.client import close_client
 
 logger = logging.getLogger(__name__)
@@ -55,6 +56,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     runners = Runners(settings)
     app.state.runners = runners  # Settings → Database restarts them on a switch
     runners.start()
+    start_warming(settings)
     try:
         yield
     finally:

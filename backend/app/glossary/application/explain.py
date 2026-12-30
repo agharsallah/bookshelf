@@ -24,9 +24,10 @@ from app.discovery.application.skillrun import (
 from app.distillation.application.job_requests import enqueue_or_live
 from app.distillation.application.model_runner import ModelRunner, OutputError, RunnerError
 from app.distillation.domain.skill import Skill
-from app.glossary.application.texts import PaperTexts, all_texts, explanations
+from app.glossary.application.texts import all_texts, explanations
 from app.glossary.domain import checks
 from app.glossary.domain.names import key
+from app.glossary.domain.paper_texts import PaperTexts
 from app.glossary.infrastructure import store
 from app.jobs.queue import JobSpec
 from app.jobs.vocabulary import JobKind

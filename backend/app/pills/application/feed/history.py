@@ -14,6 +14,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import Integer, cast, func
 from sqlmodel import Session, col, select
 
+from app.db.sql import one_of
 from app.models._columns import utcnow
 from app.models.pill import Pill, PillEvent
 from app.pills.application.feed.rank import KindSignals
@@ -45,7 +46,7 @@ def per_pill(
         select(target, PillEvent.kind, func.count())
         .where(
             col(PillEvent.kind).in_([PillEventKind.SEEN, PillEventKind.CONFUSING]),
-            target.in_(list(pill_ids)),
+            one_of(target, pill_ids),
         )
         .group_by(target, col(PillEvent.kind))
     ).all()

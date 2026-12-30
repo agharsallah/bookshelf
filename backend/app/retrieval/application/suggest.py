@@ -14,7 +14,7 @@ from app.db.sql import contains_pattern, escape_like
 from app.library.domain.vocabulary import NodeKind
 from app.models import Concept, Document, Node
 from app.models.document import not_archived
-from app.retrieval.application.refs import document_ref
+from app.retrieval.infrastructure.document_refs import document_ref
 from app.schemas.search import SuggestItem
 
 

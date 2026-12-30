@@ -6,7 +6,7 @@ import pytest
 from app.distillation.domain.bodies import leaf_spans
 from app.distillation.domain.render_markdown import body_blocks, render_blocks
 from app.distillation.domain.vocabulary import ArtifactType
-from app.retrieval.application.points import INDEXED_TYPES, flatten_body
+from app.retrieval.domain.points import INDEXED_TYPES, flatten_body
 from tests.papers.test_paper_render import example
 
 STUDY = ["assess-paper", "review-paper", "make-notation", "make-journal-club"]

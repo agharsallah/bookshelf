@@ -28,21 +28,16 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Literal, Protocol
+from typing import Literal
 
 from app.builds.domain.events import BuildEvent, now_iso, parse_lines
+from app.builds.domain.process import Process
 from app.builds.infrastructure.git import Commit, Git, GitError
 
 logger = logging.getLogger(__name__)
 
 TICK_SECONDS = 5.0
 GRACE_SECONDS = 15.0
-
-
-class Process(Protocol):
-    @property
-    def pid(self) -> int: ...
-    def poll(self) -> int | None: ...
 
 
 @dataclass(frozen=True, slots=True)

@@ -83,7 +83,7 @@ def test_a_failed_download_leaves_no_sample_behind(tmp_path: Path):
     frank = voices.find(tmp_path, "frank")
     missing = client(lambda request: httpx.Response(404))
 
-    with pytest.raises(httpx.HTTPStatusError):
+    with pytest.raises(voices.SampleUnavailableError):
         voices.sample_path(tmp_path, frank, client=missing)
 
     assert list(tmp_path.iterdir()) == []

@@ -24,9 +24,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from itertools import pairwise
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import httpx
 from sqlmodel import Session, col, select
 
 from app.core.config import get_settings
@@ -44,6 +43,9 @@ from app.models import DiscoveryRun
 from app.papers.infrastructure.openalex import OpenAlex, OpenAlexError, OpenAlexRateLimitedError
 from app.papers.infrastructure.openalex import OpenAlexUnavailableError as OpenAlexUnavailable
 from app.shared.errors import AppError, UpstreamError
+
+if TYPE_CHECKING:
+    import httpx
 
 logger = logging.getLogger(__name__)
 
@@ -103,7 +105,7 @@ class Harvest:
 def run_collect(
     session: Session,
     run: DiscoveryRun,
-    client: httpx.Client,
+    client: "httpx.Client",
     *,
     sleep: Callable[[float], None] = time.sleep,
     clock: Callable[[], float] = time.monotonic,
@@ -213,7 +215,7 @@ def submissions_start(announced: date) -> date:
 
 
 def _collect_huggingface(
-    harvest: Harvest, client: httpx.Client, last: date | None, today: date
+    harvest: Harvest, client: "httpx.Client", last: date | None, today: date
 ) -> None:
     source = DiscoverySource.HUGGINGFACE
     days = BACKFILL_DAYS
@@ -232,7 +234,7 @@ def _collect_huggingface(
             harvest.take(source, "Trending papers", huggingface.trending(client))
 
 
-def _huggingface_day(client: httpx.Client, day: date, today: date) -> list[FoundPaper]:
+def _huggingface_day(client: "httpx.Client", day: date, today: date) -> list[FoundPaper]:
     try:
         return huggingface.daily(client, day)
     except SourceError as exc:

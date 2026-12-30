@@ -13,8 +13,8 @@ from app.db.sql import WORD_SHARE
 from app.discovery.domain.vocabulary import ReportProblem
 from app.distillation.domain.bodies import iter_objects
 from app.models import SavedAnswer
-from app.retrieval.application.refs import snippet
 from app.retrieval.domain.parts import block_text
+from app.retrieval.domain.snippets import snippet
 from app.schemas.saved_answer import SaveAnswerRequest
 from app.schemas.search import AnswerHit
 from app.shared.errors import InvalidInputError, NotFoundError

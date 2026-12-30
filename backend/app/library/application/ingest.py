@@ -6,9 +6,9 @@ Both paths end the same way: sha256 dedupe, a unique slug, one `documents` row a
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
 
-import httpx
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
@@ -25,6 +25,9 @@ from app.library.infrastructure.shared_files import send
 from app.models import Document, Job
 from app.shared.errors import ConflictError
 from app.shared.files import write_atomic
+
+if TYPE_CHECKING:
+    import httpx
 
 ARTICLES_SUBDIR = "articles"
 
@@ -71,7 +74,7 @@ def ingest_path(
 
 
 def ingest_url(
-    session: Session, library_dir: Path, client: httpx.Client, url: str, meta: IngestMetadata
+    session: Session, library_dir: Path, client: "httpx.Client", url: str, meta: IngestMetadata
 ) -> tuple[Document, Job]:
     """Fetch an article, keep the original HTML under `library/articles/` (D13), register it."""
     page = fetch.fetch_html(client, url)

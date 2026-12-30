@@ -12,8 +12,8 @@ from sqlmodel import Session
 from app.discovery.application.met import MetPaper, search_met
 from app.discovery.application.views import page_url
 from app.models import DiscoveryPaper
-from app.retrieval.application.refs import snippet
 from app.retrieval.domain.parts import block_text
+from app.retrieval.domain.snippets import snippet
 from app.retrieval.infrastructure.embedding import Embedder
 from app.schemas.search import ExplanationHit, PaperHit, PaperRef
 

@@ -19,8 +19,8 @@ import time
 import uuid
 from collections import OrderedDict
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
-from qdrant_client import QdrantClient
 from sqlmodel import Session, col, select
 
 from app.core.config import get_settings
@@ -28,11 +28,12 @@ from app.distillation.domain.render_markdown import body_blocks
 from app.distillation.domain.vocabulary import ArtifactType, Review
 from app.models import Artifact, Node
 from app.retrieval.application import digests, relations, resolve, saved_answers
-from app.retrieval.application.points import flatten_body, undistilled_documents
-from app.retrieval.application.refs import document_ref, load_refs, snippet
+from app.retrieval.application.points import undistilled_documents
 from app.retrieval.application.router import QueryRouter, Route
 from app.retrieval.domain.candidates import Candidate, scopes_of
+from app.retrieval.domain.points import flatten_body
 from app.retrieval.domain.query import is_lexical
+from app.retrieval.domain.snippets import snippet
 from app.retrieval.infrastructure import hybrid, lexical
 from app.retrieval.infrastructure.collections import (
     QdrantUnavailableError,
@@ -41,6 +42,7 @@ from app.retrieval.infrastructure.collections import (
     is_empty,
     open_client,
 )
+from app.retrieval.infrastructure.document_refs import document_ref, load_refs
 from app.retrieval.infrastructure.embedding import Embedder
 from app.schemas.search import (
     AnswerHit,
@@ -53,6 +55,9 @@ from app.schemas.search import (
     SearchRequest,
     SearchResponse,
 )
+
+if TYPE_CHECKING:
+    from qdrant_client import QdrantClient
 
 logger = logging.getLogger(__name__)
 
@@ -166,7 +171,7 @@ def _hit(candidate: Candidate, score: float) -> SearchHit:
 
 def _undistilled(
     session: Session,
-    client: QdrantClient,
+    client: "QdrantClient",
     vectors: hybrid.QueryVectors,
     filters: SearchFilters,
     *,
@@ -191,7 +196,7 @@ def _vector(
     route: Route,
     *,
     embedder: Embedder,
-    client: QdrantClient,
+    client: "QdrantClient",
 ) -> list[SearchGroup]:
     filters = _scoped(request.filters, route)
     ensure_ready(client, dense_dim=embedder.dense_dim)  # first search creates the layout
@@ -227,7 +232,7 @@ def _vector_search(
     route: Route,
     *,
     embedder: Embedder,
-    client: QdrantClient | None,
+    client: "QdrantClient | None",
 ) -> tuple[list[SearchGroup], IndexState]:
     """The vector tiers, degrading instead of failing: collections that vanished are
     recreated once (then the index is `empty`), and an unreachable Qdrant yields no groups
@@ -285,7 +290,7 @@ def run(
     *,
     router: QueryRouter,
     embedder: Embedder,
-    client: QdrantClient | None = None,
+    client: "QdrantClient | None" = None,
     route: Route | None = None,
 ) -> SearchOutcome:
     """Route `request` (unless `route` is given) and run the search its intent calls for."""

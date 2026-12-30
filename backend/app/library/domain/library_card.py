@@ -1,5 +1,6 @@
 """The library card as the shelf shows it, and when two themes are the same one."""
 
+from collections.abc import Mapping
 from typing import Any
 
 FACT_KEYS = ("publisher", "published", "edition", "isbn", "language", "series")
@@ -43,3 +44,8 @@ def card(body: dict[str, Any], *, draft: bool) -> dict[str, Any]:
         **{key: facts.get(key) for key in FACT_KEYS},
         "draft": draft,
     }
+
+
+def usual_spelling(uses: Mapping[str, int]) -> str:
+    """The spelling most documents have; between equals always the same one."""
+    return min(uses, key=lambda name: (-uses[name], name))

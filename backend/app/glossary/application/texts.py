@@ -6,11 +6,8 @@
   the concepts, glossary and maths words written for it.
 """
 
-import hashlib
-import json
 import uuid
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
 from typing import Any
 
 from sqlmodel import Session, col, or_, select
@@ -20,6 +17,7 @@ from app.distillation.application import artifacts
 from app.distillation.domain.bodies import iter_objects, plain_text
 from app.distillation.domain.vocabulary import ArtifactType, Review
 from app.glossary.domain.names import Finder
+from app.glossary.domain.paper_texts import PaperTexts
 from app.graph.application.names import live_concepts
 from app.library.application import catalogue
 from app.library.application.blurbs import blurbs
@@ -36,30 +34,6 @@ from app.models import (
 MAX_TEXT = 4000  # characters of one text; an abstract is 1,000 to 2,000
 OVERVIEW_PARTS = ("takeaway", "problem", "idea", "key_result", "limits", "for_whom")
 _WITH_DEFINITIONS = (ArtifactType.GLOSSARY, ArtifactType.MATH_EXPLAINER)
-
-
-@dataclass(frozen=True, slots=True)
-class PaperTexts:
-    title: str
-    texts: tuple[str, ...]
-    paper_id: uuid.UUID | None = None
-    document_id: uuid.UUID | None = None
-    # Terms its overview explains: name → explanation, however hard
-    terms: dict[str, str] = field(default_factory=dict)
-
-    @property
-    def id(self) -> uuid.UUID:
-        found = self.paper_id or self.document_id
-        assert found is not None  # noqa: S101  (one of the two is always given)
-        return found
-
-    @property
-    def body(self) -> str:
-        return "\n\n".join(self.texts)
-
-    @property
-    def hash(self) -> str:
-        return hashlib.sha256(json.dumps(self.texts).encode()).hexdigest()
 
 
 def _texts(values: Iterable[Any]) -> tuple[str, ...]:

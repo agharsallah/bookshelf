@@ -33,10 +33,11 @@ def run_embed(ctx: JobContext) -> HandlerResult:
     from app.retrieval.application import indexing
     from app.retrieval.infrastructure.client import get_client
     from app.retrieval.infrastructure.collections import ensure_ready
+    from app.retrieval.infrastructure.point_store import delete_document
 
     purge = (ctx.job.payload or {}).get(PURGE)
     if ctx.job.document_id is None and isinstance(purge, str):
-        indexing.delete_document(get_client(), purge)
+        delete_document(get_client(), purge)
         return HandlerResult(result={"purged": purge, "semantic": _semantic(ctx)})
     embedder = get_embedder()
     force = bool((ctx.job.payload or {}).get("force"))

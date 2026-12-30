@@ -28,7 +28,7 @@ from app.papers.domain.math_checks import (
     same_formula,
     symbol_atoms,
 )
-from app.retrieval.application.points import INDEXED_TYPES, flatten_body
+from app.retrieval.domain.points import INDEXED_TYPES, flatten_body
 from tests.papers.paper_fixtures import ATTENTION_LATEX, add_paper, store, without_elements
 from tests.papers.test_paper_skills import SKILLS_DIR, example, run, schema_problems, stored
 from tests.pipeline.runtime.conftest import span

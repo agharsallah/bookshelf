@@ -46,7 +46,7 @@ from sqlmodel import Session
 from app.builds.application import existing_repo, service, targets
 from app.builds.application.launch import branch_of, launch_spec, options_of, resolve_toolchains
 from app.builds.application.publish import SetupError, open_pull_request, prepare_repo
-from app.builds.application.references import Fetch, fetch_readable
+from app.builds.application.references import Fetch
 from app.builds.application.watch import (
     Confine,
     Limits,
@@ -77,6 +77,7 @@ from app.builds.infrastructure.process import (
     stderr_tail,
     write_lock,
 )
+from app.builds.infrastructure.readable_page import fetch_readable
 from app.core.config import Settings, get_settings
 from app.db.session import release
 from app.jobs.registry import HandlerResult, JobContext

@@ -11,7 +11,6 @@ transaction is released for the whole synthesis, which can take a long time.
 import logging
 from pathlib import Path
 
-import httpx
 from sqlmodel import Session
 
 from app.audio.application.sources import Source, SourceError, job_source
@@ -67,7 +66,7 @@ def narrate(
         )
     except ScriptError as exc:
         raise PermanentJobError(f"cannot narrate this script: {exc}") from exc
-    except httpx.HTTPError as exc:  # transient: the voice sample download; the queue retries
+    except voice_catalogue.SampleUnavailableError as exc:  # the queue retries
         raise SpeechError(f"could not fetch a voice sample: {exc}") from exc
 
     release(session)  # no transaction open through a long synthesis

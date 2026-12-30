@@ -14,7 +14,7 @@ import uuid
 from sqlmodel import Session, col, select
 
 from app.models import Claim
-from app.retrieval.application.points import PointSpec, content_hash
+from app.retrieval.domain.points import PointSpec, content_hash
 
 # BM25 `avg_len` of the collection, in words: a claim is one sentence.
 CLAIMS_AVG_LEN = 30.0

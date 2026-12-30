@@ -5,8 +5,8 @@ from pathlib import Path
 
 from sqlmodel import Session
 
-from app.builds.application.references import FetchedText
 from app.builds.application.runner import Deps, run_build
+from app.builds.domain.reading_list import FetchedText
 from app.builds.infrastructure.git import Git
 from app.builds.infrastructure.github import FakeGitHub
 from app.core.config import get_settings

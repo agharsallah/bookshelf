@@ -18,8 +18,8 @@ from app.library.application.documents import get_document
 from app.models.pill import Pill, PillSession
 from app.pills.application import events, feeds, generate, serialize, supply, triggers
 from app.pills.application.feed import scope, sessions, summary
-from app.pills.application.feed.config import FeedConfig, parse_config
 from app.pills.domain.contract import PillOut
+from app.pills.domain.feed_config import FeedConfig, parse_config
 from app.schemas.pills import (
     MAX_EVENTS,
     EventsRequest,

@@ -11,7 +11,7 @@ from app.jobs.vocabulary import JobKind, JobState
 from app.models import Document, Job, ModelRun, ReadingPosition
 from app.pills.application import generate
 from app.pills.application.feed import scope
-from app.pills.application.feed.config import FeedConfig, FeedSources
+from app.pills.domain.feed_config import FeedConfig, FeedSources
 from app.settings.application.auto_derive import GROUPS, eligible
 from app.settings.application.pills_settings import set_pills_settings
 from app.shared.errors import InvalidInputError, NotFoundError

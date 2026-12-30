@@ -55,7 +55,7 @@ from app.jobs.vocabulary import JobKind, JobState
 from app.library.domain.vocabulary import DocumentStatus, Genre
 from app.models import Artifact, Document, Job
 from app.pills.application import triggers as pill_triggers
-from app.retrieval.application.points import INDEXED_TYPES
+from app.retrieval.domain.points import INDEXED_TYPES
 
 logger = logging.getLogger(__name__)
 

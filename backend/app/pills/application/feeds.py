@@ -7,7 +7,7 @@ from sqlmodel import Session, col, select
 
 from app.models._columns import utcnow
 from app.models.pill import Feed
-from app.pills.application.feed.config import FeedConfig
+from app.pills.domain.feed_config import FeedConfig
 from app.shared.errors import NotFoundError
 
 

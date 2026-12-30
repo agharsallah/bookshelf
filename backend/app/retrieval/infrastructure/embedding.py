@@ -22,6 +22,7 @@ import re
 import threading
 from collections import Counter
 from collections.abc import Sequence
+from functools import lru_cache
 from typing import TYPE_CHECKING, Any, Protocol
 
 from app.core.config import get_settings
@@ -36,6 +37,10 @@ if TYPE_CHECKING:  # importing qdrant_client loads fastembed + onnxruntime (~1 s
 # grows with the number times the longest squared: 64 with one long listing among them took
 # 2.3 GB, 8 of like length take 0.5 GB with two jobs at a time, and are faster.
 DENSE_BATCH = 8
+# Pairs the reranker scores at once. It pads like the dense model: one full-length passage among
+# short ones made every one of them cost as much as the longest.
+RERANK_BATCH = 8
+QUERIES_KEPT = 64  # a search embeds its query for the library, then for your digests
 
 
 class Embedder(Protocol):
@@ -72,6 +77,11 @@ def _sparse_vector(embedding: Any) -> "models.SparseVector":
     )
 
 
+def by_length(texts: Sequence[str]) -> list[int]:
+    """The positions of `texts`, shortest text first."""
+    return sorted(range(len(texts)), key=lambda i: len(texts[i]))
+
+
 class FastEmbedEmbedder:
     """FastEmbed models, loaded on first use and shared by every caller in the process."""
 
@@ -90,6 +100,7 @@ class FastEmbedEmbedder:
         self._dense: TextEmbedding | None = None
         self._sparse: dict[float, SparseTextEmbedding] = {}
         self._reranker: TextCrossEncoder | None = None
+        self._query = lru_cache(maxsize=QUERIES_KEPT)(self._embed_query)
 
     @property
     def model_id(self) -> str:
@@ -128,13 +139,16 @@ class FastEmbedEmbedder:
     def dense(self, texts: Sequence[str]) -> list[list[float]]:
         """One vector per text, in the order given. Texts of like length are read together, so a
         long one does not pad the short ones."""
-        order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
+        order = by_length(texts)
         found = self._dense_model().embed([texts[i] for i in order], batch_size=DENSE_BATCH)
         vectors = {i: [float(x) for x in vec] for i, vec in zip(order, found, strict=True)}
         return [vectors[i] for i in range(len(texts))]
 
     def dense_query(self, text: str) -> list[float]:
-        return [float(x) for x in next(iter(self._dense_model().query_embed(text)))]
+        return list(self._query(text))
+
+    def _embed_query(self, text: str) -> tuple[float, ...]:
+        return tuple(float(x) for x in next(iter(self._dense_model().query_embed(text))))
 
     def sparse(self, texts: Sequence[str], *, avg_len: float) -> "list[models.SparseVector]":
         return [_sparse_vector(e) for e in self._sparse_model(avg_len).embed(list(texts))]
@@ -145,9 +159,22 @@ class FastEmbedEmbedder:
         return _sparse_vector(next(iter(model.query_embed(text))))
 
     def rerank(self, query: str, docs: Sequence[str]) -> list[float]:
+        """Passages of like length are scored together, so a long one does not pad the short
+        ones; the scores are the same in any batch."""
         if not docs:
             return []
-        return [float(s) for s in self._rerank_model().rerank(query, list(docs))]
+        order = by_length(docs)
+        found = self._rerank_model().rerank(
+            query, [docs[i] for i in order], batch_size=RERANK_BATCH
+        )
+        scores = {i: float(score) for i, score in zip(order, found, strict=True)}
+        return [scores[i] for i in range(len(docs))]
+
+    def warm(self) -> None:
+        """Load the three models a search uses, so the first search does not wait for them."""
+        self.dense_query("warm")
+        self.sparse_query("warm")
+        self.rerank("warm", ["warm"])
 
 
 # --- Test double -----------------------------------------------------------------------

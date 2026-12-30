@@ -5,8 +5,8 @@ from datetime import UTC, datetime
 
 from sqlmodel import Session
 
-from app.builds.application.references import MAX_CITED, FetchedText, snapshot, suggested_references
-from app.builds.domain.reading_list import reference_path, render_references_md
+from app.builds.application.references import MAX_CITED, snapshot, suggested_references
+from app.builds.domain.reading_list import FetchedText, reference_path, render_references_md
 from app.models import PaperReference
 from app.schemas.build_options import BuildReference
 from app.shared.errors import UpstreamError

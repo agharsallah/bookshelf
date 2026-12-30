@@ -20,19 +20,13 @@ from datetime import UTC, datetime
 
 from sqlmodel import Session, col, select
 
-from app.builds.domain.reading_list import Suggestion, dedupe, url_title
+from app.builds.domain.reading_list import FetchedText, Suggestion, dedupe, url_title
+from app.builds.infrastructure.readable_page import fetch_readable
 from app.models import Document, PaperMeta, PaperReference
 from app.schemas.build_options import BuildReference
 
 MAX_CITED = 10
 MAX_SNAPSHOT_CHARS = 200_000
-
-
-@dataclass(frozen=True, slots=True)
-class FetchedText:
-    url: str  # after redirects
-    title: str | None
-    text: str  # readable Markdown
 
 
 @dataclass(frozen=True, slots=True)
@@ -100,23 +94,6 @@ def suggested_references(session: Session, document: Document) -> list[Suggestio
 
 
 # --- snapshots ----------------------------------------------------------------------------
-
-
-def fetch_readable(url: str) -> FetchedText:
-    """The default fetcher: `services.fetch` (guarded, bounded), then trafilatura's text."""
-    # Imported lazily: trafilatura costs ~1 s at import time, paid only when a build seeds.
-    import trafilatura
-
-    from app.library.infrastructure.fetch import fetch_html, make_client, page_metadata
-
-    with make_client() as client:
-        page = fetch_html(client, url)
-    html = page.content.decode("utf-8", errors="replace")
-    text = trafilatura.extract(html, url=page.url, output_format="markdown",
-                               include_links=True, include_tables=True)  # fmt: skip
-    if not text:
-        raise ValueError("no readable text on the page")
-    return FetchedText(url=page.url, title=page_metadata(page.content, page.url).title, text=text)
 
 
 def snapshot(

@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from app.pills.application.feed.config import FeedMode
+from app.pills.domain.feed_config import FeedMode
 from app.reader_stats.domain.facts import FINISHED
 
 PREVIEW_UNITS = 2

@@ -23,7 +23,7 @@ from sqlalchemy import text
 from sqlmodel import Session
 
 from app.db.sql import escape_like
-from app.retrieval.application.refs import load_refs
+from app.retrieval.infrastructure.document_refs import load_refs
 from app.schemas.search import SearchFilters, SearchGroup, SearchHit
 
 HITS_PER_DOC = 5

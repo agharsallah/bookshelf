@@ -6,7 +6,7 @@ from typing import Any
 from app.core.config import get_settings
 from app.distillation.domain.bodies import leaf_spans
 from app.distillation.domain.render_markdown import body_blocks, render_blocks
-from app.retrieval.application.points import flatten_body
+from app.retrieval.domain.points import flatten_body
 
 
 def example(name: str) -> dict[str, Any]:

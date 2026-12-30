@@ -9,8 +9,6 @@ from app.models import Document
 from app.models.document import not_archived
 from app.schemas.search import DocumentRef
 
-SNIPPET_CHARS = 320
-
 
 def document_ref(document: Document) -> DocumentRef:
     return DocumentRef(
@@ -26,12 +24,3 @@ def load_refs(session: Session, ids: Iterable[uuid.UUID | str]) -> dict[str, Doc
         return {}
     rows = session.exec(select(Document).where(col(Document.id).in_(wanted), not_archived())).all()
     return {str(d.id): document_ref(d) for d in rows}
-
-
-def snippet(text: str, limit: int = SNIPPET_CHARS) -> str:
-    """The first `limit` characters, cut at a word boundary."""
-    text = " ".join(text.split())
-    if len(text) <= limit:
-        return text
-    cut = text[:limit].rsplit(" ", 1)[0]
-    return f"{cut}…"

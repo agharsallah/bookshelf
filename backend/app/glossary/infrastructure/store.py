@@ -8,9 +8,9 @@ from sqlalchemy import text
 from sqlalchemy.dialects.postgresql import insert
 from sqlmodel import Session, col, delete, select
 
-from app.glossary.application.texts import PaperTexts
 from app.glossary.domain.checks import names_of
 from app.glossary.domain.names import Finder, key, spellings
+from app.glossary.domain.paper_texts import PaperTexts
 from app.models import GlossaryReading, GlossaryTerm, GlossaryUse
 from app.models._columns import utcnow
 from app.shared.errors import NotFoundError

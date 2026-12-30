@@ -20,10 +20,10 @@ from app.models import Node
 from app.pills.application import generate
 from app.pills.application.feed import history
 from app.pills.application.feed.candidates import scope_pills
-from app.pills.application.feed.config import FeedMode
 from app.pills.application.feed.scope import Scope
 from app.pills.application.generatable import anchors_with, open_chapters
 from app.pills.application.serialize import document_ref
+from app.pills.domain.feed_config import FeedMode
 from app.schemas.pills import Generatable, Supply, SupplyDocument
 
 

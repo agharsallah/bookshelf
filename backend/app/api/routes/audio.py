@@ -9,7 +9,6 @@ narration queues itself; `{kind: narrate, artifact_id, voices}` voices a script 
 import re
 from typing import Annotated
 
-import httpx
 from fastapi import APIRouter, Query
 from fastapi import Path as PathParam
 from fastapi.responses import FileResponse
@@ -77,7 +76,7 @@ def voice_sample(
         raise NotFoundError(f"No voice called {voice_id!r}.")
     try:
         path = voice_catalogue.sample_path(settings.voices_dir, voice)
-    except httpx.HTTPError as exc:
+    except voice_catalogue.SampleUnavailableError as exc:
         raise UpstreamError(f"The voice sample could not be downloaded: {exc}") from exc
     return FileResponse(path, media_type="audio/wav", headers=AUDIO_HEADERS)
 

@@ -9,8 +9,8 @@ from app.models import Document
 from app.models.pill import Pill, PillSession
 from app.pills.application import events
 from app.pills.application.feed import sessions
-from app.pills.application.feed.config import FeedConfig
 from app.pills.domain.contract import PillOut
+from app.pills.domain.feed_config import FeedConfig
 from app.pills.domain.vocabulary import PillEventKind, PillKind
 from app.schemas.pills import EventIn
 from app.shared.errors import InvalidInputError

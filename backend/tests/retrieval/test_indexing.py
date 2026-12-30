@@ -12,7 +12,7 @@ from app.jobs.registry import JobContext
 from app.jobs.vocabulary import JobKind
 from app.models import Job
 from app.retrieval.application.indexing import index_document, rebuild_all
-from app.retrieval.application.points import NAMESPACE
+from app.retrieval.domain.points import NAMESPACE
 from app.retrieval.infrastructure.embedding import FakeEmbedder, set_embedder
 from tests.retrieval.conftest import Shelf
 
@@ -188,7 +188,7 @@ def test_purging_a_document_from_a_store_with_no_collections_yet_succeeds(
 ) -> None:
     # A document deleted before anything was ever embedded (a fresh embedded store) queues
     # a purge; it has nothing to drop and must not fail and retry forever.
-    from app.retrieval.application.indexing import delete_document
+    from app.retrieval.infrastructure.point_store import delete_document
 
     delete_document(qdrant, uuid.uuid4())
 

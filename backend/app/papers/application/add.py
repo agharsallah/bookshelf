@@ -12,8 +12,8 @@ import logging
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-import httpx
 from sqlmodel import Session
 
 from app.db.session import release
@@ -26,6 +26,9 @@ from app.papers.domain.vocabulary import CandidateStatus, PaperMetaSource
 from app.papers.infrastructure.fetch_pdf import fetch_pdf, pdf_is_taken
 from app.shared.errors import ConflictError
 
+if TYPE_CHECKING:
+    import httpx
+
 logger = logging.getLogger(__name__)
 
 
@@ -37,7 +40,7 @@ class Added:
 
 
 def add_to_shelf(
-    session: Session, candidate_id: uuid.UUID, client: httpx.Client, library_dir: Path
+    session: Session, candidate_id: uuid.UUID, client: "httpx.Client", library_dir: Path
 ) -> Added:
     """Download the candidate's PDF and ingest it as a paper; commits."""
     candidate = session.get(ReadingCandidate, candidate_id)

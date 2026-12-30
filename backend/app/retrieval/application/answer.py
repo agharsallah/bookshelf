@@ -18,10 +18,9 @@ searching, writing), `hits` (the `SearchResponse`), then `answer` or `error`.
 import copy
 import logging
 from collections.abc import Iterator, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel
-from qdrant_client import QdrantClient
 from sqlmodel import Session
 
 from app.core import lifecycle
@@ -46,6 +45,9 @@ from app.schemas.search import (
     SearchRequest,
     StatusEvent,
 )
+
+if TYPE_CHECKING:
+    from qdrant_client import QdrantClient
 
 logger = logging.getLogger(__name__)
 
@@ -152,7 +154,7 @@ def stream(
     router: QueryRouter,
     embedder: Embedder,
     runner: ModelRunner,
-    client: QdrantClient | None = None,
+    client: "QdrantClient | None" = None,
 ) -> Iterator[Event]:
     """Progress, hits, then the answer, as `(event, payload)` pairs. Never raises."""
     try:

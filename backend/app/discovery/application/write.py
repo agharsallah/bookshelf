@@ -15,9 +15,8 @@ import logging
 import re
 import time
 from collections.abc import Callable, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import httpx
 from sqlmodel import Session, col, select
 
 from app.db.session import release
@@ -42,6 +41,9 @@ from app.distillation.domain.skill import Skill
 from app.models import DiscoveryPaper, DiscoveryPick, DiscoveryRun
 from app.retrieval.infrastructure.embedding import Embedder
 
+if TYPE_CHECKING:
+    import httpx
+
 logger = logging.getLogger(__name__)
 
 OVERVIEW_SKILL = "overview-paper"
@@ -57,7 +59,7 @@ def run_write(
     session: Session,
     run: DiscoveryRun,
     *,
-    client: httpx.Client,
+    client: "httpx.Client",
     embedder: Embedder,
     overview_runner: ModelRunner,
     connect_runner: ModelRunner,

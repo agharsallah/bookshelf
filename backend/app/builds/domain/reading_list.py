@@ -83,3 +83,10 @@ def render_references_md(
             label = "snapshot" if ref.kind == "url" else "brief"
             lines.append(f"   - {label}: [{path}]({path.removeprefix('docs/')})")
     return "\n".join(lines).rstrip() + "\n"
+
+
+@dataclass(frozen=True, slots=True)
+class FetchedText:
+    url: str  # after redirects
+    title: str | None
+    text: str  # readable Markdown

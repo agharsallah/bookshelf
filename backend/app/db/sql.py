@@ -34,6 +34,13 @@ def anchor_under(column: Any, prefix: str) -> ColumnElement[bool]:
     return or_(column == prefix, column.like(f"{escape_like(prefix)}/%", escape="\\"))
 
 
+def one_of(column: Any, ids: Iterable[uuid.UUID]) -> ColumnElement[bool]:
+    """`column` is one of `ids`, sent as one array: `in_()` binds a parameter for each, and
+    writing thousands of them out takes longer than the query."""
+    found: ColumnElement[bool] = column == func.any(cast(list(ids), ARRAY(Uuid)))
+    return found
+
+
 def pair_in(
     document_id: Any, anchor: Any, pairs: Iterable[tuple[uuid.UUID, str]]
 ) -> ColumnElement[bool]:

@@ -32,7 +32,7 @@ from app.models import (
 )
 from app.models.document import not_archived
 from app.papers.application.shelf import load_shelf
-from app.retrieval.application.points import flatten_body
+from app.retrieval.domain.points import flatten_body
 from app.retrieval.infrastructure.embedding import Embedder
 
 KnownKind = Literal["claim", "chapter", "digest", "note"]

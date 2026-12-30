@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Protocol
 
 from app.audio.infrastructure.detached import _alive
-from app.builds.application.watch import Process
+from app.builds.domain.process import Process
 
 LOCK_NAME = "run.lock.json"
 EVENTS_NAME = "events.ndjson"

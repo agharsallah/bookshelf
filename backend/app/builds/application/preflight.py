@@ -16,11 +16,9 @@ per process: the form asks again on every visibility change.
 """
 
 import os
-import shutil
-import subprocess
 import threading
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from pathlib import Path
 
 from sqlmodel import Session
@@ -32,6 +30,7 @@ from app.builds.domain.paper_brief import PaperBrief
 from app.builds.domain.preflight_checks import Preflight, Probe, token_scopes
 from app.builds.domain.vocabulary import BuildVisibility
 from app.builds.infrastructure.github import GhCli, GitHub
+from app.builds.infrastructure.machine import RealProbe
 from app.core.config import Settings, get_settings
 from app.models import Document
 from app.schemas.build_target import BuildTarget
@@ -49,22 +48,6 @@ _NO_CARD = "This paper has no card yet: there is nothing to build from."
 _NO_CARD_FIX = "Run Dissect on the paper, then approve the paper card in Review."
 _DRAFT_CARD = "The paper card is a draft: the build would use unreviewed text."
 _DRAFT_FIX = "Approve the paper card in Review."
-
-
-class RealProbe:
-    """The machine this process runs on."""
-
-    def which(self, binary: str) -> str | None:
-        return shutil.which(binary)
-
-    def run(self, argv: Sequence[str], timeout: float) -> tuple[int, str, str]:
-        try:
-            done = subprocess.run(  # noqa: S603 - argv from settings, never a shell
-                list(argv), capture_output=True, text=True, timeout=timeout, check=False
-            )
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            return 127, "", str(exc)
-        return done.returncode, done.stdout, done.stderr
 
 
 _ok, _fail = passed, failed

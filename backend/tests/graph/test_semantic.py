@@ -13,13 +13,16 @@ from qdrant_client import QdrantClient
 from sqlmodel import Session, select
 
 from app.graph.application import semantic
+from app.graph.domain.tuning import Tuning
 from app.graph.domain.vocabulary import Relation
+from app.graph.infrastructure.passage_search import nearest_blocks, stored_passages
 from app.library.domain.vocabulary import NodeKind
 from app.models import Concept, Document, Edge
-from app.retrieval.application.indexing import delete_document, index_document
+from app.retrieval.application.indexing import index_document
 from app.retrieval.infrastructure.client import set_client
 from app.retrieval.infrastructure.collections import ensure_collections
 from app.retrieval.infrastructure.embedding import FakeEmbedder, set_embedder
+from app.retrieval.infrastructure.point_store import delete_document
 from tests.graph.conftest import MakeConcept, add_book
 
 QUEUE = (
@@ -58,7 +61,7 @@ TALKS = [
     ("ch02", NodeKind.CHAPTER, "Stories"),
     ("ch02/p001", NodeKind.PARAGRAPH, STORY),
 ]
-TUNING = semantic.Tuning(
+TUNING = Tuning(
     echo_floor=0.6, echo_percentile=0.0, min_echoes=2, paraphrase_floor=0.3, paraphrase_gap=0.2
 )
 
@@ -127,7 +130,7 @@ def test_the_embedded_store_finds_the_neighbours_a_server_would(session, qdrant)
     shelf(session, qdrant)
     client, fake = qdrant
     blocks = semantic._blocks(client, semantic._chapters(session), TUNING)
-    own = semantic._passages(client, TUNING)
+    own = stored_passages(client, TUNING)
     assert own is not None
     asked = [fake.dense_query("work in progress"), fake.dense_query("tomatoes")]
 
@@ -136,7 +139,7 @@ def test_the_embedded_store_finds_the_neighbours_a_server_would(session, qdrant)
         return {(frozenset((p.a.ref, p.b.ref)), round(p.score, 4)) for p in found}
 
     def near(passages):
-        found = semantic._nearest_blocks(client, asked, TUNING, passages)
+        found = nearest_blocks(client, asked, TUNING, passages)
         return [sorted((round(score, 4), point) for point, score in hits) for hits in found]
 
     assert pairs(own) == pairs(None) and len(pairs(own)) > 0
@@ -185,8 +188,6 @@ def test_links_that_stop_holding_are_withdrawn(session, qdrant):
 def test_the_bar_is_the_shelfs_own_percentile_never_below_the_floor():
     a = semantic.Block(document_id=uuid.uuid4(), anchor="ch01/p001", chapter="ch01")
     pairs = [semantic._Pair(a, a, s) for s in (0.70, 0.80, 0.90, 0.95)]
-    assert (
-        semantic.echo_threshold(pairs, semantic.Tuning(echo_floor=0.5, echo_percentile=0.5)) == 0.9
-    )
-    assert semantic.echo_threshold(pairs, semantic.Tuning(echo_floor=0.99)) == 0.99
-    assert semantic.echo_threshold([], semantic.Tuning()) == semantic.Tuning().echo_floor
+    assert semantic.echo_threshold(pairs, Tuning(echo_floor=0.5, echo_percentile=0.5)) == 0.9
+    assert semantic.echo_threshold(pairs, Tuning(echo_floor=0.99)) == 0.99
+    assert semantic.echo_threshold([], Tuning()) == Tuning().echo_floor

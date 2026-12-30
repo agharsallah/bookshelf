@@ -30,11 +30,11 @@ from app.models._columns import utcnow
 from app.models.pill import PillSession
 from app.pills.application import generate, supply
 from app.pills.application.feed import candidates, history, mixer, rank
-from app.pills.application.feed.config import FeedConfig, FeedMode
 from app.pills.application.feed.rank import Bucket, Ranked
 from app.pills.application.feed.render import render
 from app.pills.application.feed.scope import Scope, resolve
 from app.pills.domain.contract import PillOut
+from app.pills.domain.feed_config import FeedConfig, FeedMode
 from app.schemas.pills import Supply
 from app.shared.errors import InvalidInputError, NotFoundError
 

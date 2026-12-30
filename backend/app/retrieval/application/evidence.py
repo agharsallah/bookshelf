@@ -21,8 +21,8 @@ from app.distillation.domain.render_markdown import body_blocks
 from app.library.domain.vocabulary import NodeKind
 from app.models import Artifact, Node
 from app.retrieval.application.digests import PaperEvidence, slug_of
-from app.retrieval.application.points import node_text
 from app.retrieval.domain.evidence import Evidence, EvidenceItem, matched_text, qualify
+from app.retrieval.domain.points import node_text
 from app.schemas.search import CiteSource, DocumentRef, SearchResponse
 
 MAX_DISTILLATIONS = 6

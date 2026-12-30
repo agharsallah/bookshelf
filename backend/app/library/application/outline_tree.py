@@ -7,7 +7,7 @@ path of sibling ordinals, so ordering never depends on how anchors happen to sor
 
 import uuid
 
-from sqlalchemy import CTE, func
+from sqlalchemy import CTE, ColumnElement, func
 from sqlalchemy.dialects.postgresql import array
 from sqlmodel import Session, col, select
 
@@ -68,12 +68,25 @@ def list_blocks(
     offset: int,
 ) -> tuple[list[Node], int]:
     """Leaves in reading order, optionally under `anchor_prefix` (segment-aware)."""
-    order = _reading_order(document_id)
-    base = select(Node).join(order, order.c.id == Node.id).where(col(Node.kind).in_(LEAF_KINDS))
+    wanted: list[ColumnElement[bool]] = [
+        col(Node.document_id) == document_id,
+        col(Node.kind).in_(LEAF_KINDS),
+    ]
     if anchor_prefix:
-        base = base.where(anchor_under(col(Node.anchor), anchor_prefix))
-    total = session.exec(select(func.count()).select_from(base.subquery())).one()
-    rows = session.exec(base.order_by(order.c.path).offset(offset).limit(limit)).all()
+        wanted.append(anchor_under(col(Node.anchor), anchor_prefix))
+    total = session.exec(select(func.count()).select_from(Node).where(*wanted)).one()
+    # The page is chosen by id: sorting whole rows would carry every text of the book along.
+    order = _reading_order(document_id)
+    page = (
+        select(col(Node.id), order.c.path)
+        .join(order, order.c.id == Node.id)
+        .where(*wanted)
+        .order_by(order.c.path)
+        .offset(offset)
+        .limit(limit)
+        .subquery()
+    )
+    rows = session.exec(select(Node).join(page, page.c.id == Node.id).order_by(page.c.path)).all()
     return list(rows), int(total)
 
 

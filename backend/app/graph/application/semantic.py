@@ -36,14 +36,12 @@ is a no-op on points.
 import logging
 import uuid
 from collections import defaultdict
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field, replace
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
-from qdrant_client import QdrantClient, models
 from sqlmodel import Session, col, select
 
-from app.core.config import get_settings
 from app.db.session import release
 from app.graph.application.atlas import chapter_anchor
 from app.graph.application.edges import (
@@ -56,42 +54,32 @@ from app.graph.application.edges import (
 )
 from app.graph.application.names import live_concepts
 from app.graph.application.refs import Ref, split_anchor
+from app.graph.domain.tuning import Tuning
 from app.graph.domain.vocabulary import EdgeStatus, EntityKind, Relation
-from app.graph.infrastructure.nearest import Neighbours, Passages
+from app.graph.infrastructure.nearest import Passages
+from app.graph.infrastructure.passage_search import (
+    MATRIX_CAP,
+    nearest_blocks,
+    neighbour_pairs,
+    passage_addresses,
+    stored_passages,
+)
 from app.library.domain.vocabulary import NodeKind
 from app.models import Concept, Document, Edge, Node, node_ref
-from app.retrieval.infrastructure.client import Collection, collection_name
-from app.retrieval.infrastructure.collections import DENSE
+
+if TYPE_CHECKING:
+    from qdrant_client import QdrantClient
 
 logger = logging.getLogger(__name__)
 
 SEMANTIC_VERSION = "1"
 SEMANTIC_ORIGIN = f"seed:semantic@{SEMANTIC_VERSION}"
-MATRIX_LIMIT = 10
-MATRIX_CAP = 50_000  # beyond this the matrix samples: see `echo_pairs`
 DUPLICATE = 0.985
 MAX_EVIDENCE = 6
-BATCH = 32
 
 
 class QueryEmbedder(Protocol):
     def dense_query(self, text: str) -> list[float]: ...
-
-
-@dataclass(frozen=True, slots=True)
-class Tuning:
-    """Thresholds, measured on bge-small over the live shelf (docs/ARCHITECTURE.md §11)."""
-
-    min_chars: int = 120
-    echo_floor: float = 0.84
-    echo_percentile: float = 0.95
-    min_echoes: int = 2
-    echo_partners: int = 4
-    paraphrase_floor: float = 0.79
-    paraphrase_gap: float = 0.07
-    paraphrase_per_concept: int = 4
-    paraphrase_candidates: int = 12
-    without: tuple[str, ...] = ()  # documents left out: those that are as they are
 
 
 @dataclass(frozen=True, slots=True)
@@ -139,72 +127,19 @@ class _Echo:
 # --- Reading Qdrant ------------------------------------------------------------------------
 
 
-def _long_enough(tuning: Tuning) -> models.Filter:
-    outside = models.FieldCondition(
-        key="document_id", match=models.MatchAny(any=list(tuning.without))
-    )
-    return models.Filter(
-        must=[models.FieldCondition(key="char_len", range=models.Range(gte=tuning.min_chars))],
-        must_not=[outside] if tuning.without else None,
-    )
-
-
 def _blocks(
-    client: QdrantClient, chapters: dict[uuid.UUID, set[str]], tuning: Tuning
+    client: "QdrantClient", chapters: dict[uuid.UUID, set[str]], tuning: Tuning
 ) -> dict[str, Block]:
     """Point id → block, for every long-enough block of a known document."""
-    out: dict[str, Block] = {}
-    offset: Any = None
-    name = collection_name(Collection.BLOCKS)
-    while True:
-        points, offset = client.scroll(
-            name,
-            scroll_filter=_long_enough(tuning),
-            limit=512,
-            offset=offset,
-            with_payload=["document_id", "anchor"],
-        )
-        for p in points:
-            payload = p.payload or {}
-            try:
-                doc = uuid.UUID(str(payload.get("document_id")))
-            except ValueError:
-                continue
-            anchor = str(payload.get("anchor") or "")
-            if doc in chapters and anchor:
-                out[str(p.id)] = Block(doc, anchor, chapter_anchor(anchor, chapters[doc]))
-        if offset is None:
-            return out
-
-
-def _passages(client: QdrantClient, tuning: Tuning) -> Passages | None:
-    """The long-enough blocks, when the store is embedded; a server compares them itself."""
-    if get_settings().qdrant_url is not None:
-        return None
-    where = _long_enough(tuning)
-    return Passages(client, collection_name(Collection.BLOCKS), using=DENSE, where=where)
-
-
-def _neighbour_pairs(
-    client: QdrantClient, count: int, tuning: Tuning, passages: Passages | None
-) -> Iterator[tuple[str, str, float]]:
-    if passages is not None:
-        for a, near in passages.of_each_other(MATRIX_LIMIT).items():
-            yield from ((a, b, score) for b, score in near)
-        return
-    matrix = client.search_matrix_pairs(
-        collection_name(Collection.BLOCKS),
-        query_filter=_long_enough(tuning),
-        sample=min(count, MATRIX_CAP),
-        limit=MATRIX_LIMIT,
-        using=DENSE,
-        timeout=120,
-    )
-    yield from ((str(p.a), str(p.b), float(p.score)) for p in matrix.pairs)
+    return {
+        point: Block(doc, anchor, chapter_anchor(anchor, chapters[doc]))
+        for point, doc, anchor in passage_addresses(client, tuning)
+        if doc in chapters
+    }
 
 
 def echo_pairs(
-    client: QdrantClient,
+    client: "QdrantClient",
     blocks: dict[str, Block],
     tuning: Tuning,
     passages: Passages | None = None,
@@ -219,7 +154,7 @@ def echo_pairs(
         logger.warning("Echo matrix sampled", extra={"blocks": len(blocks), "cap": MATRIX_CAP})
     seen: set[frozenset[str]] = set()
     out: list[_Pair] = []
-    for id_a, id_b, score in _neighbour_pairs(client, len(blocks), tuning, passages):
+    for id_a, id_b, score in neighbour_pairs(client, len(blocks), tuning, passages):
         a, b = blocks.get(id_a), blocks.get(id_b)
         key = frozenset((id_a, id_b))
         if a is None or b is None or key in seen or score >= DUPLICATE:
@@ -306,30 +241,9 @@ def _tied(session: Session) -> set[tuple[str, str]]:
     return out
 
 
-def _nearest_blocks(
-    client: QdrantClient, queries: list[list[float]], tuning: Tuning, passages: Passages | None
-) -> list[Neighbours]:
-    limit = tuning.paraphrase_candidates
-    if passages is not None:
-        return passages.nearest(queries, limit)
-    found: list[Neighbours] = []
-    for start in range(0, len(queries), BATCH):
-        responses = client.query_batch_points(
-            collection_name(Collection.BLOCKS),
-            requests=[
-                models.QueryRequest(
-                    query=vector, using=DENSE, filter=_long_enough(tuning), limit=limit
-                )
-                for vector in queries[start : start + BATCH]
-            ],
-        )
-        found += [[(str(p.id), float(p.score)) for p in r.points] for r in responses]
-    return found
-
-
 def paraphrases(
     session: Session,
-    client: QdrantClient,
+    client: "QdrantClient",
     embedder: QueryEmbedder,
     blocks: dict[str, Block],
     tuning: Tuning,
@@ -342,7 +256,7 @@ def paraphrases(
     tied = _tied(session)
     release(session)  # no transaction open while embedding and querying
     queries = [embedder.dense_query(concept_query(c)) for c in concepts]
-    results = _nearest_blocks(client, queries, tuning, passages)
+    results = nearest_blocks(client, queries, tuning, passages)
     drafts: list[EdgeDraft] = []
     for concept, result in zip(concepts, results, strict=True):
         hits = [(blocks.get(point), score) for point, score in result]
@@ -423,7 +337,7 @@ def valid(drafts: Iterable[EdgeDraft], session: Session) -> list[EdgeDraft]:
 
 def sync(
     session: Session,
-    client: QdrantClient,
+    client: "QdrantClient",
     embedder: QueryEmbedder,
     *,
     tuning: Tuning | None = None,
@@ -436,7 +350,7 @@ def sync(
     tuning = replace(tuning, without=tuple(str(doc_id) for doc_id in waiting))
     release(session)
     blocks = _blocks(client, chapters, tuning)
-    passages = _passages(client, tuning)
+    passages = stored_passages(client, tuning)
     pairs = echo_pairs(client, blocks, tuning, passages)
     echo_drafts, report.threshold = echoes(pairs, tuning)
     para_drafts = paraphrases(session, client, embedder, blocks, tuning, passages)

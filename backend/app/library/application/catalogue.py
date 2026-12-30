@@ -17,7 +17,7 @@ from sqlmodel import Session, col, select
 
 from app.distillation.application import artifacts
 from app.distillation.domain.vocabulary import ArtifactType, Review
-from app.library.domain.library_card import card, clean_theme, theme_key
+from app.library.domain.library_card import card, clean_theme, theme_key, usual_spelling
 from app.models import Artifact, Document
 
 KIND = ArtifactType.CATALOGUE_ENTRY
@@ -96,4 +96,4 @@ def shelf_themes(session: Session, *, exclude: uuid.UUID | None = None) -> list[
         counts[key] += 1
         spellings.setdefault(key, Counter())[name] += 1
     ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
-    return [{"name": spellings[key].most_common(1)[0][0], "documents": n} for key, n in ranked]
+    return [{"name": usual_spelling(spellings[key]), "documents": n} for key, n in ranked]

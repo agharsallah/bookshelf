@@ -95,8 +95,13 @@ def find(voices_dir: Path, voice_id: str) -> Voice | None:
     return next((v for v in catalogue(voices_dir) if v.id == voice_id), None)
 
 
+class SampleUnavailableError(RuntimeError):
+    """A built-in voice's clip could not be downloaded. Trying again later may work."""
+
+
 def sample_path(voices_dir: Path, voice: Voice, *, client: httpx.Client | None = None) -> Path:
-    """The voice's reference clip on disk, downloading a built-in one the first time."""
+    """The voice's reference clip on disk, downloading a built-in one the first time.
+    Raises `SampleUnavailableError` when that fails."""
     if voice.custom:
         path = voices_dir / CUSTOM / voice.file
         if not path.is_file():
@@ -112,6 +117,8 @@ def sample_path(voices_dir: Path, voice: Voice, *, client: httpx.Client | None =
         response = http.get(SAMPLES_URL + voice.file)
         response.raise_for_status()
         partial.write_bytes(response.content)
+    except httpx.HTTPError as exc:
+        raise SampleUnavailableError(str(exc)) from exc
     finally:
         if client is None:
             http.close()
