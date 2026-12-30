@@ -16,7 +16,7 @@ phrased for the model's one retry:
 import re
 from typing import Any
 
-from app.distillation.application.selectors import Selection
+from app.distillation.domain.selection import Selection
 
 _TOKEN = re.compile(r"\\(left|right)(?![A-Za-z])|\\(begin|end)\{([^}]*)\}|\\.|[{}$]")
 _CONTROL = re.compile(r"[\x00-\x1f]")

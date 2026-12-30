@@ -17,16 +17,16 @@ from sqlmodel import Session, select
 from app.core.config import get_settings
 from app.distillation.application import orchestrator
 from app.distillation.application.execution import execute_skill_job
+from app.distillation.application.model_runner import FakeRunner
 from app.distillation.application.selectors import select_inputs
 from app.distillation.domain import gates
 from app.distillation.domain.vocabulary import ArtifactType, Review, Tier
-from app.distillation.infrastructure.runner import FakeRunner
 from app.distillation.infrastructure.skills import load_catalogue
 from app.graph.domain.vocabulary import ConceptKind, Relation
 from app.jobs import queue
 from app.jobs.queue import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
-from app.library.application.tree import Tree
+from app.library.application.outline_tree import read_tree
 from app.library.domain.vocabulary import NodeKind
 from app.models import Artifact, Document, PaperReference
 from app.papers.application.intents import sync_intents
@@ -378,5 +378,5 @@ def test_classify_citations_is_queued_only_for_a_paper_that_cites(session):
         ],
     )
 
-    assert has_citations(Tree.load(session, cites))
-    assert not has_citations(Tree.load(session, silent))
+    assert has_citations(read_tree(session, cites))
+    assert not has_citations(read_tree(session, silent))

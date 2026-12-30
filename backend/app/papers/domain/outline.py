@@ -16,16 +16,16 @@ Anything less keeps `needs_review`, as for books.
 
 from collections.abc import Sequence
 
+from app.library.domain.structure.layout import Block
 from app.library.domain.structure.model import Heading
-from app.library.domain.vocabulary import Genre
-from app.library.infrastructure.parsing.pdf.headings import (
+from app.library.domain.structure.placement import (
     DetectedOutline,
     Item,
     OutlineStrategy,
     place_outline,
     toc_entries,
 )
-from app.library.infrastructure.parsing.pdf.layout import Block
+from app.library.domain.vocabulary import Genre
 from app.papers.domain.detect import MAX_PAGES, PaperMode, Signals, guess_genre
 from app.papers.domain.headings import PaperHeadings, detect_paper_headings
 from app.papers.domain.refblocks import regroup_references

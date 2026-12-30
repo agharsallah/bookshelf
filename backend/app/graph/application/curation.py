@@ -19,6 +19,7 @@ from app.graph.application import names
 from app.graph.application.edges import HUMAN, EdgeDraft, find_edge
 from app.graph.application.evidence import passages
 from app.graph.application.refs import RefError, resolve_ref
+from app.graph.domain.names import merged_aliases, normalize
 from app.graph.domain.vocabulary import ConceptKind, EdgeStatus, Relation
 from app.models import Concept, Edge
 from app.shared.errors import ConflictError, InvalidInputError
@@ -63,7 +64,7 @@ def create_concept(
     concept = Concept(
         canonical=canonical,
         kind=kind,
-        aliases=names.merged_aliases([], aliases, canonical),
+        aliases=merged_aliases([], aliases, canonical),
         blurb=blurb,
         blurb_cites=check_evidence(session, blurb_cites, "blurb_cites"),
         origin=Origin.HUMAN,
@@ -88,7 +89,7 @@ def update_concept(
     if concept.merged_into is not None:
         raise ConflictError(f"{concept.canonical!r} is merged; edit {concept.merged_into}.")
     new_aliases = list(concept.aliases) if aliases is None else list(aliases)
-    if canonical is not None and names.normalize(canonical) != names.normalize(concept.canonical):
+    if canonical is not None and normalize(canonical) != normalize(concept.canonical):
         canonical = " ".join(canonical.split())
         _claim_names(session, [canonical], owner=concept.id, field="canonical")
         new_aliases.append(concept.canonical)  # old name keeps resolving here
@@ -97,7 +98,7 @@ def update_concept(
         concept.canonical = " ".join(canonical.split())  # a case or spacing fix
     if aliases is not None:
         _claim_names(session, list(aliases), owner=concept.id, field="aliases")
-    concept.aliases = names.merged_aliases([], new_aliases, concept.canonical)
+    concept.aliases = merged_aliases([], new_aliases, concept.canonical)
     if kind is not None:
         concept.kind = kind
     if clear_blurb:

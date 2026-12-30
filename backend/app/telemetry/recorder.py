@@ -22,8 +22,8 @@ from typing import Any
 
 from sqlmodel import Session
 
+from app.distillation.application.model_runner import ModelRunner, RunnerError, RunResult
 from app.distillation.domain.vocabulary import ModelRuntime, Tier
-from app.distillation.infrastructure.runner import ModelRunner, RunnerError, RunResult
 from app.jobs.vocabulary import JobKind
 from app.models import Job, ModelRun
 from app.telemetry import run_log

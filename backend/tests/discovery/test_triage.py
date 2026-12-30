@@ -7,7 +7,7 @@ import pytest
 
 from app.discovery.application.triage import triage
 from app.discovery.domain.interests import DEFAULT_INTERESTS
-from app.distillation.infrastructure.runner import FakeRunner, UsageLimitError
+from app.distillation.application.model_runner import FakeRunner, UsageLimitError
 from tests.conftest import idle_transactions
 from tests.discovery.factories import make_paper, make_signal
 

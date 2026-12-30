@@ -15,7 +15,7 @@ from app.distillation.domain.vocabulary import ArtifactType, Origin
 from app.distillation.infrastructure.skills import load_catalogue
 from app.jobs import queue
 from app.jobs.vocabulary import JobKind, JobState
-from app.library.application.tree import Tree
+from app.library.application.outline_tree import read_tree
 from app.library.domain.vocabulary import NodeKind
 from app.models import Artifact, Document, Job
 from tests.pipeline.runtime.conftest import add_document, add_nodes, body, paragraph
@@ -61,7 +61,7 @@ def finished_section(session: Session, doc: Document, anchor: str) -> list[Job]:
 
 
 def test_the_intro_is_a_section_scope_on_the_chapter_anchor(session, intro_book):
-    tree = Tree.load(session, intro_book)
+    tree = read_tree(session, intro_book)
     chapter = tree.by_anchor["ch01"]
 
     assert [s.anchor for s in tree.section_scopes(chapter)] == ["ch01", "ch01/s01", "ch01/s02"]

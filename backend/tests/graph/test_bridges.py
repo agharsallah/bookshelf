@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
 from app.core.config import get_settings
-from app.distillation.infrastructure.runner import FakeRunner
+from app.distillation.application.model_runner import FakeRunner
 from app.graph.application import apply, bridges
 from app.graph.application.pipeline import BRIDGE_MODE, is_bridge_job, refresh_document
 from app.graph.domain.vocabulary import EdgeStatus, Relation

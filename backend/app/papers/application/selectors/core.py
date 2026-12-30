@@ -12,16 +12,11 @@ The abstract and the paper outline are orientation: a unit's own blocks are its 
 from collections.abc import Callable
 from typing import Any
 
-from app.distillation.application.selectors import (
-    Context,
-    Selection,
-    SelectorError,
-    _concepts,
-    _figures,
-)
+from app.distillation.application.selectors import Context, _concepts, _figures
 from app.distillation.domain.bodies import count_words, plain_text
+from app.distillation.domain.selection import Selection, SelectorError
 from app.distillation.domain.vocabulary import ArtifactType
-from app.library.application.tree import block
+from app.library.domain.tree import block
 from app.library.domain.vocabulary import NodeKind
 from app.papers.application.selectors import common
 from app.papers.domain.units import units

@@ -25,8 +25,8 @@ from sqlmodel import Session
 
 from app.core.config import get_settings
 from app.distillation.application import ceiling
+from app.distillation.application.model_runner import ModelRunner
 from app.distillation.domain.hashing import input_hash
-from app.distillation.infrastructure.runner import ModelRunner
 from app.graph.application import apply, diagram_seeds, mentions
 from app.graph.application.bridges import run_bridges
 from app.graph.application.dedup import DenseEmbedder, run_dedup

@@ -14,7 +14,7 @@ from app.discovery.domain.focus import focuses
 from app.discovery.domain.interests import DEFAULT_INTERESTS, Topic
 from app.discovery.domain.paper import PaperFacts
 from app.discovery.domain.vocabulary import DiscoverySource, DiscoveryStage, DiscoveryTrigger
-from app.distillation.infrastructure.runner import FakeRunner
+from app.distillation.application.model_runner import FakeRunner
 from app.models import DiscoveryPaper, DiscoveryRun
 from app.retrieval.infrastructure.embedding import FakeEmbedder
 from tests.discovery.factories import make_paper, make_signal

@@ -26,8 +26,8 @@ from typing import Any, Literal
 
 from sqlmodel import Session
 
+from app.distillation.application.model_runner import ModelRunner, extract_json
 from app.distillation.domain.vocabulary import Tier
-from app.distillation.infrastructure.runner import ModelRunner, extract_json
 from app.models import Document
 from app.retrieval.application import resolve
 from app.schemas.search import Intent, SearchMode

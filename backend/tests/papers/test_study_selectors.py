@@ -5,10 +5,11 @@ from pathlib import Path
 import pytest
 from sqlmodel import Session
 
-from app.distillation.application.selectors import SelectorError, select_inputs
+from app.distillation.application.selectors import select_inputs
+from app.distillation.domain.selection import SelectorError
 from app.distillation.domain.vocabulary import ArtifactType, Review
 from app.graph.domain.vocabulary import ConceptKind
-from app.library.application.tree import Tree
+from app.library.application.outline_tree import read_tree
 from app.models import Concept, Document
 from app.papers.application.selectors.study import has_math
 from tests.papers.paper_fixtures import UNITS, add_paper, store, without_elements
@@ -95,7 +96,7 @@ def test_notation_offers_each_formula_with_the_prose_around_it_in_reading_order(
 def test_a_paper_without_formulas_has_no_notation_input(session):
     no_math = add_paper(session, nodes=without_elements())
 
-    assert not has_math(Tree.load(session, no_math))
+    assert not has_math(read_tree(session, no_math))
     with pytest.raises(SelectorError, match="no formulas"):
         select(session, "paper_notation", no_math)
 

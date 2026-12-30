@@ -7,7 +7,7 @@ import pytest
 
 from app.discovery.application import feedback, reports
 from app.discovery.domain.vocabulary import DiscoveryFeedbackKind, ExplanationKind, ReportProblem
-from app.distillation.infrastructure.runner import FakeRunner
+from app.distillation.application.model_runner import FakeRunner
 from app.models import DiscoveryExplanation
 from app.retrieval.application import answer, search
 from app.retrieval.application.router import QueryRouter

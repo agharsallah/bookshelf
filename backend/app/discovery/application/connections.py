@@ -18,7 +18,7 @@ from app.db.session import release
 from app.discovery.application import knowledge, reports
 from app.discovery.application.skillrun import discovery_skill, run_skill, version_tag
 from app.discovery.domain.interests import Interests
-from app.distillation.infrastructure.runner import ModelRunner
+from app.distillation.application.model_runner import ModelRunner
 from app.models import DiscoveryPaper
 from app.retrieval.infrastructure.embedding import Embedder
 

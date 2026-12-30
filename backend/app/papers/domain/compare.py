@@ -27,7 +27,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-from app.graph.application.names import normalize
+from app.graph.domain.names import normalize
 
 Field = Literal["method", "dataset", "metric"]
 FIELDS: tuple[Field, ...] = ("method", "dataset", "metric")

@@ -27,13 +27,13 @@ from typing import Any
 from sqlalchemy import text
 from sqlmodel import Session, col, func, select
 
-from app.distillation.domain.vocabulary import Tier
-from app.distillation.infrastructure.runner import (
+from app.distillation.application.model_runner import (
     ModelRunner,
     RunnerError,
     RunResult,
     UsageLimitError,
 )
+from app.distillation.domain.vocabulary import Tier
 from app.jobs import queue
 from app.jobs.queue import RUNS, JobSpec
 from app.jobs.registry import PermanentJobError

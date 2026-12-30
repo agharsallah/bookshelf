@@ -15,22 +15,17 @@ from typing import Any
 from sqlmodel import col, select
 
 from app.distillation.application import artifacts
-from app.distillation.application.selectors import Context, Selection, SelectorError
+from app.distillation.application.selectors import Context
 from app.distillation.domain.bodies import count_words, plain_text, read_text
+from app.distillation.domain.selection import Selection, SelectorError
 from app.distillation.domain.vocabulary import ArtifactType
 from app.models.pill import Pill
+from app.pills.domain.snippets import snippet
 
-SNIPPET_WORDS = 12  # a harvested pill is named by its headline or its first words
 KEY_CHARS = 12  # a short prefix of `source_key`: enough to tell pills apart
 MAX_HARVESTED = 60
 SALIENT_TIERS = ("core", "key")
 SKILL_ORIGIN_PREFIX = "skill:make-pills@"
-
-
-def snippet(text: str, words: int = SNIPPET_WORDS) -> str:
-    """The first `words` words of `text`, with an ellipsis when it goes on."""
-    parts = text.split()
-    return " ".join(parts[:words]) + (" …" if len(parts) > words else "")
 
 
 def _salience(marks: Any) -> list[dict[str, Any]]:

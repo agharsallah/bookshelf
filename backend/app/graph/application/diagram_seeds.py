@@ -29,6 +29,7 @@ from app.distillation.domain.vocabulary import ArtifactType, Review
 from app.graph.application import names
 from app.graph.application.edges import DIAGRAM_ORIGINS, EdgeDraft, Reconciled, reconcile
 from app.graph.application.refs import Ref, split_anchor
+from app.graph.domain.names import normalize
 from app.graph.domain.vocabulary import EdgeStatus, Relation
 from app.models import Artifact, Concept, node_ref
 
@@ -57,7 +58,7 @@ def diagrams(body: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def _variants(label: str) -> list[str]:
-    key = names.normalize(label)
+    key = normalize(label)
     out = [key]
     if len(key) > 3 and key.endswith("s") and not key.endswith("ss"):
         out.append(key[:-1])

@@ -21,9 +21,10 @@ from typing import Any, Protocol
 from sqlmodel import Session, col, select
 
 from app.db.session import release
+from app.distillation.application.model_runner import ModelRunner, OutputError, run_structured
 from app.distillation.domain.gates import output_problems
-from app.distillation.infrastructure.runner import ModelRunner, OutputError, run_structured
-from app.distillation.infrastructure.skills import Skill, load_skill, render_prompt
+from app.distillation.domain.skill import Skill, render_prompt
+from app.distillation.infrastructure.skills import load_skill
 from app.graph.application import names
 from app.graph.application.edges import DEDUP_ORIGIN_PREFIX, EdgeDraft, find_edge, union
 from app.graph.application.refs import Ref, split_anchor

@@ -7,9 +7,9 @@ from datetime import timedelta
 import pytest
 from sqlmodel import Session, select
 
+from app.distillation.application.model_runner import FakeRunner
+from app.distillation.domain.skill import Skill
 from app.distillation.domain.vocabulary import ArtifactType
-from app.distillation.infrastructure.runner import FakeRunner
-from app.distillation.infrastructure.skills import Skill
 from app.jobs.registry import PermanentJobError
 from app.jobs.vocabulary import JobKind
 from app.models import Document, Job, RecallGrade, ReviewItem

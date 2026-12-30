@@ -11,11 +11,12 @@ import pytest
 from sqlmodel import Session
 
 from app.distillation.application.execution import execute_skill_job
-from app.distillation.application.selectors import Selection, SelectorError, select_inputs
+from app.distillation.application.model_runner import FakeRunner
+from app.distillation.application.selectors import select_inputs
 from app.distillation.domain.bodies import leaf_spans
 from app.distillation.domain.render_markdown import body_blocks, render_blocks
+from app.distillation.domain.selection import Selection, SelectorError
 from app.distillation.domain.vocabulary import ArtifactType, Review, Tier
-from app.distillation.infrastructure.runner import FakeRunner
 from app.graph.domain.vocabulary import ConceptKind
 from app.jobs import queue
 from app.jobs.queue import JobSpec

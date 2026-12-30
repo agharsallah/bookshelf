@@ -9,9 +9,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
 from app.distillation.application.execution import execute_skill_job, prepare
+from app.distillation.application.model_runner import FakeRunner
+from app.distillation.domain.skill import ParamError, Skill
 from app.distillation.domain.vocabulary import ArtifactType, Origin, Review
-from app.distillation.infrastructure.runner import FakeRunner
-from app.distillation.infrastructure.skills import ParamError, Skill, load_catalogue
+from app.distillation.infrastructure.skills import load_catalogue
 from app.jobs import queue
 from app.jobs.queue import JobSpec
 from app.jobs.registry import PermanentJobError

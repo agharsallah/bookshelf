@@ -12,9 +12,9 @@ from sqlmodel import Session, select
 from app.core.config import get_settings
 from app.distillation.application import authoring
 from app.distillation.application.execution import execute_skill_job, prepare
+from app.distillation.application.model_runner import FakeRunner
 from app.distillation.domain import gates
 from app.distillation.domain.vocabulary import ArtifactType
-from app.distillation.infrastructure.runner import FakeRunner
 from app.distillation.infrastructure.skills import load_catalogue
 from app.graph.domain.vocabulary import EdgeStatus, EntityKind, Relation
 from app.jobs import queue

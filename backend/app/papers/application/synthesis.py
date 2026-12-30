@@ -26,13 +26,14 @@ from sqlmodel import Session, col, func, select
 
 from app.core.config import get_settings
 from app.db.session import release
+from app.distillation.application.model_runner import ModelRunner, OutputError, run_structured
 from app.distillation.domain.bodies import iter_objects
 from app.distillation.domain.gates import RENDER_BLOCKS_ID, RENDER_BODY_SCHEMA, schema_errors
 from app.distillation.domain.hashing import input_hash
 from app.distillation.domain.repair import repair_blocks
+from app.distillation.domain.skill import Skill, render_prompt
 from app.distillation.domain.vocabulary import Review
-from app.distillation.infrastructure.runner import ModelRunner, OutputError, run_structured
-from app.distillation.infrastructure.skills import Skill, load_skill, render_prompt
+from app.distillation.infrastructure.skills import load_skill
 from app.jobs.registry import HandlerResult, PermanentJobError
 from app.models import Job, PaperSet, PaperSynthesis
 from app.papers.application.selectors.sets import SetInput, set_input

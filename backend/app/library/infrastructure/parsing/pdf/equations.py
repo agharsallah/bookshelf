@@ -16,7 +16,7 @@ never join, so stacked equations stay apart.
 import re
 from itertools import combinations
 
-from app.library.infrastructure.parsing.pdf.layout import Block, Line
+from app.library.domain.structure.layout import Block, Line
 
 EQUATION_NO = re.compile(r"\s*\((\d+(?:\.\d+)*)\)\s*$")
 _NUMBER_ONLY = re.compile(r"^\W*\(\d+(?:\.\d+)*\)$")  # `(1)`, `, (2)`: the number set apart

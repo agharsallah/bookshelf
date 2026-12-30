@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from app.distillation.application.selectors import Selection
+from app.distillation.domain.selection import Selection
 from app.reading.domain.checks import check_reading_edition
 
 ROOT = Path(__file__).resolve().parents[3]

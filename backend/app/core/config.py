@@ -12,26 +12,15 @@ from urllib.parse import quote
 from pydantic import AliasChoices, Field, computed_field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
+from app.distillation.domain.vocabulary import Effort
+from app.shared.paths import REPO_ROOT
+
 
 class Environment(StrEnum):
     LOCAL = "local"
     STAGING = "staging"
     PRODUCTION = "production"
     TEST = "test"
-
-
-class Effort(StrEnum):
-    """How hard the model thinks (`claude --effort`), set per tier (D16)."""
-
-    LOW = "low"
-    MEDIUM = "medium"
-    HIGH = "high"
-    XHIGH = "xhigh"
-    MAX = "max"
-
-
-# backend/app/core/config.py -> repo root
-REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):

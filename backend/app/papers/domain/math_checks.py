@@ -23,8 +23,8 @@ import re
 from collections.abc import Callable, Iterable
 from typing import Any
 
-from app.distillation.application.selectors import Selection
 from app.distillation.domain.bodies import cited_anchors, count_words, leaf_spans
+from app.distillation.domain.selection import Selection
 
 FORMULA_WORDS_MAX = 900  # a formula section a reader gets through in about five minutes
 

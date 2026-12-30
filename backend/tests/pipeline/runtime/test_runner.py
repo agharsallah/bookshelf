@@ -13,17 +13,16 @@ from pathlib import Path
 import pytest
 
 from app.core.config import Settings
-from app.distillation.domain.vocabulary import Tier
-from app.distillation.infrastructure.runner import (
-    ClaudeCliRunner,
+from app.distillation.application.model_runner import (
     FakeRunner,
     OutputError,
     RunnerError,
     UsageLimitError,
     extract_json,
-    parse_envelope,
     run_structured,
 )
+from app.distillation.domain.vocabulary import Tier
+from app.distillation.infrastructure.runner import ClaudeCliRunner, parse_envelope
 from app.telemetry import run_log
 
 ENVELOPE = {

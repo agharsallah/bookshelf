@@ -23,10 +23,10 @@ import re
 from dataclasses import dataclass, field
 from statistics import median
 
+from app.library.domain.structure.layout import Block
 from app.library.domain.structure.model import Heading
+from app.library.domain.structure.placement import Item, Placed
 from app.library.domain.structure.text import FIGURE_CAPTION, LISTING_CAPTION, TABLE_CAPTION
-from app.library.infrastructure.parsing.pdf.headings import Item, Placed
-from app.library.infrastructure.parsing.pdf.layout import Block
 from app.papers.domain import sections
 
 _CAPTIONS = (FIGURE_CAPTION, TABLE_CAPTION, LISTING_CAPTION)

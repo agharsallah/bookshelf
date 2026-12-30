@@ -3,15 +3,8 @@
 from app.library.domain.vocabulary import DocumentKind, Genre, NodeKind
 from app.library.infrastructure.parsing import ParsedDocument, ParsedNode
 from app.models import Document
-from app.papers.domain.detect import (
-    GENRE_DETECTED,
-    PaperMode,
-    Signals,
-    apply_guess,
-    guess_genre,
-    paper_mode,
-    tree_signals,
-)
+from app.papers.application.genre import apply_guess, paper_mode
+from app.papers.domain.detect import GENRE_DETECTED, PaperMode, Signals, guess_genre, tree_signals
 
 PAPER_HEADINGS = ("Abstract", "1 Introduction", "2 Method", "3 Results", "References")
 

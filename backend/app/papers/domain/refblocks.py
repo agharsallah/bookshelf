@@ -15,11 +15,11 @@ takes as one entry as is.
 
 from dataclasses import dataclass
 
+from app.library.domain.structure.layout import Block, Line
 from app.library.domain.structure.model import Heading, ParsedNode
+from app.library.domain.structure.placement import Placed
 from app.library.domain.structure.text import join_lines
 from app.library.domain.vocabulary import NodeKind
-from app.library.infrastructure.parsing.pdf.headings import Placed
-from app.library.infrastructure.parsing.pdf.layout import Block, Line
 from app.papers.domain import sections
 from app.papers.domain.refparse import entry_marker
 

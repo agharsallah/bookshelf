@@ -11,10 +11,11 @@ import pytest
 from pydantic import ValidationError
 
 from app.core.config import Settings
+from app.distillation.application.model_runner import RunnerError, UsageLimitError
 from app.distillation.domain.vocabulary import ModelRuntime, Tier
 from app.distillation.infrastructure.cursor_runner import CursorCliRunner
 from app.distillation.infrastructure.factory import make_runner
-from app.distillation.infrastructure.runner import ClaudeCliRunner, RunnerError, UsageLimitError
+from app.distillation.infrastructure.runner import ClaudeCliRunner
 
 RESULT = {
     "type": "result",

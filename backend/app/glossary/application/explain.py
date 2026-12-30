@@ -22,8 +22,8 @@ from app.discovery.application.skillrun import (
     version_tag,
 )
 from app.distillation.application.job_requests import enqueue_or_live
-from app.distillation.infrastructure.runner import ModelRunner, OutputError, RunnerError
-from app.distillation.infrastructure.skills import Skill
+from app.distillation.application.model_runner import ModelRunner, OutputError, RunnerError
+from app.distillation.domain.skill import Skill
 from app.glossary.application.texts import PaperTexts, all_texts, explanations
 from app.glossary.domain import checks
 from app.glossary.domain.names import key

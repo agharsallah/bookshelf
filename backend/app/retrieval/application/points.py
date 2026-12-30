@@ -22,7 +22,7 @@ from sqlmodel import Session, col, select
 from app.distillation.domain.hashing import canonical_json
 from app.distillation.domain.render_markdown import body_blocks
 from app.distillation.domain.vocabulary import ArtifactType, Review
-from app.library.application.tree import Tree
+from app.library.domain.tree import Tree
 from app.library.domain.vocabulary import NodeKind
 from app.models import Artifact, Document, Node
 from app.models.document import not_archived

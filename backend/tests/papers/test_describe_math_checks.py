@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from app.distillation.application.selectors import Selection
+from app.distillation.domain.selection import Selection
 from app.papers.domain import checks
 from app.papers.domain.latex_checks import latex_problems
 

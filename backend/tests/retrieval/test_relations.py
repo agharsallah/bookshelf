@@ -4,7 +4,7 @@ import json
 
 from sqlmodel import Session
 
-from app.distillation.infrastructure.runner import FakeRunner
+from app.distillation.application.model_runner import FakeRunner
 from app.graph.domain.vocabulary import ConceptKind, EdgeStatus, EntityKind, Relation
 from app.models import Concept, Edge, node_ref
 from app.retrieval.application import answer, search

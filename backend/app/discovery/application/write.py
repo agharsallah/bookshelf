@@ -37,8 +37,8 @@ from app.discovery.domain.interests import Interests
 from app.discovery.domain.quotes import QuoteChecker
 from app.discovery.domain.vocabulary import DiscoveryStage
 from app.discovery.infrastructure.fulltext import FullTextReader
-from app.distillation.infrastructure.runner import ModelRunner, OutputError, RunnerError
-from app.distillation.infrastructure.skills import Skill
+from app.distillation.application.model_runner import ModelRunner, OutputError, RunnerError
+from app.distillation.domain.skill import Skill
 from app.models import DiscoveryPaper, DiscoveryPick, DiscoveryRun
 from app.retrieval.infrastructure.embedding import Embedder
 

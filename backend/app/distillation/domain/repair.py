@@ -18,7 +18,7 @@ import json
 from functools import lru_cache
 from typing import Any
 
-from app.core.config import REPO_ROOT
+from app.shared.paths import REPO_ROOT
 
 RENDER_BLOCKS = REPO_ROOT / "contracts" / "render-blocks.schema.json"
 _SPANS_BLOCKS = frozenset({"paragraph", "callout", "definition"})

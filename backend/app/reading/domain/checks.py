@@ -10,7 +10,7 @@ The schema fixes the shape. These rules need the chapters the selector offered:
 
 from typing import Any
 
-from app.distillation.application.selectors import Selection
+from app.distillation.domain.selection import Selection
 from app.reading.domain.model import CONNECTIONS, THROUGH_LINE
 
 

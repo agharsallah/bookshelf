@@ -19,9 +19,10 @@ from sqlmodel import Session
 
 from app.core.config import get_settings
 from app.db.session import release
+from app.distillation.application.model_runner import ModelRunner, OutputError, run_structured
 from app.distillation.domain.gates import schema_errors
-from app.distillation.infrastructure.runner import ModelRunner, OutputError, run_structured
-from app.distillation.infrastructure.skills import Skill, load_skill, render_prompt
+from app.distillation.domain.skill import Skill, render_prompt
+from app.distillation.infrastructure.skills import load_skill
 from app.jobs.registry import HandlerResult, PermanentJobError
 from app.models import Job, ReadingCandidate
 from app.papers.application.selectors.shelf import LeadsInput, recommend_input

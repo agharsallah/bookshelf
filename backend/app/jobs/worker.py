@@ -49,7 +49,7 @@ from sqlmodel import Session
 
 from app.core.config import get_settings
 from app.core.logging import configure_logging
-from app.distillation.infrastructure.runner import UsageLimitError
+from app.distillation.application.model_runner import UsageLimitError
 from app.jobs import presence, queue, steering
 from app.jobs.model_free import MODEL_FREE_KINDS
 from app.jobs.registry import (

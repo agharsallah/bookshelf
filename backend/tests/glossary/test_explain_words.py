@@ -10,7 +10,7 @@ from sqlmodel import select
 
 from app.discovery.application.skillrun import discovery_skill
 from app.discovery.domain.vocabulary import DiscoveryFeedbackKind
-from app.distillation.infrastructure.runner import FakeRunner, OutputError, UsageLimitError
+from app.distillation.application.model_runner import FakeRunner, OutputError, UsageLimitError
 from app.glossary.application.explain import BATCH, run_explain_words
 from app.glossary.domain.checks import EasyCheck, names_of, usable
 from app.graph.domain.vocabulary import ConceptKind

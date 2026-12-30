@@ -2,10 +2,10 @@
 
 # ruff: noqa: RUF001 - math glyphs are the point
 
+from app.library.domain.structure.layout import Block, Line
 from app.library.domain.structure.model import ParsedNode
 from app.library.domain.vocabulary import NodeKind
 from app.library.infrastructure.parsing.pdf.equations import merge_equations
-from app.library.infrastructure.parsing.pdf.layout import Block, Line
 from app.library.infrastructure.parsing.pdf.prose import build_leaves
 
 

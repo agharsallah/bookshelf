@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
+from app.distillation.application.model_runner import FakeRunner, run_structured
 from app.distillation.domain.vocabulary import Tier
 from app.distillation.infrastructure import cli_stream
-from app.distillation.infrastructure.runner import FakeRunner, run_structured
 from app.telemetry import run_log
 
 

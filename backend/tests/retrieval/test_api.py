@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.api.routes.search import get_answer_router, get_answer_runner
-from app.distillation.infrastructure.runner import FakeRunner
+from app.distillation.application.model_runner import FakeRunner
 from app.graph.domain.vocabulary import ConceptKind
 from app.models import Concept
 from app.retrieval.application.router import QueryRouter

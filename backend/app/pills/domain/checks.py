@@ -14,9 +14,9 @@ import re
 from collections.abc import Iterator
 from typing import Any
 
-from app.distillation.application.selectors import Selection
 from app.distillation.domain.bodies import read_text
-from app.pills.application.skill_inputs import SNIPPET_WORDS, snippet
+from app.distillation.domain.selection import Selection
+from app.pills.domain.snippets import SNIPPET_WORDS, snippet
 
 THREAD_SIZE = (3, 6)
 NEAR_DUPLICATE = 0.8  # word-set Jaccard at or above which two snippets say the same thing

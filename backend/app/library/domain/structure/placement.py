@@ -14,6 +14,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
+from app.library.domain.structure.layout import Block
 from app.library.domain.structure.model import Heading, ParsedNode
 from app.library.domain.structure.override import OverrideChapter
 from app.library.domain.structure.text import (
@@ -25,13 +26,15 @@ from app.library.domain.structure.text import (
     outline_levels,
     title_keys,
 )
-from app.library.infrastructure.parsing.pdf.layout import Block
 
 Item = Block | ParsedNode
+
 Placed = Block | ParsedNode | Heading
 
 CHAPTER_RE = re.compile(r"^chapter\s+(?:[ivxlc]+|\d+|[a-z]+)\b", re.IGNORECASE)
+
 _SUBSECTION_RE = re.compile(r"^\d+\.\d+\.\d+\.?\s+\S")
+
 _SECTION_RE = re.compile(r"^\d+\.\d+\.?\s+\S")
 
 
@@ -69,9 +72,6 @@ class OutlineStrategy(Protocol):
 
 def _page(item: Item) -> int:
     return item.page if isinstance(item, Block) else item.page_from or 0
-
-
-# --- tier 1 and override --------------------------------------------------------------------
 
 
 def toc_entries(toc: Sequence[tuple[int, str, int]]) -> list[OutlineEntry]:
@@ -130,9 +130,6 @@ def place_outline(items: list[Item], entries: list[OutlineEntry]) -> list[Placed
         cursor = end
     out.extend(items[cursor:])
     return out
-
-
-# --- tier 2 / 3 -------------------------------------------------------------------------------
 
 
 def body_size(blocks: Sequence[Block]) -> float:

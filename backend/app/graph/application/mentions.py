@@ -46,8 +46,9 @@ from app.graph.application.edges import (
     origin_in,
     reconcile,
 )
-from app.graph.application.names import live_concepts, normalize
+from app.graph.application.names import live_concepts
 from app.graph.application.refs import Ref
+from app.graph.domain.names import normalize
 from app.graph.domain.vocabulary import EdgeStatus, EntityKind, Relation
 from app.library.domain.vocabulary import NodeKind
 from app.models import Concept, Document, Edge, Node, node_ref

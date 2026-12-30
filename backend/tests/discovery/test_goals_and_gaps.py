@@ -14,8 +14,8 @@ from app.discovery.domain.interests import DEFAULT_INTERESTS, Interests
 from app.discovery.domain.paper import PaperFacts, Signals
 from app.discovery.domain.scoring import PoolStats, Similarity, relevance_of, score
 from app.discovery.domain.vocabulary import AnswerVerdict, DiscoveryTrack, QuestionKind
+from app.distillation.application.model_runner import FakeRunner, OutputError
 from app.distillation.domain.vocabulary import ArtifactType
-from app.distillation.infrastructure.runner import FakeRunner, OutputError
 from app.library.domain.vocabulary import NodeKind
 from app.models import DiscoveryAnswer
 from app.models.paper import Claim

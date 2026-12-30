@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Literal
 
-from app.distillation.infrastructure.runner import _LIMIT_TEXT
+from app.distillation.domain.usage_limits import _LIMIT_TEXT
 
 EventKind = Literal["text", "tool", "commit", "system", "error"]
 TEXT_LIMIT = 300

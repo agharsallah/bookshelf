@@ -84,7 +84,7 @@ def test_candidates_pair_claims_of_different_papers_above_the_bar(session):
 
 
 def test_a_relation_lands_as_a_proposed_claim_edge_citing_both_papers(session):
-    from app.distillation.infrastructure.runner import FakeRunner
+    from app.distillation.application.model_runner import FakeRunner
 
     a, b = two_papers(session)
     runner = FakeRunner(SUPPORTS)
@@ -107,7 +107,7 @@ def test_a_relation_lands_as_a_proposed_claim_edge_citing_both_papers(session):
 
 
 def test_none_is_stored_rejected_and_a_pair_is_never_asked_twice(session):
-    from app.distillation.infrastructure.runner import FakeRunner
+    from app.distillation.application.model_runner import FakeRunner
 
     a, b = two_papers(session)
     first = relate(session, a.id, FakeRunner(NONE))
@@ -122,7 +122,7 @@ def test_none_is_stored_rejected_and_a_pair_is_never_asked_twice(session):
 
 
 def test_a_one_sided_verdict_is_retried_with_the_problem(session):
-    from app.distillation.infrastructure.runner import FakeRunner
+    from app.distillation.application.model_runner import FakeRunner
 
     a, _ = two_papers(session)
     one_sided = json.dumps({**json.loads(SUPPORTS), "evidence": ["A1"]})
@@ -136,7 +136,7 @@ def test_a_one_sided_verdict_is_retried_with_the_problem(session):
 def test_an_extends_that_runs_backwards_in_time_is_retried_with_the_years(session):
     # A real run had BERT (2019) and the Transformer (2017) right in its rationale ("A builds
     # on B") and the direction the wrong way round: the 2017 paper "extending" the 2019 one.
-    from app.distillation.infrastructure.runner import FakeRunner
+    from app.distillation.application.model_runner import FakeRunner
 
     a, b = two_papers(session)
     a.year, b.year = 2017, 2014
@@ -174,7 +174,7 @@ def test_new_claims_queue_a_relate_job_the_worker_can_run(session):
 
 
 def _accepted_edge(session: Session) -> tuple[Edge, str, str]:
-    from app.distillation.infrastructure.runner import FakeRunner
+    from app.distillation.application.model_runner import FakeRunner
 
     a, b = two_papers(session)
     relate(session, a.id, FakeRunner(SUPPORTS))
@@ -210,7 +210,7 @@ def test_the_atlas_folds_claims_to_their_units(session):
 
 
 def test_edge_review_accepts_a_proposed_claim_edge(client, session):
-    from app.distillation.infrastructure.runner import FakeRunner
+    from app.distillation.application.model_runner import FakeRunner
     from tests.conftest import AUTH
 
     a, _ = two_papers(session)

@@ -21,11 +21,12 @@ from sqlmodel import Session, col, select
 
 from app.core.config import get_settings
 from app.db.session import release
+from app.distillation.application.model_runner import ModelRunner, OutputError, run_structured
 from app.distillation.domain.gates import schema_errors
-from app.distillation.infrastructure.runner import ModelRunner, OutputError, run_structured
-from app.distillation.infrastructure.skills import Skill, load_skill, render_prompt
+from app.distillation.domain.skill import Skill, render_prompt
+from app.distillation.infrastructure.skills import load_skill
 from app.jobs.registry import HandlerResult, PermanentJobError
-from app.library.application.tree import document_envelope
+from app.library.domain.tree import document_envelope
 from app.models import Document, Job, Node, Recall, RecallGrade
 from app.study.application import reviews
 from app.study.application.recall_ideas import Idea, key_ideas

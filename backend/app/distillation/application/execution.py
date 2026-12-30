@@ -21,24 +21,25 @@ from sqlmodel import Session, select
 from app.core.config import get_settings
 from app.db.session import release
 from app.distillation.application import artifacts, ceiling
-from app.distillation.application.selectors import Selection, SelectorError, select_inputs
+from app.distillation.application.model_runner import ModelRunner, OutputError, run_structured
+from app.distillation.application.selectors import select_inputs
 from app.distillation.domain import gates
 from app.distillation.domain.bodies import plain_text
 from app.distillation.domain.hashing import input_hash
 from app.distillation.domain.repair import repair_blocks
-from app.distillation.domain.vocabulary import ArtifactType, Origin, RunMode, Tier
-from app.distillation.infrastructure.runner import ModelRunner, OutputError, run_structured
-from app.distillation.infrastructure.skills import (
+from app.distillation.domain.selection import Selection, SelectorError
+from app.distillation.domain.skill import (
     ParamError,
     ParamValue,
     Skill,
-    load_catalogue,
     render_prompt,
     skill_for_job_kind,
 )
+from app.distillation.domain.vocabulary import ArtifactType, Origin, RunMode, Tier
+from app.distillation.infrastructure.skills import load_catalogue
 from app.jobs.registry import HandlerResult, PermanentJobError
 from app.jobs.vocabulary import JobKind, JobState
-from app.library.application.tree import Tree
+from app.library.application.outline_tree import read_tree
 from app.models import Artifact, Document, Job
 from app.papers.domain import checks
 
@@ -143,7 +144,7 @@ def sibling_texts(session: Session, prepared: Prepared) -> dict[str, str]:
     """Other section notes of the same chapter, for the duplication gate."""
     if prepared.artifact_type is not ArtifactType.SECTION_NOTE or prepared.anchor is None:
         return {}
-    tree = Tree.load(session, prepared.document)
+    tree = read_tree(session, prepared.document)
     node = tree.by_anchor.get(prepared.anchor)
     chapter = tree.chapter_of(node) if node is not None else None
     if chapter is None:

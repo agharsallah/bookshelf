@@ -18,8 +18,8 @@ from sqlmodel import Session
 
 from app.audio.domain import reading
 from app.audio.domain.speech import Kind
+from app.distillation.domain.skill import ParamValue, Skill, skill_for_artifact_type
 from app.distillation.domain.vocabulary import ArtifactType
-from app.distillation.infrastructure.skills import ParamValue, Skill, skill_for_artifact_type
 from app.library.application import outline_tree as tree
 from app.models import Artifact, Document, Job
 from app.shared.errors import NotFoundError

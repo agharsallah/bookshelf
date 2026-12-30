@@ -18,9 +18,11 @@ from app.core.config import get_settings
 from app.distillation.application import artifacts
 from app.distillation.application.book_inputs import book_synthesis, key_passages, quote_blocks
 from app.distillation.domain.bodies import count_words, plain_text
+from app.distillation.domain.selection import Selection, SelectorError
 from app.distillation.domain.vocabulary import ArtifactType, Review
 from app.library.application.catalogue import shelf_themes
-from app.library.application.tree import Tree, block, document_envelope, scope_envelope
+from app.library.application.outline_tree import read_tree
+from app.library.domain.tree import Tree, block, document_envelope, scope_envelope
 from app.library.domain.vocabulary import Genre, NodeKind
 from app.library.infrastructure.shared_files import fetch_missing
 from app.models import Artifact, Concept, Document, Node, Note
@@ -35,33 +37,6 @@ _MAX_CONCEPTS = 500
 # The library card reads the front matter: title, copyright and preface pages.
 _FRONT_PAGES, _FRONT_BLOCKS, _FRONT_CHARS = 12, 40, 600
 _SECTION_KINDS = frozenset({NodeKind.SECTION, NodeKind.CHAPTER})
-
-
-class SelectorError(ValueError):
-    """The scope cannot produce inputs (unknown anchor, nothing to distil yet, ...)."""
-
-
-@dataclass(frozen=True, slots=True)
-class Selection:
-    inputs: dict[str, Any]
-    source_words: int  # words of source text under the scope: the compression denominator
-    valid_anchors: frozenset[str]
-    images: tuple[Path, ...] = ()  # absolute, for the CLI's `--add-dir`; never hashed
-    element: dict[str, Any] | None = None
-    # What the skill could see: the scope's subtree plus every anchor named anywhere in
-    # `inputs` (e.g. the blocks section notes cite). None: every valid anchor.
-    visible_anchors: frozenset[str] | None = None
-    # Book-wide inputs: the chapters offered, for the `coverage_min` gate. Empty: no check.
-    chapters: tuple[str, ...] = ()
-
-    def prompt_inputs(self) -> dict[str, Any]:
-        """`inputs` as the batch prompt shows them: the element's media-relative
-        `image_path` resolved to the absolute file the CLI must read. `inputs` itself (and
-        so `input_hash`, and the interactive inputs endpoint) keeps the relative path."""
-        element = self.inputs.get("element")
-        if not self.images or not isinstance(element, dict) or "image_path" not in element:
-            return self.inputs
-        return {**self.inputs, "element": {**element, "image_path": str(self.images[0])}}
 
 
 @dataclass(frozen=True, slots=True)
@@ -575,7 +550,7 @@ def select_inputs(
     fn = registry().get(selector)
     if fn is None:
         raise SelectorError(f"unknown selector {selector!r}")
-    tree = Tree.load(session, document)
+    tree = read_tree(session, document)
     note = session.get(Note, note_id) if note_id is not None else None
     if note_id is not None and (note is None or note.document_id != document.id):
         raise SelectorError(f"note {note_id} does not belong to {document.slug}")

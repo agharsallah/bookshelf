@@ -11,9 +11,9 @@ from app.core.config import get_settings
 from app.distillation.application import interactive
 from app.distillation.application.artifacts import ArtifactExistsError
 from app.distillation.application.authoring import ReviewStateError
-from app.distillation.application.selectors import SelectorError
-from app.distillation.infrastructure.runner import OutputError
-from app.distillation.infrastructure.skills import ParamError
+from app.distillation.application.model_runner import OutputError
+from app.distillation.domain.selection import SelectorError
+from app.distillation.domain.skill import ParamError
 from app.shared.errors import AppError, ConflictError, InvalidInputError, NotFoundError
 
 

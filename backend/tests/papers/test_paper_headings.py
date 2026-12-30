@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
+from app.library.domain.structure.layout import Block, Line
 from app.library.domain.structure.model import Heading, ParsedNode
 from app.library.domain.vocabulary import Genre
 from app.library.infrastructure.parsing.pdf import parse_pdf
-from app.library.infrastructure.parsing.pdf.layout import Block, Line
 from app.papers.domain.detect import PaperMode
 from app.papers.domain.headings import detect_paper_headings
 from app.papers.domain.outline import confidence, paper_strategy

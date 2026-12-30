@@ -17,7 +17,7 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 from app.distillation.domain.vocabulary import ArtifactType
-from app.library.application.outline_tree import walk
+from app.library.domain.outline import walk
 from app.library.domain.vocabulary import Genre, NodeKind
 from app.models import Artifact, Document
 from app.reading.domain.model import (

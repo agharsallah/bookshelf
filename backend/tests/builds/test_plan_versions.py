@@ -14,9 +14,10 @@ from app.builds.application.workspace_files import seed_files
 from app.builds.domain.vocabulary import BuildState
 from app.core.config import get_settings
 from app.db.migrate import MIGRATIONS_DIR
+from app.distillation.application.model_runner import FakeRunner
+from app.distillation.domain.skill import Skill
 from app.distillation.domain.vocabulary import Origin
-from app.distillation.infrastructure.runner import FakeRunner
-from app.distillation.infrastructure.skills import Skill, load_skill
+from app.distillation.infrastructure.skills import load_skill
 from app.models import Build, Document, Job
 from app.schemas.builds import BuildCreate, BuildPlan
 from app.shared.errors import ConflictError, NotFoundError

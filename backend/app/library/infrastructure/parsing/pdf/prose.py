@@ -8,6 +8,7 @@ blocks, and pair `Listing N.M` captions with their code.
 import re
 from dataclasses import dataclass
 
+from app.library.domain.structure.layout import Block
 from app.library.domain.structure.model import Crop, Heading, ParsedNode
 from app.library.domain.structure.text import (
     LISTING_CAPTION,
@@ -22,7 +23,6 @@ from app.library.domain.structure.text import (
 from app.library.domain.vocabulary import NodeKind
 from app.library.infrastructure.parsing.pdf import geometry as geo
 from app.library.infrastructure.parsing.pdf.equations import EQUATION_NO
-from app.library.infrastructure.parsing.pdf.layout import Block
 
 Placed = Block | ParsedNode | Heading
 

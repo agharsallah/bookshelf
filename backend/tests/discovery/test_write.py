@@ -10,7 +10,7 @@ import pytest
 from app.discovery.application.write import run_write
 from app.discovery.domain.vocabulary import DiscoveryStage
 from app.discovery.infrastructure.newsfeeds import SOURCES
-from app.distillation.infrastructure.runner import FakeRunner, UsageLimitError
+from app.distillation.application.model_runner import FakeRunner, UsageLimitError
 from app.retrieval.infrastructure.embedding import FakeEmbedder
 from app.schemas.discovery import DigestBody, PaperOverview
 from tests.conftest import idle_transactions

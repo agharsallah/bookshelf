@@ -1,5 +1,5 @@
 /**
- * Artifact wire shapes (backend/app/schemas/artifact.py, app/*/domain/vocabulary.py).
+ * Artifact wire shapes (backend/app/schemas/artifact.py, each context's domain/vocabulary.py).
  * An artifact is one version of one generated (or hand-written) output for a scope.
  */
 

@@ -4,8 +4,8 @@ without code."""
 import pytest
 from pydantic import ValidationError
 
-from app.core.config import Effort, Settings
-from app.distillation.domain.vocabulary import Tier
+from app.core.config import Settings
+from app.distillation.domain.vocabulary import Effort, Tier
 from app.distillation.infrastructure.models import cli_alias, cli_effort, cursor_model
 
 

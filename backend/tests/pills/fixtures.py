@@ -6,10 +6,10 @@ import uuid
 from functools import cache
 from typing import Any
 
-from app.core.config import REPO_ROOT
 from app.distillation.domain.vocabulary import ArtifactType
 from app.library.domain.vocabulary import Genre
 from app.pills.application.harvest import HarvestContext, HarvestInput, SourceArtifact, Unit
+from app.shared.paths import REPO_ROOT
 
 CONTRACTS = REPO_ROOT / "contracts"
 DOC_ID = uuid.UUID("6f1c2a7e-3b4d-4c5e-8f90-1a2b3c4d5e6f")

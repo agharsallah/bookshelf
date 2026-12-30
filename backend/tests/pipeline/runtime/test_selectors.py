@@ -5,8 +5,9 @@ from pathlib import Path
 import pytest
 from sqlmodel import Session
 
-from app.distillation.application.selectors import SelectorError, select_inputs
+from app.distillation.application.selectors import select_inputs
 from app.distillation.domain.hashing import input_hash
+from app.distillation.domain.selection import SelectorError
 from app.distillation.domain.vocabulary import ArtifactType, Origin, Review
 from app.library.domain.vocabulary import NodeKind
 from app.models import Artifact, Document

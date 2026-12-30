@@ -12,8 +12,8 @@ sets how hard a Claude rung thinks (`claude --effort`, `medium` by default). Non
 change a skill's `input_hash`, so existing artifacts are kept; force a re-run to redo them.
 """
 
-from app.core.config import Effort, Settings, get_settings
-from app.distillation.domain.vocabulary import Tier
+from app.core.config import Settings, get_settings
+from app.distillation.domain.vocabulary import Effort, Tier
 
 CLI_ALIASES: dict[Tier, str] = {
     Tier.EXPLORE: "haiku",

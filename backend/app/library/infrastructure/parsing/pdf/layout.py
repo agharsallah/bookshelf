@@ -7,18 +7,16 @@ column, not by y-coordinate, so two-column pages read left column first (§8).
 
 import re
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
-from functools import cached_property
 from typing import Any
 
 import pymupdf
 
+from app.library.domain.structure.layout import Block, Line
 from app.library.domain.structure.model import Bbox
 from app.library.domain.structure.text import (
     FIGURE_CAPTION,
     LISTING_CAPTION,
     TABLE_CAPTION,
-    join_lines,
     list_marker,
 )
 from app.library.infrastructure.parsing.pdf import mupdf
@@ -32,70 +30,6 @@ _MONO_FONT = re.compile(
 )
 _MARKER = re.compile(r"^\s*(\d{1,3}|[*\u2020\u2021\u00a7\u00b6])\s*$")
 _CAPTIONS = (FIGURE_CAPTION, TABLE_CAPTION, LISTING_CAPTION)
-
-
-@dataclass(slots=True)
-class Line:
-    page: int  # 1-based
-    bbox: Bbox
-    text: str
-    size: float
-    bold: bool = False
-    italic: bool = False
-    mono: bool = False
-    math_chars: int = 0
-    sup_markers: list[str] = field(default_factory=list)
-
-
-@dataclass
-class Block:
-    """Consecutive lines that read as one unit. `column` is set by `reading_order()`;
-    `pieces` > 1 marks a display formula glued from several MuPDF blocks (`equations`)."""
-
-    page: int
-    lines: list[Line]
-    column: tuple[float, float] = (0.0, 0.0)
-    pieces: int = 1
-
-    @cached_property
-    def bbox(self) -> Bbox:
-        return (
-            min(line.bbox[0] for line in self.lines),
-            min(line.bbox[1] for line in self.lines),
-            max(line.bbox[2] for line in self.lines),
-            max(line.bbox[3] for line in self.lines),
-        )
-
-    @cached_property
-    def text(self) -> str:
-        return join_lines([line.text for line in self.lines])
-
-    @cached_property
-    def size(self) -> float:
-        """Character-weighted font size."""
-        total = sum(len(line.text) for line in self.lines) or 1
-        return sum(line.size * len(line.text) for line in self.lines) / total
-
-    @property
-    def bold(self) -> bool:
-        return all(line.bold for line in self.lines)
-
-    @property
-    def italic(self) -> bool:
-        return sum(line.italic for line in self.lines) * 2 > len(self.lines)
-
-    @property
-    def mono(self) -> bool:
-        return all(line.mono for line in self.lines)
-
-    @property
-    def math_fraction(self) -> float:
-        chars = sum(len(line.text.strip()) for line in self.lines) or 1
-        return sum(line.math_chars for line in self.lines) / chars
-
-    @property
-    def sup_markers(self) -> list[str]:
-        return [m for line in self.lines for m in line.sup_markers]
 
 
 def _line(page: int, raw: dict[str, Any], *, ocr: bool) -> Line | None:

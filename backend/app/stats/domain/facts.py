@@ -1,12 +1,17 @@
 """The rows statistics are computed from, detached from the ORM (`collect` loads them)."""
 
+from __future__ import annotations
+
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from app.distillation.domain.vocabulary import Review
 from app.jobs.vocabulary import JobKind, JobState
-from app.models import Document
+
+if TYPE_CHECKING:
+    from app.models import Document
 
 
 @dataclass(frozen=True, slots=True)

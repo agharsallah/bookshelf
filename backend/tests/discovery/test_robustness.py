@@ -16,7 +16,7 @@ from app.discovery.domain.interests import DEFAULT_INTERESTS
 from app.discovery.domain.vocabulary import DiscoveryStage, DiscoveryTrigger
 from app.discovery.infrastructure import repository
 from app.discovery.infrastructure.duplicates import absorb
-from app.distillation.infrastructure.runner import FakeRunner, RunnerError
+from app.distillation.application.model_runner import FakeRunner, RunnerError
 from app.jobs import discovery_schedule
 from app.jobs.vocabulary import JobState
 from app.models import DiscoveryPaper, DiscoveryPick, DiscoveryRun, Job

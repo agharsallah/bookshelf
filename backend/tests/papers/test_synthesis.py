@@ -7,9 +7,10 @@ import pytest
 from sqlmodel import Session, select
 
 from app.core.config import get_settings
+from app.distillation.application.model_runner import FakeRunner
+from app.distillation.domain.skill import Skill
 from app.distillation.domain.vocabulary import ArtifactType, Review
-from app.distillation.infrastructure.runner import FakeRunner
-from app.distillation.infrastructure.skills import Skill, load_skill
+from app.distillation.infrastructure.skills import load_skill
 from app.jobs.registry import PermanentJobError
 from app.jobs.vocabulary import JobKind
 from app.library.domain.vocabulary import NodeKind

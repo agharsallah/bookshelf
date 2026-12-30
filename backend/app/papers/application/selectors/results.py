@@ -16,10 +16,11 @@ from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
 
-from app.distillation.application.selectors import Context, Selection, SelectorError, _figures
+from app.distillation.application.selectors import Context, _figures
 from app.distillation.domain.bodies import count_words
+from app.distillation.domain.selection import Selection, SelectorError
 from app.distillation.domain.vocabulary import ArtifactType
-from app.library.application.tree import Tree, block
+from app.library.domain.tree import Tree, block
 from app.library.domain.vocabulary import NodeKind
 from app.models import Node
 from app.papers.application.selectors import common

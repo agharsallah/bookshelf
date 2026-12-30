@@ -29,8 +29,8 @@ from typing import Any, Literal, get_args
 from sqlmodel import Session
 
 from app.builds.domain.vocabulary import BuildVisibility
+from app.distillation.domain.skill import Skill
 from app.distillation.domain.vocabulary import Review
-from app.distillation.infrastructure.skills import Skill
 from app.jobs.queue import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.library.domain.vocabulary import Genre

@@ -5,8 +5,8 @@ import json
 from sqlmodel import Session, select
 
 from app.core.config import get_settings
+from app.distillation.application.model_runner import FakeRunner
 from app.distillation.domain.vocabulary import ArtifactType, Review
-from app.distillation.infrastructure.runner import FakeRunner
 from app.graph.application import dedup, diagram_seeds
 from app.graph.domain.vocabulary import EdgeStatus, Relation
 from app.models import Concept, Document, Edge

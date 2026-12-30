@@ -27,7 +27,7 @@ from app.library.infrastructure.parsing import (
 )
 from app.library.infrastructure.shared_files import fetch_missing
 from app.models import Document, Node
-from app.papers.domain.detect import apply_guess, paper_mode
+from app.papers.application.genre import apply_guess, paper_mode
 from app.papers.domain.outline import paper_strategy
 
 MAX_REPORTED_WARNINGS = 50

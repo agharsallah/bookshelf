@@ -8,7 +8,7 @@ is a bare page number. Runs before hashing, so furniture never reaches a content
 import re
 from collections import Counter
 
-from app.library.infrastructure.parsing.pdf.layout import Block
+from app.library.domain.structure.layout import Block
 
 MARGIN = 0.08  # fraction of the page height at the top and at the bottom
 _PAGE_NUMBER = re.compile(

@@ -10,8 +10,8 @@ cross-book relations (`app.graph.application.pipeline`).
 """
 
 from app.distillation.application.execution import SKILL_JOB_KINDS, execute_skill_job
+from app.distillation.application.model_runner import ModelRunner
 from app.distillation.infrastructure.factory import make_runner
-from app.distillation.infrastructure.runner import ModelRunner
 from app.graph.application import bridges, dedup
 from app.graph.application.pipeline import (
     is_bridge_job,

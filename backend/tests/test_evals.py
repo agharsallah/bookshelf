@@ -7,7 +7,7 @@ import pytest
 
 from app.api.routes.search import get_answer_router, get_answer_runner, get_search_embedder
 from app.core.config import get_settings
-from app.distillation.infrastructure.runner import FakeRunner, ModelRunner
+from app.distillation.application.model_runner import FakeRunner, ModelRunner
 from app.evals.run import answerable, evaluate, events, shelf_slugs
 from app.evals.scoring import (
     Question,

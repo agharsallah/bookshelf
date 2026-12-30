@@ -13,7 +13,8 @@ reading order, and it raises the same `SelectorError` before a paper without any
 from collections.abc import Callable
 from typing import Any
 
-from app.distillation.application.selectors import Context, Selection, _concepts
+from app.distillation.application.selectors import Context, _concepts
+from app.distillation.domain.selection import Selection
 from app.distillation.domain.vocabulary import ArtifactType
 from app.papers.application.selectors import common
 from app.papers.application.selectors.study import paper_notation

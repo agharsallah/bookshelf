@@ -17,9 +17,10 @@ from typing import Any
 
 from sqlmodel import col, select
 
-from app.distillation.application.selectors import Context, Selection, SelectorError
+from app.distillation.application.selectors import Context
 from app.distillation.domain.bodies import count_words
-from app.library.application.tree import Tree
+from app.distillation.domain.selection import Selection, SelectorError
+from app.library.domain.tree import Tree
 from app.library.domain.vocabulary import NodeKind
 from app.models import PaperReference
 from app.papers.application.selectors import common

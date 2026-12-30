@@ -13,7 +13,7 @@ What is left is per item:
 import math
 from typing import Any
 
-from app.distillation.application.selectors import Selection
+from app.distillation.domain.selection import Selection
 
 
 def _key(row: dict[str, Any]) -> tuple[str, ...]:

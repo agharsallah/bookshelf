@@ -31,10 +31,11 @@ from sqlmodel import Session, col, select
 from app.core.config import get_settings
 from app.db.session import release
 from app.distillation.application import ceiling
+from app.distillation.application.model_runner import ModelRunner, OutputError, run_structured
 from app.distillation.domain.gates import schema_errors
 from app.distillation.domain.hashing import input_hash
-from app.distillation.infrastructure.runner import ModelRunner, OutputError, run_structured
-from app.distillation.infrastructure.skills import Skill, load_skill, render_prompt
+from app.distillation.domain.skill import Skill, render_prompt
+from app.distillation.infrastructure.skills import load_skill
 from app.graph.application.dedup import DenseEmbedder, cosine
 from app.graph.application.edges import EdgeDraft, find_edge
 from app.graph.application.evidence import clip

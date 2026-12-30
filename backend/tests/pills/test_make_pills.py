@@ -10,13 +10,14 @@ import pytest
 from jsonschema import Draft202012Validator
 from sqlmodel import Session, select
 
-from app.core.config import REPO_ROOT
 from app.distillation.application.execution import execute_skill_job
-from app.distillation.application.selectors import Selection, SelectorError, select_inputs
+from app.distillation.application.model_runner import FakeRunner
+from app.distillation.application.selectors import select_inputs
 from app.distillation.domain import gates
+from app.distillation.domain.selection import Selection, SelectorError
+from app.distillation.domain.skill import GateConfig
 from app.distillation.domain.vocabulary import ArtifactType
-from app.distillation.infrastructure.runner import FakeRunner
-from app.distillation.infrastructure.skills import GateConfig, load_skill
+from app.distillation.infrastructure.skills import load_skill
 from app.jobs import queue
 from app.jobs.queue import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
@@ -25,6 +26,7 @@ from app.models.pill import Pill
 from app.pills.application.store import sync_document
 from app.pills.domain import checks
 from app.pills.domain.vocabulary import PillKind
+from app.shared.paths import REPO_ROOT
 from tests.api.factories import make_artifact
 from tests.pills.fixtures import example
 

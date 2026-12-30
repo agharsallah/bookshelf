@@ -10,7 +10,7 @@ from sqlmodel import Session
 
 from app.distillation.application import ceiling
 from app.distillation.application.execution import SKILL_JOB_KINDS, execute_skill_job
-from app.distillation.infrastructure.runner import FakeRunner, RunnerError, UsageLimitError
+from app.distillation.application.model_runner import FakeRunner, RunnerError, UsageLimitError
 from app.graph.application.pipeline import dedup_spec, run_dedup_job
 from app.jobs import queue
 from app.jobs.registry import PermanentJobError

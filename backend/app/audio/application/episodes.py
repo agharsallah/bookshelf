@@ -17,8 +17,8 @@ from app.audio.application.sources import Source, script_params
 from app.audio.domain import reading
 from app.audio.infrastructure import store
 from app.distillation.application.artifacts import pick_preferred
+from app.distillation.domain.skill import ParamValue, Skill
 from app.distillation.domain.vocabulary import ArtifactType, Review
-from app.distillation.infrastructure.skills import ParamValue, Skill
 from app.models import Artifact, Document
 from app.schemas.audio import (
     AudioEpisode,

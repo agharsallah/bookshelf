@@ -16,16 +16,20 @@ Nothing is summarised or rewritten; the text is only made fit to hear:
 - every turn cites the block it reads, so the reader can follow the voice passage by passage.
 """
 
+from __future__ import annotations
+
 import hashlib
 import json
 import re
 import unicodedata
 from collections.abc import Iterator, Mapping
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from app.library.application.outline_tree import TreeItem
+from app.library.domain.outline import TreeItem
 from app.library.domain.vocabulary import NodeKind
-from app.models import Node
+
+if TYPE_CHECKING:
+    from app.models import Node
 
 WORDS_PER_PART = 220
 HEADING_WORDS = 10  # a paragraph this short without closing punctuation is a heading

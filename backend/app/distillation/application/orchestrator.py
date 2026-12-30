@@ -49,8 +49,9 @@ from app.graph.application import pipeline as graph
 from app.jobs import queue
 from app.jobs.queue import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
-from app.library.application.tree import Tree
+from app.library.application.outline_tree import read_tree
 from app.library.domain.structure.text import is_prose_grid
+from app.library.domain.tree import Tree
 from app.library.domain.vocabulary import DocumentStatus, Genre, NodeKind
 from app.models import Artifact, Document, Job, Node
 from app.pills.application import triggers as pill_triggers
@@ -127,7 +128,7 @@ class State:
 
     @classmethod
     def load(cls, session: Session, document: Document) -> "State":
-        return cls(session=session, document=document, tree=Tree.load(session, document))
+        return cls(session=session, document=document, tree=read_tree(session, document))
 
     def has(self, kind: ArtifactType, anchor: str | None) -> bool:
         """A live (non-rejected) artifact of `kind` exists for this scope."""

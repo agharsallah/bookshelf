@@ -13,9 +13,10 @@ from typing import Any
 from sqlmodel import Session, col, select
 
 from app.distillation.application import artifacts
-from app.distillation.application.selectors import Context, SelectorError
+from app.distillation.application.selectors import Context
+from app.distillation.domain.selection import SelectorError
 from app.distillation.domain.vocabulary import ArtifactType
-from app.library.application.tree import Tree, block
+from app.library.domain.tree import Tree, block
 from app.models import Node, PaperMeta, PaperReference
 from app.papers.domain.units import abstract_of, role_of, units
 

@@ -1,5 +1,5 @@
 /**
- * Papers wire shapes (backend/app/schemas/{papers,paper_shelf}.py, app/*/domain/vocabulary.py;
+ * Papers wire shapes (backend/app/schemas/{papers,paper_shelf}.py, each context's domain/vocabulary.py;
  * docs/PAPERS.md §2, §7). A paper is a document with `genre = 'paper'`; these are the
  * shelf rows, its metadata, your ratings and passes, its bibliography and the reading queue.
  */

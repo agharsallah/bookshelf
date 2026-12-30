@@ -7,8 +7,9 @@ import pytest
 from sqlmodel import Session
 
 from app.core.config import get_settings
+from app.distillation.domain.skill import Skill
 from app.distillation.domain.vocabulary import ArtifactType
-from app.distillation.infrastructure.skills import Skill, load_skill
+from app.distillation.infrastructure.skills import load_skill
 from app.models import Document
 from app.study.application.recall_grading import SKILL_NAME
 from tests.api.factories import make_artifact, make_book

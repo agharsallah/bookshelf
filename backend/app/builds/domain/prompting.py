@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 
 from app.builds.domain.toolchains import FORBIDDEN
-from app.core.config import Effort
+from app.distillation.domain.vocabulary import Effort
 
 REPORT_KEYS = ("status", "done", "not_done", "next_steps", "run_it")
 

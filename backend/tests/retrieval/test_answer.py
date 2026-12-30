@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from sqlmodel import Session
 
 from app.core import lifecycle
-from app.distillation.infrastructure.runner import FakeRunner
+from app.distillation.application.model_runner import FakeRunner
 from app.retrieval.application import answer
 from app.retrieval.application.router import QueryRouter
 from app.retrieval.infrastructure.embedding import FakeEmbedder

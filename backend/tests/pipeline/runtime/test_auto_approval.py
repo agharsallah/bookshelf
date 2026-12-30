@@ -2,8 +2,8 @@
 
 import pytest
 
+from app.distillation.application.model_runner import FakeRunner
 from app.distillation.domain.vocabulary import Review
-from app.distillation.infrastructure.runner import FakeRunner
 from app.jobs.vocabulary import JobKind
 from app.settings.application import app_settings
 from tests.pipeline.runtime.conftest import body, paragraph, reply

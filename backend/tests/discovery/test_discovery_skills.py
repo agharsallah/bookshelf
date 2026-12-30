@@ -13,8 +13,8 @@ from app.discovery.application.write import LEARNING, PARTS
 from app.discovery.domain.explanation import SourceCheck, drawing_problems, has_picture
 from app.discovery.domain.interests import DEFAULT_INTERESTS, Interests
 from app.discovery.domain.paper import GRADES
+from app.distillation.domain.skill import batch_prompt
 from app.distillation.domain.vocabulary import Tier
-from app.distillation.infrastructure.skills import batch_prompt
 from app.schemas.discovery import OverviewPart, PaperGrades, PaperOverview
 
 TIERS = {

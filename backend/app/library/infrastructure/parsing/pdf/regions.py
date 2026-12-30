@@ -13,12 +13,12 @@ from dataclasses import dataclass, field
 
 import pymupdf
 
+from app.library.domain.structure.layout import Block
 from app.library.domain.structure.model import Bbox, Crop, ParsedNode
 from app.library.domain.structure.text import FIGURE_CAPTION, TABLE_CAPTION, aside_label, table_text
 from app.library.domain.vocabulary import NodeKind
 from app.library.infrastructure.parsing.pdf import geometry as geo
 from app.library.infrastructure.parsing.pdf import mupdf
-from app.library.infrastructure.parsing.pdf.layout import Block
 
 _CAPTION_GAP = 72.0  # max vertical distance between a graphic and its caption (pt)
 _CLUSTER_PAD = 20.0  # drawings closer than this belong to the same figure

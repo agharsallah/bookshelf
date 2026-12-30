@@ -18,10 +18,11 @@ from sqlmodel import Session
 from app.core.config import get_settings
 from app.distillation.application import authoring
 from app.distillation.application.execution import execute_skill_job
+from app.distillation.application.model_runner import FakeRunner, OutputError
 from app.distillation.domain import gates
+from app.distillation.domain.skill import Skill
 from app.distillation.domain.vocabulary import ArtifactType, Tier
-from app.distillation.infrastructure.runner import FakeRunner, OutputError
-from app.distillation.infrastructure.skills import Skill, load_catalogue
+from app.distillation.infrastructure.skills import load_catalogue
 from app.jobs import queue
 from app.jobs.queue import JobSpec
 from app.jobs.vocabulary import JobKind, JobState

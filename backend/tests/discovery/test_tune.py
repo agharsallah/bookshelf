@@ -13,7 +13,7 @@ from app.discovery.application.profile import (
 from app.discovery.application.tune import run_tune
 from app.discovery.domain.interests import DEFAULT_INTERESTS
 from app.discovery.domain.vocabulary import DiscoveryFeedbackKind as Kind
-from app.distillation.infrastructure.runner import FakeRunner
+from app.distillation.application.model_runner import FakeRunner
 from app.jobs.registry import PermanentJobError
 from app.models import DiscoveryFeedback, ReadingCandidate
 from app.schemas.discovery import InterestsProposal

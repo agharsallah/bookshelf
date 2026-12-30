@@ -15,7 +15,7 @@ import uuid
 from collections.abc import Collection, Iterable, Mapping
 from typing import Any
 
-from app.distillation.application.selectors import Selection
+from app.distillation.domain.selection import Selection
 from app.papers.domain.vocabulary import ClaimStrength, SectionRole
 
 NAMESPACE = uuid.UUID("0b6a4f0e-2f43-5d0c-9a51-6c1a1e7d3c22")

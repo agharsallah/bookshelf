@@ -15,7 +15,7 @@ from sqlmodel import Session, col, select
 
 from app.distillation.domain import render_markdown as md
 from app.distillation.domain.vocabulary import Review
-from app.library.application.outline_tree import TreeItem, build_tree, walk
+from app.library.domain.outline import TreeItem, build_tree, walk
 from app.library.domain.vocabulary import NodeKind
 from app.models import Artifact, Document, Node
 from app.reading.application import edition

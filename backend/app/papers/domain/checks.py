@@ -29,8 +29,8 @@ import re
 from collections.abc import Callable, Iterable
 from typing import Any
 
-from app.distillation.application.selectors import Selection
 from app.distillation.domain.bodies import cited_anchors
+from app.distillation.domain.selection import Selection
 from app.papers.domain.claims import check_claims
 from app.papers.domain.extraction_checks import check_citations, check_results
 from app.papers.domain.latex_checks import check_math_description

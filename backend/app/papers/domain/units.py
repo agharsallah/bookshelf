@@ -13,10 +13,16 @@ Not distilled:
   a skipped container anyway, so it never reaches `Tree.chapters()`).
 """
 
-from app.library.application.tree import Tree
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from app.library.domain.tree import Tree
 from app.library.domain.vocabulary import NodeKind
-from app.models import Node
 from app.papers.domain.vocabulary import SectionRole
+
+if TYPE_CHECKING:
+    from app.models import Node
 
 UNDISTILLED_ROLES = frozenset({SectionRole.ABSTRACT, SectionRole.REFERENCES})
 

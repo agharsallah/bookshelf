@@ -23,7 +23,7 @@ from qdrant_client import QdrantClient, models
 from sqlmodel import Session
 
 from app.db.session import release
-from app.library.application.tree import Tree
+from app.library.application.outline_tree import read_tree
 from app.models import Document
 from app.papers.application.claim_points import CLAIMS_AVG_LEN, claim_points
 from app.retrieval.application.points import (
@@ -172,7 +172,7 @@ def index_document(
     Assumes the collections exist (`ensure_collections`). Returns per-collection counts.
     """
     client = client or get_client()
-    tree = Tree.load(session, document)
+    tree = read_tree(session, document)
     blocks = block_points(tree, model_id=embedder.model_id)
     distillations = distillation_points(
         tree, approved_artifacts(session, document.id), model_id=embedder.model_id

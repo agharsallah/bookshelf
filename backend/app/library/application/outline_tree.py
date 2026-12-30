@@ -6,56 +6,20 @@ path of sibling ordinals, so ordering never depends on how anchors happen to sor
 """
 
 import uuid
-from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
 
 from sqlalchemy import CTE, func
 from sqlalchemy.dialects.postgresql import array
 from sqlmodel import Session, col, select
 
 from app.db.sql import anchor_under
+from app.library.domain.outline import TreeItem, build_tree
+from app.library.domain.tree import Tree
 from app.library.domain.vocabulary import CONTAINER_KINDS, LEAF_KINDS
-from app.models import Node
+from app.models import Document, Node
 from app.shared.errors import NotFoundError
 
 # Upper bound on the nodes one `GET /nodes/...` subtree returns.
 SUBTREE_CAP = 2000
-
-
-@dataclass(slots=True)
-class TreeItem:
-    """A node and its children, in sibling order."""
-
-    node: Node
-    children: list["TreeItem"] = field(default_factory=list)
-
-    def walk(self) -> Iterable["TreeItem"]:
-        """This item, then its descendants, in reading (pre-)order."""
-        yield self
-        for child in self.children:
-            yield from child.walk()
-
-
-def build_tree(nodes: Sequence[Node]) -> list[TreeItem]:
-    """Assemble nodes into trees. Roots are nodes whose parent is absent from `nodes`.
-
-    Children keep the order they appear in `nodes`, so pass them sorted by ordinal (or in
-    reading order). Linear time; no per-node queries.
-    """
-    items = {node.id: TreeItem(node) for node in nodes}
-    roots: list[TreeItem] = []
-    for node in nodes:
-        parent = items.get(node.parent_id) if node.parent_id is not None else None
-        (parent.children if parent is not None else roots).append(items[node.id])
-    for item in items.values():
-        item.children.sort(key=lambda child: child.node.ordinal)
-    roots.sort(key=lambda root: root.node.ordinal)
-    return roots
-
-
-def walk(roots: Iterable[TreeItem]) -> Iterable[TreeItem]:
-    for root in roots:
-        yield from root.walk()
 
 
 def load_tree(
@@ -137,3 +101,11 @@ def load_subtree(session: Session, node: Node, *, cap: int = SUBTREE_CAP) -> tup
     truncated = len(rows) > cap
     roots = build_tree(rows[:cap])
     return roots[0], truncated
+
+
+def read_tree(session: Session, document: Document) -> Tree:
+    """The whole document in memory, for whoever asks about scopes and leaves (one query)."""
+    nodes = session.exec(
+        select(Node).where(Node.document_id == document.id).order_by(col(Node.ordinal))
+    ).all()
+    return Tree.of(document, nodes)

@@ -20,16 +20,11 @@ from typing import Any
 from sqlmodel import Session, col, select
 
 from app.distillation.application import artifacts
-from app.distillation.application.selectors import (
-    Context,
-    Selection,
-    SelectorError,
-    _concepts,
-    _figures,
-)
+from app.distillation.application.selectors import Context, _concepts, _figures
 from app.distillation.domain.bodies import plain_text
+from app.distillation.domain.selection import Selection, SelectorError
 from app.distillation.domain.vocabulary import ArtifactType, Review
-from app.library.application.tree import Tree, block, document_envelope
+from app.library.domain.tree import Tree, block, document_envelope
 from app.library.domain.vocabulary import Genre, NodeKind
 from app.models import Artifact, Document, Node
 from app.papers.application.selectors import common

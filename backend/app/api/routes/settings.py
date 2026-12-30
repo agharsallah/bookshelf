@@ -10,7 +10,8 @@ from sqlmodel import Session
 from app.api.deps import SessionDep, SettingsDep
 from app.api.pipeline import SkillsDirDep
 from app.core.security import require_api_key
-from app.distillation.infrastructure.skills import Skill, load_catalogue
+from app.distillation.domain.skill import Skill
+from app.distillation.infrastructure.skills import load_catalogue
 from app.papers.application.profile import PAPER_DERIVES
 from app.schemas.settings import (
     AutoDeriveChoice,

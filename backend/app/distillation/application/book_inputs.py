@@ -15,7 +15,7 @@ from sqlmodel import Session
 from app.distillation.application import artifacts
 from app.distillation.domain.bodies import cited_anchors, iter_objects
 from app.distillation.domain.vocabulary import ArtifactType
-from app.library.application.tree import Tree
+from app.library.domain.tree import Tree
 from app.library.domain.vocabulary import NodeKind
 from app.models import Artifact, Document, Node
 

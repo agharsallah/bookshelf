@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.distillation.application.execution import execute_skill_job
-from app.distillation.infrastructure.runner import FakeRunner
+from app.distillation.application.model_runner import FakeRunner
 from app.jobs import queue
 from app.jobs.vocabulary import JobKind
 from app.models import Document, Job

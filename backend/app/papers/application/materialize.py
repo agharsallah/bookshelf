@@ -43,7 +43,8 @@ from app.distillation.domain.vocabulary import ArtifactType, Review
 from app.graph.domain.vocabulary import EntityKind
 from app.jobs.queue import JobSpec
 from app.jobs.vocabulary import JobKind
-from app.library.application.tree import Tree
+from app.library.application.outline_tree import read_tree
+from app.library.domain.tree import Tree
 from app.library.domain.vocabulary import DocumentStatus
 from app.models import Artifact, Claim, Document, Edge
 from app.papers.application.claim_pairs import relate_spec
@@ -131,7 +132,7 @@ _FIELDS = ("artifact_id", "key", "text", "kind", "strength", "evidence", "unit")
 def sync_claims(session: Session, document: Document) -> ClaimsSynced:
     """Make `claims` hold exactly the effective claim_set's claims. Commits."""
     artifact = effective(session, document.id, ArtifactType.CLAIM_SET)
-    wanted = _desired(document, artifact, Tree.load(session, document)) if artifact else {}
+    wanted = _desired(document, artifact, read_tree(session, document)) if artifact else {}
     current = {
         c.id: c for c in session.exec(select(Claim).where(Claim.document_id == document.id)).all()
     }

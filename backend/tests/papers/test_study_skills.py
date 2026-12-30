@@ -13,8 +13,8 @@ from sqlmodel import Session
 
 from app.distillation.application import interactive
 from app.distillation.application.execution import execute_skill_job, prepare
+from app.distillation.application.model_runner import FakeRunner, OutputError
 from app.distillation.domain.vocabulary import ArtifactType, Review, Tier
-from app.distillation.infrastructure.runner import FakeRunner, OutputError
 from app.distillation.infrastructure.skills import load_catalogue
 from app.jobs import queue
 from app.jobs.queue import JobSpec

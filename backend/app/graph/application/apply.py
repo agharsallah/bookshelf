@@ -47,6 +47,7 @@ from app.graph.application.edges import (
     reconcile,
 )
 from app.graph.application.refs import Ref, split_anchor
+from app.graph.domain.names import merged_aliases, normalize
 from app.graph.domain.vocabulary import ConceptKind, EdgeStatus, EntityKind, Relation
 from app.models import Artifact, Concept, Edge, node_ref
 
@@ -142,7 +143,7 @@ class _Builder:
 
     def _upsert(self, item: dict[str, Any]) -> None:
         canonical = " ".join(item["canonical"].split())
-        key = names.normalize(canonical)
+        key = normalize(canonical)
         aliases = [a for a in item.get("aliases", []) if isinstance(a, str)]
         concept = self.by_name.get(key)
         if concept is None:
@@ -154,9 +155,7 @@ class _Builder:
             self.session.add(concept)
             self.session.flush()
             self.result.created.append(concept.id)
-        concept.aliases = names.merged_aliases(
-            concept.aliases, [canonical, *aliases], concept.canonical
-        )
+        concept.aliases = merged_aliases(concept.aliases, [canonical, *aliases], concept.canonical)
         blurb = plain_text(item.get("blurb", [])).strip()
         cites = self._qualified(
             sorted(
@@ -176,7 +175,7 @@ class _Builder:
             concept.blurb, concept.blurb_cites = blurb, cites
         self.session.add(concept)
         for name in [canonical, *aliases]:
-            self.by_name.setdefault(names.normalize(name), concept)
+            self.by_name.setdefault(normalize(name), concept)
 
     # --- Edges ---------------------------------------------------------------------
 
@@ -184,7 +183,7 @@ class _Builder:
         kind = value.get("kind") if isinstance(value, dict) else None
         ref = value.get("ref") if isinstance(value, dict) else None
         if kind == "concept" and isinstance(ref, str):
-            concept = self.by_name.get(names.normalize(ref))
+            concept = self.by_name.get(normalize(ref))
             if concept is not None:
                 return Ref.concept(concept.id)
             self.result.problems.append(f"{where}: unknown concept {ref!r}")

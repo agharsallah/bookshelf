@@ -191,7 +191,7 @@ def test_a_retried_job_whose_output_exists_is_skipped_without_a_model_call(
     """Retry queues the work again without `force`: when its output is already there (same
     input), the new job skips for free instead of redoing it."""
     from app.distillation.application.execution import execute_skill_job
-    from app.distillation.infrastructure.runner import FakeRunner
+    from app.distillation.application.model_runner import FakeRunner
     from tests.pipeline.runtime.conftest import body, paragraph, reply
 
     first = job_of(session, JobKind.SUMMARIZE, book, "ch01")

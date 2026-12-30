@@ -28,8 +28,9 @@ from sqlalchemy import func
 from sqlmodel import Session, col, select
 
 from app.core.config import get_settings
+from app.distillation.domain.skill import ParamError, Skill
 from app.distillation.domain.vocabulary import ArtifactType, Tier
-from app.distillation.infrastructure.skills import ParamError, Skill, load_catalogue
+from app.distillation.infrastructure.skills import load_catalogue
 from app.jobs.queue import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.library.application.documents import get_document

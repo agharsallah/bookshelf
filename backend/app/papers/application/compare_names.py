@@ -13,6 +13,7 @@ from typing import Any
 from sqlmodel import Session
 
 from app.graph.application import names
+from app.graph.domain.names import normalize
 from app.graph.domain.vocabulary import ConceptKind
 from app.models import Concept
 from app.papers.domain.compare import FIELDS, Canon, Field
@@ -37,8 +38,7 @@ def concept_canon(session: Session, rows: Iterable[Mapping[str, Any]]) -> Canon:
         kind: {
             key: concept.canonical
             for n in group
-            if (concept := found.get(key := names.normalize(n))) is not None
-            and _fits(concept, kind)
+            if (concept := found.get(key := normalize(n))) is not None and _fits(concept, kind)
         }
         for kind, group in wanted.items()
     }

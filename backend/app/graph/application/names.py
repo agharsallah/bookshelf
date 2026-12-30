@@ -11,12 +11,8 @@ from sqlalchemy import func, or_, text
 from sqlmodel import Session, col, select
 
 from app.graph.application.refs import survivor
+from app.graph.domain.names import normalize
 from app.models import Concept
-
-
-def normalize(name: str) -> str:
-    """The comparison key: lowercase, single spaces, no surrounding punctuation."""
-    return " ".join(name.lower().split()).strip(" .,:;")
 
 
 def lookup(session: Session, names: Iterable[str]) -> dict[str, Concept]:
@@ -49,18 +45,6 @@ def lookup(session: Session, names: Iterable[str]) -> dict[str, Concept]:
 
 def find(session: Session, name: str) -> Concept | None:
     return lookup(session, [name]).get(normalize(name))
-
-
-def merged_aliases(current: Iterable[str], extra: Iterable[str], canonical: str) -> list[str]:
-    """`current` plus the new names in `extra`, never repeating one or the canonical."""
-    seen = {normalize(canonical)}
-    out: list[str] = []
-    for alias in [*current, *extra]:
-        key = normalize(alias)
-        if key and key not in seen:
-            seen.add(key)
-            out.append(alias.strip())
-    return out
 
 
 def live_concepts(session: Session) -> list[Concept]:

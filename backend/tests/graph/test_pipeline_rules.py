@@ -6,8 +6,8 @@ import pytest
 from sqlmodel import Session, select
 
 from app.distillation.application import authoring, orchestrator
+from app.distillation.application.model_runner import FakeRunner
 from app.distillation.domain.vocabulary import Review
-from app.distillation.infrastructure.runner import FakeRunner
 from app.graph.domain.vocabulary import EdgeStatus
 from app.jobs import queue
 from app.jobs.handlers import skills as skill_handler

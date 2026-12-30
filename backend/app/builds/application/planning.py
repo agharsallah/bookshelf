@@ -31,17 +31,18 @@ from app.builds.infrastructure.agents import load_agent
 from app.builds.infrastructure.github import GhCli, GitHub
 from app.core.config import Settings, get_settings
 from app.db.session import release
-from app.distillation.domain.gates import schema_errors
-from app.distillation.domain.vocabulary import Origin
-from app.distillation.infrastructure.runner import (
-    ClaudeCliRunner,
+from app.distillation.application.model_runner import (
     ModelRunner,
     OutputError,
     RunnerError,
     UsageLimitError,
     run_structured,
 )
-from app.distillation.infrastructure.skills import Skill, load_skill, render_prompt
+from app.distillation.domain.gates import schema_errors
+from app.distillation.domain.skill import Skill, render_prompt
+from app.distillation.domain.vocabulary import Origin
+from app.distillation.infrastructure.runner import ClaudeCliRunner
+from app.distillation.infrastructure.skills import load_skill
 from app.jobs.handlers.skills import default_runner
 from app.jobs.registry import HandlerResult, JobContext, PermanentJobError
 from app.jobs.vocabulary import JobState

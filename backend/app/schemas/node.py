@@ -5,7 +5,7 @@ from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.library.application.outline_tree import TreeItem
+from app.library.domain.outline import TreeItem
 from app.library.domain.vocabulary import NodeKind
 
 # Same grammar as the render contract's `anchor` ($defs/anchor).

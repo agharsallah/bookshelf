@@ -22,6 +22,7 @@ from app.jobs.queue import JobSpec
 from app.jobs.vocabulary import JobKind, JobState
 from app.library.application import catalogue
 from app.library.application.blurbs import blurbs
+from app.library.domain.genre import human_genre_meta
 from app.library.domain.vocabulary import LEAF_KINDS, DocumentStatus, Genre, NodeKind
 from app.library.infrastructure import library_folder as library
 from app.library.infrastructure.media import prune_document_media
@@ -170,13 +171,6 @@ def job_summary(session: Session, document_id: uuid.UUID) -> dict[JobKind, dict[
 
 
 _EDITABLE = frozenset({"title", "authors", "year", "tags", "language", "genre", "category"})
-# `documents.meta` key: set when a human chose the genre, so detection never overrides it.
-GENRE_SOURCE = "genre_source"
-
-
-def human_genre_meta(meta: dict[str, Any]) -> dict[str, Any]:
-    """`meta` marked as carrying a human-chosen genre (a new dict: jsonb needs reassigning)."""
-    return {**meta, GENRE_SOURCE: "human"}
 
 
 def update_document(session: Session, document: Document, changes: dict[str, Any]) -> Document:

@@ -6,7 +6,8 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from app.distillation.infrastructure.skills import ParamError, SkillMeta, load_catalogue
+from app.distillation.domain.skill import ParamError, SkillMeta
+from app.distillation.infrastructure.skills import load_catalogue
 from tests.pipeline.runtime.conftest import AUDIO_META, AUDIO_SKILL, write_audio_skill
 
 BASE = {"name": AUDIO_SKILL, "version": 1, **AUDIO_META}

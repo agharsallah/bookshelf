@@ -14,7 +14,7 @@ from app.discovery.domain.interests import DEFAULT_INTERESTS
 from app.discovery.domain.news import Likeness, NewsItem, one_a_page, unknown_numbers, url_key
 from app.discovery.domain.vocabulary import DiscoveryStage
 from app.discovery.infrastructure import newsfeeds, newssearch
-from app.distillation.infrastructure.runner import FakeRunner, UsageLimitError
+from app.distillation.application.model_runner import FakeRunner, UsageLimitError
 from app.jobs.handlers import discovery as handlers
 from app.jobs.registry import JobContext, PermanentJobError, get_handler
 from app.jobs.vocabulary import JobKind

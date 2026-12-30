@@ -19,7 +19,8 @@ from app.audio.infrastructure import store as audio_store
 from app.core.config import get_settings
 from app.distillation.application.artifacts import pick_preferred
 from app.distillation.domain.vocabulary import ArtifactType, Review
-from app.library.application.tree import Tree
+from app.library.application.outline_tree import read_tree
+from app.library.domain.tree import Tree
 from app.library.domain.vocabulary import NodeKind
 from app.models import Artifact, Document
 from app.pills.application import graph_inputs
@@ -91,7 +92,7 @@ def newest_renders(
 def load(session: Session, document: Document) -> HarvestInputs:
     """Everything `harvest_document` reads for `document`."""
     artifacts = preferred_sources(session, document.id)
-    tree = Tree.load(session, document)
+    tree = read_tree(session, document)
     claim_sets = [a for a in artifacts if a.type is ArtifactType.CLAIM_SET]
     context = HarvestContext(
         document_id=document.id,

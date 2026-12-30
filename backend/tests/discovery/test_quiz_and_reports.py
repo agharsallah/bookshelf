@@ -16,7 +16,7 @@ from app.discovery.domain.vocabulary import (
     ReportProblem,
 )
 from app.discovery.infrastructure.duplicates import absorb
-from app.distillation.infrastructure.runner import FakeRunner
+from app.distillation.application.model_runner import FakeRunner
 from app.jobs.registry import PermanentJobError
 from app.jobs.vocabulary import JobKind, JobState
 from app.models import DiscoveryAnswer, DiscoveryCard, DiscoveryReport, Job

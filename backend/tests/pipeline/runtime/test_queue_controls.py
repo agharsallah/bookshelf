@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.core.config import get_settings
-from app.distillation.infrastructure.runner import UsageLimitError
+from app.distillation.application.model_runner import UsageLimitError
 from app.jobs import presence, queue, steering
 from app.jobs.queue import JobSpec
 from app.jobs.registry import HandlerResult, JobContext

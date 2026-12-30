@@ -16,15 +16,10 @@ from pathlib import Path
 import pymupdf
 
 from app.library.domain.structure.anchors import assign_anchors
+from app.library.domain.structure.layout import Block
 from app.library.domain.structure.model import ParsedDocument, ParsedNode, ParseError
 from app.library.domain.structure.override import OverrideChapter
-from app.library.domain.structure.text import split_authors
-from app.library.domain.structure.tree import build_tree
-from app.library.infrastructure.parsing.pdf import geometry as geo
-from app.library.infrastructure.parsing.pdf import mupdf
-from app.library.infrastructure.parsing.pdf.equations import merge_equations
-from app.library.infrastructure.parsing.pdf.furniture import strip_furniture
-from app.library.infrastructure.parsing.pdf.headings import (
+from app.library.domain.structure.placement import (
     DetectedOutline,
     Item,
     OutlineStrategy,
@@ -35,12 +30,13 @@ from app.library.infrastructure.parsing.pdf.headings import (
     place_outline,
     toc_entries,
 )
-from app.library.infrastructure.parsing.pdf.layout import (
-    Block,
-    extract_blocks,
-    reading_order,
-    text_area,
-)
+from app.library.domain.structure.text import split_authors
+from app.library.domain.structure.tree import build_tree
+from app.library.infrastructure.parsing.pdf import geometry as geo
+from app.library.infrastructure.parsing.pdf import mupdf
+from app.library.infrastructure.parsing.pdf.equations import merge_equations
+from app.library.infrastructure.parsing.pdf.furniture import strip_furniture
+from app.library.infrastructure.parsing.pdf.layout import extract_blocks, reading_order, text_area
 from app.library.infrastructure.parsing.pdf.prose import (
     Footnote,
     attach_footnotes,

@@ -24,10 +24,10 @@ from sqlalchemy import or_
 from sqlmodel import Session, col, select
 
 from app.distillation.domain.vocabulary import Origin
-from app.graph.application import names
 from app.graph.application.apply import sync_document
 from app.graph.application.edges import HUMAN, EdgeKey, find_edge, union
 from app.graph.application.refs import split_anchor
+from app.graph.domain.names import merged_aliases, normalize
 from app.graph.domain.vocabulary import EdgeStatus, EntityKind, Relation
 from app.models import Concept, Edge
 
@@ -124,7 +124,7 @@ def merge(session: Session, loser_id: uuid.UUID, survivor_id: uuid.UUID) -> Conc
             session.add(edge)
         session.flush()
 
-    survivor.aliases = names.merged_aliases(
+    survivor.aliases = merged_aliases(
         survivor.aliases, [loser.canonical, *loser.aliases], survivor.canonical
     )
     if not survivor.blurb and loser.blurb:
@@ -152,8 +152,8 @@ def unmerge(session: Session, loser_id: uuid.UUID) -> Concept:
     if loser.merged_into is None:
         raise MergeError(f"{loser.canonical!r} is not merged.")
     survivor = _get(session, loser.merged_into)
-    taken = {names.normalize(n) for n in [loser.canonical, *loser.aliases]}
-    survivor.aliases = [a for a in survivor.aliases if names.normalize(a) not in taken]
+    taken = {normalize(n) for n in [loser.canonical, *loser.aliases]}
+    survivor.aliases = [a for a in survivor.aliases if normalize(a) not in taken]
     loser.merged_into = None
     # A person just decided it stands on its own: curated, so the re-sync below (which
     # garbage-collects skill concepts no artifact backs any more) must never delete it.

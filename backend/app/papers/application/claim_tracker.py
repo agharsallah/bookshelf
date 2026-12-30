@@ -15,7 +15,7 @@ from app.graph.application import evidence as ev
 from app.graph.application.views import passage_out
 from app.graph.domain.vocabulary import EdgeStatus, EntityKind, Relation
 from app.jobs.queue import enqueue
-from app.library.application.tree import Tree
+from app.library.application.outline_tree import read_tree
 from app.models import Claim, Document, Edge
 from app.papers.application.claim_pairs import relate_spec
 from app.papers.application.materialize import effective
@@ -90,7 +90,7 @@ def paper_claims(session: Session, document: Document) -> PaperClaims:
         public = ClaimPublic.model_validate(claim).model_dump()
         by_unit[claim.unit].append(ClaimWithRelations(**public, relations=counts[str(claim.id)]))
     groups = []
-    for unit in units(Tree.load(session, document)):
+    for unit in units(read_tree(session, document)):
         if unit.anchor in by_unit:
             role = role_of(unit)
             groups.append(
@@ -189,7 +189,7 @@ def claim_marks(session: Session, document: Document, unit: str | None) -> Claim
             mark.supported_by += c.supported_by
             mark.contradicted_by += c.contradicted_by
             mark.extended_by += c.extended_by
-    order = {n.anchor: i for i, n in enumerate(Tree.load(session, document).walk())}
+    order = {n.anchor: i for i, n in enumerate(read_tree(session, document).walk())}
     ranked = sorted(marks.values(), key=lambda m: (order.get(m.anchor, 1 << 30), m.anchor))
     return ClaimMarks(document_id=document.id, unit=unit, marks=ranked)
 

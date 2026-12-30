@@ -17,8 +17,8 @@ from sqlmodel import Session
 from app.audio.application.sources import SourceError, reading_source, script_params
 from app.audio.domain.speech import FORMAT_SPEAKERS, default_cast, default_voices, speaker_count
 from app.audio.infrastructure import voices as voice_catalogue
+from app.distillation.domain.skill import ParamValue, Skill
 from app.distillation.domain.vocabulary import ArtifactType
-from app.distillation.infrastructure.skills import ParamValue, Skill
 from app.jobs.queue import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.models import Artifact, Document

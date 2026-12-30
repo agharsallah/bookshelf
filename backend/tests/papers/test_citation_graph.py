@@ -10,8 +10,8 @@ from sqlmodel import Session, select
 from app.core.config import get_settings
 from app.distillation.application import orchestrator
 from app.distillation.application.execution import execute_skill_job
+from app.distillation.application.model_runner import FakeRunner
 from app.distillation.domain.vocabulary import ArtifactType, Review
-from app.distillation.infrastructure.runner import FakeRunner
 from app.graph.application.atlas import atlas
 from app.graph.application.neighborhood import neighborhood
 from app.graph.application.refs import Ref

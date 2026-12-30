@@ -30,18 +30,13 @@ from pathlib import Path
 from typing import Any
 
 from app.core.config import Settings, get_settings
+from app.distillation.application.model_runner import RunnerError, RunResult, UsageLimitError
+from app.distillation.domain.usage_limits import usage_limit_message
 from app.distillation.domain.vocabulary import ModelRuntime, Tier
 from app.distillation.infrastructure.cli_stream import pump, result_line
 from app.distillation.infrastructure.models import cursor_model
 from app.distillation.infrastructure.processes import kill_group, tracked
-from app.distillation.infrastructure.runner import (
-    RunnerError,
-    RunResult,
-    UsageLimitError,
-    cli_slots,
-    error_envelope,
-    usage_limit_message,
-)
+from app.distillation.infrastructure.runner import cli_slots, error_envelope
 from app.telemetry import run_log
 
 _STDERR_TAIL = 2000

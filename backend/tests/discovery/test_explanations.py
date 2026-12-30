@@ -12,7 +12,7 @@ from app.discovery.domain.explanation import SourceCheck, drawing_problems, numb
 from app.discovery.domain.vocabulary import ExplanationKind as Kind
 from app.discovery.infrastructure.duplicates import absorb
 from app.discovery.infrastructure.fulltext import FullTextReader
-from app.distillation.infrastructure.runner import FakeRunner
+from app.distillation.application.model_runner import FakeRunner
 from app.jobs.registry import PermanentJobError
 from app.jobs.vocabulary import JobKind
 from app.models import DiscoveryExplanation, Job

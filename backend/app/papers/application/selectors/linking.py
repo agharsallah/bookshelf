@@ -13,7 +13,8 @@ approved results table re-queues it (`papers.profile`), so its names reach the g
 
 from collections.abc import Callable
 
-from app.distillation.application.selectors import Context, Selection, _concepts
+from app.distillation.application.selectors import Context, _concepts
+from app.distillation.domain.selection import Selection
 from app.distillation.domain.vocabulary import ArtifactType
 from app.papers.application.selectors import common
 

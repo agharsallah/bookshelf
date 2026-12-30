@@ -23,8 +23,8 @@ from sqlmodel import Session
 from app.api.deps import LimitDep, OffsetDep, SessionDep
 from app.core.security import require_api_key
 from app.db.session import get_engine
+from app.distillation.application.model_runner import ModelRunner
 from app.distillation.infrastructure.factory import make_runner
-from app.distillation.infrastructure.runner import ModelRunner
 from app.retrieval.application import saved_answers, suggest
 from app.retrieval.application.router import QueryRouter
 from app.retrieval.infrastructure.embedding import Embedder, get_embedder

@@ -86,3 +86,13 @@ class AiStep(StrEnum):
     EXPLANATIONS = "explanations"  # figures, code, formulas and tables
     SUMMARIES = "summaries"  # one per chapter
     EVERYTHING = "everything"  # the whole pipeline, up to the concept links
+
+
+class Effort(StrEnum):
+    """How hard the model thinks (`claude --effort`), set per tier (D16)."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    XHIGH = "xhigh"
+    MAX = "max"

@@ -18,7 +18,8 @@ module here and one line below; nothing in `app/pipeline` changes.
 
 from collections.abc import Callable
 
-from app.distillation.application.selectors import Context, Selection
+from app.distillation.application.selectors import Context
+from app.distillation.domain.selection import Selection
 from app.papers.application.selectors import (
     citing,
     claims,

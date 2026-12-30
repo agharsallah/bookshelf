@@ -25,15 +25,15 @@ from qdrant_client import QdrantClient
 from sqlmodel import Session
 
 from app.core import lifecycle
-from app.distillation.domain.bodies import iter_objects
-from app.distillation.domain.gates import RENDER_BODY_SCHEMA, schema_errors
-from app.distillation.domain.vocabulary import Tier
-from app.distillation.infrastructure.runner import (
+from app.distillation.application.model_runner import (
     ModelRunner,
     OutputError,
     RunnerError,
     run_structured,
 )
+from app.distillation.domain.bodies import iter_objects
+from app.distillation.domain.gates import RENDER_BODY_SCHEMA, schema_errors
+from app.distillation.domain.vocabulary import Tier
 from app.retrieval.application import relations, search
 from app.retrieval.application.evidence import Evidence, gather, split_cite
 from app.retrieval.application.router import QueryRouter

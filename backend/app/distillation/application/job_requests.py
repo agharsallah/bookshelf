@@ -10,7 +10,7 @@ from sqlmodel import Session, select
 
 from app.audio.application import narration
 from app.core.config import get_settings
-from app.distillation.infrastructure.skills import Skill
+from app.distillation.domain.skill import Skill
 from app.jobs import queue
 from app.jobs.queue import JobSpec
 from app.jobs.vocabulary import JobKind, JobState

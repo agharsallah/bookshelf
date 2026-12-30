@@ -16,7 +16,7 @@ from app.distillation.application.job_requests import enqueue_or_live
 from app.jobs.queue import JobSpec
 from app.jobs.vocabulary import JobKind
 from app.library.application import catalogue
-from app.library.application.documents import human_genre_meta
+from app.library.domain.genre import human_genre_meta
 from app.library.domain.vocabulary import DocumentKind, Genre
 from app.library.infrastructure import fetch
 from app.library.infrastructure import library_folder as library

@@ -7,13 +7,13 @@ import pytest
 from sqlmodel import Session, select
 
 from app.distillation.application.execution import execute_skill_job
-from app.distillation.domain.vocabulary import ModelRuntime, Tier
-from app.distillation.infrastructure.runner import (
+from app.distillation.application.model_runner import (
     FakeRunner,
     RunnerError,
     RunResult,
     UsageLimitError,
 )
+from app.distillation.domain.vocabulary import ModelRuntime, Tier
 from app.jobs import queue
 from app.jobs.registry import PermanentJobError
 from app.jobs.vocabulary import JobKind

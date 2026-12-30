@@ -31,9 +31,10 @@ from app.models._columns import utcnow
 from app.papers.application.shelf import load_shelf
 from app.papers.domain import sections
 from app.papers.domain.citations import link_citations
-from app.papers.domain.frontpage import FrontPage, page_text, read_front_page
+from app.papers.domain.frontpage import FrontPage, read_front_page
 from app.papers.domain.refparse import Leaf, ParsedReference, entry_marker, parse_references
 from app.papers.domain.vocabulary import PaperMetaSource, SectionRole
+from app.papers.infrastructure.first_page import page_text
 from app.papers.infrastructure.grobid import Grobid, GrobidError, GrobidHeader
 
 logger = logging.getLogger(__name__)

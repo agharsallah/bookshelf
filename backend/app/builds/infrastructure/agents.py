@@ -25,8 +25,8 @@ from pydantic import (
 )
 
 from app.builds.domain.toolchains import TOOLCHAINS
-from app.core.config import REPO_ROOT
 from app.distillation.domain.vocabulary import Tier
+from app.shared.paths import REPO_ROOT
 
 DEFAULT_AGENT = "build-from-paper"
 AGENTS_DIR = REPO_ROOT / "agents"

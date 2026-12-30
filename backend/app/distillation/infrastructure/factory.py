@@ -1,8 +1,9 @@
 """Which `ModelRunner` a process uses. One setting, every skill and answer call."""
 
 from app.core.config import Settings, get_settings
+from app.distillation.application.model_runner import ModelRunner
 from app.distillation.infrastructure.cursor_runner import CursorCliRunner
-from app.distillation.infrastructure.runner import ClaudeCliRunner, ModelRunner
+from app.distillation.infrastructure.runner import ClaudeCliRunner
 
 
 def make_runner(

@@ -8,9 +8,10 @@ from sqlmodel import Session
 from app.builds.application import planning, service
 from app.builds.domain.vocabulary import BuildState, StopReason
 from app.core.config import get_settings
+from app.distillation.application.model_runner import FakeRunner, RunnerError
+from app.distillation.domain.skill import Skill
 from app.distillation.domain.vocabulary import Origin
-from app.distillation.infrastructure.runner import FakeRunner, RunnerError
-from app.distillation.infrastructure.skills import Skill, load_skill
+from app.distillation.infrastructure.skills import load_skill
 from app.jobs.registry import PermanentJobError, get_handler
 from app.jobs.vocabulary import JobKind, JobState
 from app.models import Build, Document, Job

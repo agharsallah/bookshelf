@@ -11,12 +11,12 @@ from pathlib import Path
 
 from app.library.domain.structure.model import ParsedDocument, ParsedNode, ParseError
 from app.library.domain.structure.override import OUTLINE_OVERRIDE, OverrideChapter, load_override
+from app.library.domain.structure.placement import DetectedOutline, OutlineStrategy
 from app.library.infrastructure.node_store import store_tree
 from app.library.infrastructure.parsing.epub import parse_epub
 from app.library.infrastructure.parsing.html import parse_html
 from app.library.infrastructure.parsing.markdown import parse_markdown
 from app.library.infrastructure.parsing.pdf import parse_pdf
-from app.library.infrastructure.parsing.pdf.headings import DetectedOutline, OutlineStrategy
 
 PDF_SUFFIXES = frozenset({".pdf"})
 EPUB_SUFFIXES = frozenset({".epub"})

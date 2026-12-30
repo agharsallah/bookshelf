@@ -24,7 +24,7 @@ from app.discovery.application.skillrun import (
 )
 from app.discovery.domain.interests import Interests
 from app.discovery.domain.paper import GRADES
-from app.distillation.infrastructure.runner import ModelRunner, OutputError, RunnerError
+from app.distillation.application.model_runner import ModelRunner, OutputError, RunnerError
 from app.models import DiscoveryPaper
 
 logger = logging.getLogger(__name__)

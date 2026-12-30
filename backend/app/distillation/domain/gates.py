@@ -23,7 +23,6 @@ from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError
 from referencing import Registry, Resource
 
-from app.core.config import REPO_ROOT
 from app.distillation.domain.bodies import (
     cited_anchors,
     count_words,
@@ -33,8 +32,9 @@ from app.distillation.domain.bodies import (
     read_text,
     spoken_words,
 )
+from app.distillation.domain.skill import GateConfig
 from app.distillation.domain.vocabulary import Origin, Review
-from app.distillation.infrastructure.skills import GateConfig
+from app.shared.paths import REPO_ROOT
 
 CONTRACTS_DIR = REPO_ROOT / "contracts"
 RENDER_BLOCKS_ID = "https://bookshelf.local/contracts/render-blocks.schema.json"

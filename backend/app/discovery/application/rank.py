@@ -29,7 +29,7 @@ from app.discovery.domain.interests import Interests
 from app.discovery.domain.paper import PaperFacts
 from app.discovery.domain.scoring import PoolStats, Scored, score
 from app.discovery.domain.vocabulary import DiscoveryStage, DiscoveryTrack
-from app.distillation.infrastructure.runner import ModelRunner
+from app.distillation.application.model_runner import ModelRunner
 from app.models import DiscoveryPaper, DiscoveryPick, DiscoveryRun
 from app.retrieval.infrastructure.embedding import Embedder
 

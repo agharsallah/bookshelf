@@ -6,15 +6,17 @@ thousand rows for a long book) keeps those questions cheap and free of recursive
 Containers marked `meta.skip` (bibliography, index) are invisible here, subtree and all.
 """
 
-import uuid
-from collections.abc import Iterator
-from dataclasses import dataclass, field
-from typing import Any
+from __future__ import annotations
 
-from sqlmodel import Session, col, select
+import uuid
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any
 
 from app.library.domain.vocabulary import NodeKind
-from app.models import Document, Node
+
+if TYPE_CHECKING:
+    from app.models import Document, Node
 
 _BLOCK_META = ("table", "header", "rows", "caption", "language", "latex")
 
@@ -35,11 +37,9 @@ class Tree:
     by_id: dict[uuid.UUID, Node] = field(default_factory=dict)
 
     @classmethod
-    def load(cls, session: Session, document: Document) -> "Tree":
+    def of(cls, document: Document, nodes: Iterable[Node]) -> Tree:
+        """The tree of a document's `nodes`, which come sorted by ordinal."""
         tree = cls(document=document)
-        nodes = session.exec(
-            select(Node).where(Node.document_id == document.id).order_by(col(Node.ordinal))
-        ).all()
         for node in nodes:
             tree.by_anchor[node.anchor] = node
             tree.by_id[node.id] = node
