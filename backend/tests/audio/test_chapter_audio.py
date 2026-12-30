@@ -8,15 +8,15 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
-from app.audio import store
-from app.audio.render import narrate
-from app.audio.runner import FakeSpeechRunner
+from app.audio.application.render import narrate
+from app.audio.infrastructure import store
+from app.audio.infrastructure.runner import FakeSpeechRunner
 from app.core.config import Settings
 from app.jobs import queue
 from app.jobs.queue import JobSpec
 from app.jobs.registry import PermanentJobError
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Document, Job, Node
-from app.models.enums import JobKind, JobState
 from tests.conftest import AUTH
 
 API = "/api/v1"

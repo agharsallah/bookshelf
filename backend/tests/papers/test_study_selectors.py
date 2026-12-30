@@ -1,15 +1,16 @@
-"""The study and critique skills' selectors (app/papers/selectors/study.py)."""
+"""The study and critique skills' selectors (app/papers/application/selectors/study.py)."""
 
 from pathlib import Path
 
 import pytest
 from sqlmodel import Session
 
+from app.distillation.application.selectors import SelectorError, select_inputs
+from app.distillation.domain.vocabulary import ArtifactType, Review
+from app.graph.domain.vocabulary import ConceptKind
+from app.library.application.tree import Tree
 from app.models import Concept, Document
-from app.models.enums import ArtifactType, ConceptKind, Review
-from app.papers.selectors.study import has_math
-from app.pipeline.selectors import SelectorError, select_inputs
-from app.pipeline.tree import Tree
+from app.papers.application.selectors.study import has_math
 from tests.papers.paper_fixtures import UNITS, add_paper, store, without_elements
 from tests.pipeline.runtime.conftest import add_document, body, paragraph, span
 

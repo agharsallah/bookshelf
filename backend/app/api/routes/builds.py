@@ -25,15 +25,15 @@ from sqlmodel import Session
 
 from app.api.deps import SessionDep
 from app.api.routes.documents import DocumentRef
-from app.builds import context_view, plans, service, targets
-from app.builds.agents import load_agent
-from app.builds.github import GhCli, GitHub, GitHubError
-from app.builds.preflight import Probe, preflight
+from app.builds.application import context_view, plans, service, targets
+from app.builds.application.preflight import Probe, preflight
+from app.builds.domain.vocabulary import BuildVisibility
+from app.builds.infrastructure.agents import load_agent
+from app.builds.infrastructure.github import GhCli, GitHub, GitHubError
 from app.core.config import get_settings
-from app.core.errors import ConflictError
 from app.core.security import require_api_key
 from app.models import Build
-from app.models.build import BuildVisibility
+from app.papers.application import paper_shelf as papers
 from app.schemas.build_target import BuildTarget, RepoChoice, TargetInspection
 from app.schemas.builds import (
     Approve,
@@ -50,8 +50,7 @@ from app.schemas.builds import (
     PresetPublic,
     Replan,
 )
-from app.services import papers
-from app.services.errors import InvalidInputError
+from app.shared.errors import ConflictError, InvalidInputError
 
 router = APIRouter(tags=["builds"])
 

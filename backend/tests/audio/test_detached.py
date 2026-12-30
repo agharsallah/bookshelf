@@ -1,4 +1,5 @@
-"""Detached narrations (`app.audio.detached`): a stand-in script plays the speech model.
+"""Detached narrations (`app.audio.infrastructure.detached`): a stand-in script plays the speech
+model.
 
 It reads the request on stdin, waits `hold` seconds (or until a `go` file appears), then
 writes the audio and its result the way scripts/narrate/vibevoice.py does.
@@ -14,7 +15,13 @@ from pathlib import Path
 
 import pytest
 
-from app.audio.detached import LOCK_NAME, DetachedError, request_key, result_path, run_detached
+from app.audio.infrastructure.detached import (
+    LOCK_NAME,
+    DetachedError,
+    request_key,
+    result_path,
+    run_detached,
+)
 
 FAKE = """
 import hashlib, json, pathlib, sys, time

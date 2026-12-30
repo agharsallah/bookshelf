@@ -3,8 +3,8 @@
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
+from app.distillation.domain.vocabulary import ArtifactType, Review
 from app.models import Document
-from app.models.enums import ArtifactType, Review
 from tests.api.factories import make_artifact, make_book
 
 URL = "/api/v1/documents"

@@ -2,10 +2,10 @@
 
 import pytest
 
-from app.models.enums import NodeKind
-from app.pipeline.parse import ParsedDocument, ParseError
-from app.pipeline.parse.html import parse_html
-from app.pipeline.parse.markdown import parse_markdown
+from app.library.domain.vocabulary import NodeKind
+from app.library.infrastructure.parsing import ParsedDocument, ParseError
+from app.library.infrastructure.parsing.html import parse_html
+from app.library.infrastructure.parsing.markdown import parse_markdown
 
 ARTICLE = """<html><head><title>Leverage Points</title>
 <meta name="author" content="Donella Meadows"><meta name="date" content="1999-06-01"></head>
@@ -174,7 +174,7 @@ def test_markdown_without_headings_is_a_single_chapter():
 
 
 def test_a_numbered_cross_reference_is_prose_not_an_aside():
-    from app.pipeline.parse.html import paragraph_leaf
+    from app.library.infrastructure.parsing.html import paragraph_leaf
 
     prose = paragraph_leaf("Exercise 5.15 through Exercise 5.19 describe other features.")
     labelled = paragraph_leaf("Exercise 5.15: Add a counter.")

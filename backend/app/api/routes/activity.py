@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends
 from app.api.deps import SessionDep
 from app.core.security import require_api_key
 from app.schemas.activity import ActivityBatch, ActivityRecorded
-from app.services import activity
+from app.study.application import activity
 
 router = APIRouter(prefix="/activity", tags=["activity"])
 

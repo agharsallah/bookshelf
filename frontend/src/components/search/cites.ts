@@ -9,7 +9,7 @@ import type { CiteSource, SearchDocument } from '../../lib/api/types/search';
 import { paperHref } from '../../lib/discover/learn';
 import { readerHref } from './links';
 
-/** What a cite of a digest's paper rests on, by its anchor's letter (backend/app/retrieval/digests.py). */
+/** What a cite of a digest's paper rests on, by its anchor's letter (backend/app/retrieval/application/digests.py). */
 const PAPER_TEXTS: Record<string, string> = { p: 'overview', a: 'abstract', x: 'explanation' };
 
 export interface CiteParts {

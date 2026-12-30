@@ -12,6 +12,14 @@ from sqlmodel import Session, select
 from app.db.session import engine
 from app.discovery.application import pool, rank, runs
 from app.discovery.domain.interests import DEFAULT_INTERESTS
+from app.discovery.domain.vocabulary import (
+    DiscoveryFeedbackKind,
+    DiscoverySource,
+    DiscoveryStage,
+    DiscoveryTrack,
+)
+from app.jobs.vocabulary import JobKind
+from app.library.domain.vocabulary import DocumentKind, Genre
 from app.models import (
     DiscoveryFeedback,
     DiscoveryPaper,
@@ -21,17 +29,8 @@ from app.models import (
     PaperMeta,
     PaperRating,
 )
-from app.models.enums import (
-    DiscoveryFeedbackKind,
-    DiscoverySource,
-    DiscoveryStage,
-    DiscoveryTrack,
-    DocumentKind,
-    Genre,
-    JobKind,
-)
-from app.papers.works import title_key
-from app.retrieval.embedding import FakeEmbedder
+from app.papers.domain.works import title_key
+from app.retrieval.infrastructure.embedding import FakeEmbedder
 from tests.conftest import idle_transactions
 from tests.discovery.factories import make_paper, make_pick, make_run, make_signal, save
 

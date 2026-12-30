@@ -84,7 +84,9 @@ class Settings(BaseSettings):
     media_dir: Path = REPO_ROOT / ".media"  # derived: figure crops, rendered pages
     exports_dir: Path = REPO_ROOT / "exports"  # derived: .md / .json / .csv bundles
     skills_dir: Path = REPO_ROOT / "skills"
-    audio_dir: Path = REPO_ROOT / ".audio"  # derived: narrations (app/audio/store.py)
+    audio_dir: Path = (
+        REPO_ROOT / ".audio"
+    )  # derived: narrations (app/audio/infrastructure/store.py)
     # Reference clips: built-in samples are cached here, your own go in `custom/`.
     voices_dir: Path = REPO_ROOT / ".audio" / "voices"
     # Derived: one JSON-lines log per job, what it did as it happened (app/telemetry/run_log.py).
@@ -92,7 +94,8 @@ class Settings(BaseSettings):
     run_log_days: Annotated[int, Field(ge=1)] = 14
 
     # The server that shares this database and has the library's files
-    # (app/services/shared_files.py), as `user@host:/data folder` with `library/` and `media/`
+    # (app/library/infrastructure/shared_files.py), as `user@host:/data folder` with `library/` and
+    # `media/`
     # in it, and ssh's options for it.
     files_remote: str | None = None
     files_ssh: str = ""
@@ -150,7 +153,8 @@ class Settings(BaseSettings):
     # Run ceiling (§14): per-document cap on CLI runs before the document is paused.
     max_runs_per_document: Annotated[int, Field(ge=1)] = 400
     # Model ladder overrides (D16): a `claude --model` alias or full name per tier. Unset
-    # keeps the ladder in `app/pipeline/models.py`; e.g. all three `haiku` for a cheap run.
+    # keeps the ladder in `app/distillation/infrastructure/models.py`; e.g. all three `haiku` for a
+    # cheap run.
     model_explore: str | None = None
     model_distil: str | None = None
     model_reason: str | None = None

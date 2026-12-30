@@ -3,8 +3,9 @@
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
+from app.jobs.vocabulary import JobKind
 from app.models import Job, PaperMeta, PaperReference, ReadingCandidate
-from app.models.enums import CandidateStatus, CitationIntent, JobKind
+from app.papers.domain.vocabulary import CandidateStatus, CitationIntent
 from tests.api.factories import make_document
 from tests.conftest import AUTH
 from tests.papers.conftest import make_paper

@@ -1,5 +1,5 @@
 /**
- * Artifact wire shapes (backend/app/schemas/artifact.py, app/models/enums.py).
+ * Artifact wire shapes (backend/app/schemas/artifact.py, app/*/domain/vocabulary.py).
  * An artifact is one version of one generated (or hand-written) output for a scope.
  */
 
@@ -54,7 +54,7 @@ export const TIERS = ['explore', 'distil', 'reason'] as const;
 export type Tier = (typeof TIERS)[number];
 
 /**
- * The gate record stored with every artifact (app/pipeline/gates.py `GateReport.as_json`).
+ * The gate record stored with every artifact (app/distillation/domain/gates.py `GateReport.as_json`).
  * Human-authored artifacts carry `grounding`/`compression` as null (D15 bypass).
  */
 export interface ArtifactGates {

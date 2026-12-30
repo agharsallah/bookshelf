@@ -15,8 +15,8 @@ from typing import Any
 
 from sqlmodel import Session
 
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Job
-from app.models.enums import JobKind, JobState
 
 
 class PermanentJobError(Exception):

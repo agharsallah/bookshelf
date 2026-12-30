@@ -7,11 +7,11 @@ from sqlmodel import Session, select
 
 from app.jobs import presence, queue
 from app.jobs.queue import JobSpec
+from app.jobs.queue_view import queue_status
 from app.jobs.registry import HandlerResult, JobContext
+from app.jobs.vocabulary import JobKind, JobState
 from app.jobs.worker import Worker
 from app.models import Job, WorkerRow
-from app.models.enums import JobKind, JobState
-from app.services.queue_view import queue_status
 
 
 def enqueue(session: Session, anchor: str, **kw) -> Job:
@@ -97,8 +97,8 @@ def test_stopping_two_workers_hands_both_jobs_back_even_when_one_run_is_killed(
     be recorded as a failed attempt; `stop_all` releases every worker's jobs first."""
     import subprocess
 
+    from app.distillation.infrastructure.processes import communicate_tracked
     from app.jobs.background import BackgroundWorker, stop_all
-    from app.pipeline.processes import communicate_tracked
 
     jobs = [enqueue(session, "one"), enqueue(session, "two")]
     started = [threading.Event(), threading.Event()]

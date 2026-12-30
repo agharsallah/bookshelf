@@ -35,8 +35,8 @@ from app.discovery.domain.eligibility import mentioned
 from app.discovery.domain.focus import FocusKind
 from app.discovery.domain.interests import Interests
 from app.discovery.domain.paper import Grades, PaperFacts
-from app.models.enums import DiscoveryTrack
-from app.papers.works import title_key
+from app.discovery.domain.vocabulary import DiscoveryTrack
+from app.papers.domain.works import title_key
 
 TOPIC_BAND = (0.64, 0.82)
 LIKED_BAND = (0.74, 0.90)

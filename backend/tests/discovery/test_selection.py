@@ -10,7 +10,7 @@ import pytest
 from app.discovery.domain.paper import PaperFacts
 from app.discovery.domain.scoring import Relevance, Scored
 from app.discovery.domain.selection import Quotas, select, worth_grading
-from app.models.enums import DiscoveryTrack
+from app.discovery.domain.vocabulary import DiscoveryTrack
 
 NEW, PROVEN = DiscoveryTrack.NEW, DiscoveryTrack.PROVEN
 DAY = date(2026, 12, 20)

@@ -6,8 +6,8 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlmodel import Session, select
 
+from app.jobs.vocabulary import JobKind
 from app.models import Job, Recall
-from app.models.enums import JobKind
 from tests.api.factories import make_book
 from tests.conftest import AUTH
 

@@ -15,8 +15,8 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import text
 from sqlmodel import Session, col, select
 
+from app.jobs.vocabulary import JobKind
 from app.models import WorkerRow
-from app.models.enums import JobKind
 
 BEAT_SECONDS = 5.0
 ALIVE_WITHIN = timedelta(seconds=30)

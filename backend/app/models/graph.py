@@ -6,8 +6,9 @@ from typing import Any
 
 from sqlmodel import Field, SQLModel
 
+from app.distillation.domain.vocabulary import Origin
+from app.graph.domain.vocabulary import ConceptKind, EdgeStatus, EntityKind, Relation
 from app.models._columns import enum_type, jsonb, text_array, timestamptz, utcnow
-from app.models.enums import ConceptKind, EdgeStatus, EntityKind, Origin, Relation
 
 
 class Concept(SQLModel, table=True):

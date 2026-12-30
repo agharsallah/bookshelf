@@ -1,6 +1,7 @@
 """An in-memory OpenAlex for job tests, served through `httpx.MockTransport`.
 
-It answers the calls `app.papers.openalex` makes, in the documented shapes: `/works/W…`,
+It answers the calls `app.papers.infrastructure.openalex` makes, in the documented shapes:
+`/works/W…`,
 `/works/doi:…`, and `/works?filter=` with `ids.openalex:` (OR), `cites:`
 (+ `from_publication_date:`) and `locations.landing_page_url:`, plus `search=`.
 Every request is recorded, so tests can assert what was asked.

@@ -7,7 +7,7 @@ from fastapi import Path as PathParam
 from fastapi.responses import FileResponse
 
 from app.api.deps import SettingsDep
-from app.services.media import IMAGE_TYPES, resolve_media_file
+from app.library.infrastructure.media import IMAGE_TYPES, resolve_media_file
 
 router = APIRouter(prefix="/media", tags=["media"])
 

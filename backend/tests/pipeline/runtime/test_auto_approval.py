@@ -2,9 +2,10 @@
 
 import pytest
 
-from app.models.enums import JobKind, Review
-from app.pipeline.runner import FakeRunner
-from app.services import app_settings
+from app.distillation.domain.vocabulary import Review
+from app.distillation.infrastructure.runner import FakeRunner
+from app.jobs.vocabulary import JobKind
+from app.settings.application import app_settings
 from tests.pipeline.runtime.conftest import body, paragraph, reply
 from tests.pipeline.runtime.test_execution import GROUNDED, artifacts_of, run
 

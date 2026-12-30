@@ -17,7 +17,7 @@ from app.discovery.application.pool import vectors_of
 from app.discovery.application.views import papers_public
 from app.discovery.domain.scoring import cosine
 from app.models import DiscoveryPaper
-from app.retrieval.embedding import Embedder
+from app.retrieval.infrastructure.embedding import Embedder
 from app.schemas.discovery_learning import FoundPaper, Match, Within
 
 logger = logging.getLogger(__name__)

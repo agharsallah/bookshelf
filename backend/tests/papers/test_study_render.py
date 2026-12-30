@@ -1,12 +1,12 @@
-"""The study and critique bodies flatten into render blocks (app/papers/render_study.py)
+"""The study and critique bodies flatten into render blocks (app/papers/domain/render_study.py)
 for exports, search indexing and hits."""
 
 import pytest
 
-from app.models.enums import ArtifactType
-from app.pipeline.bodies import leaf_spans
-from app.retrieval.points import INDEXED_TYPES, flatten_body
-from app.services.render_markdown import body_blocks, render_blocks
+from app.distillation.domain.bodies import leaf_spans
+from app.distillation.domain.render_markdown import body_blocks, render_blocks
+from app.distillation.domain.vocabulary import ArtifactType
+from app.retrieval.application.points import INDEXED_TYPES, flatten_body
 from tests.papers.test_paper_render import example
 
 STUDY = ["assess-paper", "review-paper", "make-notation", "make-journal-club"]

@@ -7,11 +7,11 @@ from typing import Any
 from sqlmodel import Field, SQLModel
 
 from app.models._columns import enum_type, jsonb, text_array, timestamptz, utcnow, uuid_array
-from app.models.enums import PillEventKind, PillKind
+from app.pills.domain.vocabulary import PillEventKind, PillKind
 
 
 class Pill(SQLModel, table=True):
-    """DERIVED (D1): rebuilt by `app.pills.store.sync_document`; retired, never deleted."""
+    """DERIVED (D1): rebuilt by `app.pills.application.store`; retired, never deleted."""
 
     __tablename__ = "pills"
 

@@ -29,7 +29,7 @@ async def health() -> HealthResponse:
 def qdrant_status() -> tuple[str, str | None]:
     """`("ok", None)` when Qdrant answers, else `("unavailable", reason)`. Opens the shared
     client on first use (lazily: the API never waits on Qdrant at startup)."""
-    from app.retrieval.collections import QdrantUnavailableError, open_client, probe
+    from app.retrieval.infrastructure.collections import QdrantUnavailableError, open_client, probe
 
     try:
         reason = probe(open_client())

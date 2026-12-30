@@ -6,8 +6,9 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlmodel import Session, select
 
+from app.distillation.domain.vocabulary import ArtifactType, Review
+from app.jobs.vocabulary import JobKind
 from app.models import Artifact, Job, Node, Note
-from app.models.enums import ArtifactType, JobKind, Review
 from tests.api.factories import make_artifact, make_book, make_note
 from tests.conftest import AUTH
 

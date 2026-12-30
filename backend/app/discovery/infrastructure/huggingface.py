@@ -19,9 +19,9 @@ import httpx
 
 from app.discovery.domain.identity import looks_like_survey
 from app.discovery.domain.paper import FoundPaper, Signals
+from app.discovery.domain.vocabulary import DiscoverySource
 from app.discovery.infrastructure.http import SourceError, get, web_url
-from app.models.enums import DiscoverySource
-from app.papers.works import arxiv_pdf_url, normalize_arxiv_id
+from app.papers.domain.works import arxiv_pdf_url, normalize_arxiv_id
 
 URL = "https://huggingface.co/api/daily_papers"
 PAGE_SIZE = 100

@@ -6,7 +6,7 @@ from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from app.models.enums import ReportProblem
+from app.discovery.domain.vocabulary import ReportProblem
 from app.schemas.search import CiteSource, Query
 
 

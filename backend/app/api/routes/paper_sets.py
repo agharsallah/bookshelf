@@ -12,6 +12,8 @@ from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.api.deps import LimitDep, OffsetDep, SessionDep
 from app.core.security import require_api_key
+from app.papers.application import paper_sets
+from app.papers.application import paper_shelf as papers
 from app.schemas.common import Page
 from app.schemas.job import JobPublic
 from app.schemas.paper_sets import (
@@ -22,7 +24,6 @@ from app.schemas.paper_sets import (
 )
 from app.schemas.paper_shelf import PaperSummary
 from app.schemas.papers import PaperSetCreate, PaperSetPublic, PaperSynthesisPublic
-from app.services import paper_sets, papers
 
 router = APIRouter(prefix="/paper-sets", tags=["paper sets"])
 

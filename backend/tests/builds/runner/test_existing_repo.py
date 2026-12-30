@@ -7,13 +7,13 @@ from typing import Any
 import pytest
 from sqlmodel import Session
 
-from app.builds.github import FakeGitHub, RepoInfo
-from app.builds.process import SURVEY_NAME
-from app.builds.runner import BuildSetupError, build_dir, run_build
+from app.builds.application.runner import BuildSetupError, build_dir, run_build
+from app.builds.domain.vocabulary import BuildState, StopReason
+from app.builds.infrastructure.github import FakeGitHub, RepoInfo
+from app.builds.infrastructure.process import SURVEY_NAME
 from app.core.config import get_settings
 from app.jobs import queue
 from app.models import Build
-from app.models.build import BuildState, StopReason
 from tests.builds.runner import ndjson
 from tests.builds.runner.conftest import commit_in, make_user_repo, sh_git
 from tests.builds.runner.fakes import FakeClock
@@ -228,7 +228,7 @@ def test_a_folder_with_files_on_the_base_is_refused(session: Session, tmp_path: 
 def test_deleting_a_build_removes_a_worktree_still_attached(
     session: Session, user_repo: Path
 ) -> None:
-    from app.builds import service
+    from app.builds.application import service
 
     build = into(session, {"kind": "local", "path": str(user_repo), "base_branch": "main"})
     build.state = BuildState.STOPPED

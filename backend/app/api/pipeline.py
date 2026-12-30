@@ -8,14 +8,13 @@ from typing import Annotated
 from fastapi import Depends, status
 
 from app.core.config import get_settings
-from app.core.errors import AppError, ConflictError, NotFoundError
-from app.pipeline import interactive
-from app.pipeline.artifacts import ArtifactExistsError
-from app.pipeline.authoring import ReviewStateError
-from app.pipeline.runner import OutputError
-from app.pipeline.selectors import SelectorError
-from app.pipeline.skills import ParamError
-from app.services.errors import InvalidInputError
+from app.distillation.application import interactive
+from app.distillation.application.artifacts import ArtifactExistsError
+from app.distillation.application.authoring import ReviewStateError
+from app.distillation.application.selectors import SelectorError
+from app.distillation.infrastructure.runner import OutputError
+from app.distillation.infrastructure.skills import ParamError
+from app.shared.errors import AppError, ConflictError, InvalidInputError, NotFoundError
 
 
 def get_skills_dir() -> Path:

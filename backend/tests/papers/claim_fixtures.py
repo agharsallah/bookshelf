@@ -9,9 +9,10 @@ from typing import Any
 
 from sqlmodel import Session, select
 
+from app.distillation.application import authoring
+from app.distillation.domain.vocabulary import ArtifactType
+from app.library.domain.vocabulary import DocumentStatus
 from app.models import Artifact, Claim, Document
-from app.models.enums import ArtifactType, DocumentStatus
-from app.pipeline import authoring
 from tests.papers.paper_fixtures import add_paper, store
 
 ATTENTION = "Self-attention alone reaches 28.4 BLEU on WMT 2014 English-German."

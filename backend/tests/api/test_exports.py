@@ -9,11 +9,12 @@ import pymupdf
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
+from app.distillation.domain.vocabulary import ArtifactType, Review
 from app.jobs import queue
+from app.jobs.handlers.export import run_export
 from app.jobs.queue import JobSpec
 from app.jobs.registry import JobContext
-from app.models.enums import ArtifactType, JobKind, Review
-from app.pipeline.handlers.export import run_export
+from app.jobs.vocabulary import JobKind
 from tests.api.factories import make_artifact, make_book
 
 URL = "/api/v1/exports"

@@ -5,10 +5,10 @@ from pathlib import Path
 import pytest
 from sqlmodel import Session
 
-from app.builds import preflight as pf
+from app.builds.application import preflight as pf
+from app.builds.domain.vocabulary import BuildVisibility
 from app.core.config import get_settings
-from app.models.build import BuildVisibility
-from app.models.enums import Review
+from app.distillation.domain.vocabulary import Review
 from tests.builds.factories import FakeProbe, known_paper
 
 

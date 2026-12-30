@@ -9,7 +9,7 @@ from sqlmodel import Session
 
 from app.db import sync
 from app.models import ActivityMinute
-from app.models.enums import NoteTarget, Surface
+from app.study.domain.vocabulary import NoteTarget, Surface
 from tests.api.factories import make_artifact, make_document, make_note
 
 

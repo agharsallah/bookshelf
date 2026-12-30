@@ -11,7 +11,7 @@ from typing import Annotated, Any, ClassVar, Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from app.builds.toolchains import extra_command_problem
+from app.builds.domain.toolchains import extra_command_problem
 
 ContextSectionKey = Literal[
     "tldr", "question", "core_ideas", "how_it_works", "equations",

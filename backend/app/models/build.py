@@ -4,53 +4,19 @@ builds       goal, options, stops, plan → state machine (BuildState), commits,
 build_plans  every plan a build ever had, append-only (§7b); `builds.plan_version` names
              the current one, `builds.plan` is its copy
 
-The vocabularies live here rather than in `enums.py` (which is near its size budget);
-`JobKind.BUILD_PLAN` / `BUILD_RUN` stay with the other job kinds.
+The vocabularies are the domain's (`app.builds.domain.vocabulary`).
 """
 
 import uuid
 from datetime import datetime
-from enum import StrEnum
 from typing import Any
 
 from sqlalchemy import Column, Numeric
 from sqlmodel import Field, SQLModel
 
+from app.builds.domain.vocabulary import BuildState, StopReason
+from app.distillation.domain.vocabulary import Origin
 from app.models._columns import enum_type, jsonb, timestamptz, utcnow
-from app.models.enums import Origin
-
-
-class BuildState(StrEnum):
-    PLANNING = "planning"
-    PLANNED = "planned"
-    BUILDING = "building"
-    STOPPING = "stopping"
-    DONE = "done"
-    STOPPED = "stopped"
-    FAILED = "failed"
-
-    @property
-    def is_live(self) -> bool:
-        """A job is working on it: the UI polls, and it cannot be deleted."""
-        return self in (BuildState.PLANNING, BuildState.BUILDING, BuildState.STOPPING)
-
-
-class StopReason(StrEnum):
-    GOAL_REACHED = "goal_reached"
-    MAX_MINUTES = "max_minutes"
-    MAX_COMMITS = "max_commits"
-    MAX_BUDGET = "max_budget"
-    USER = "user"
-    AGENT_GAVE_UP = "agent_gave_up"
-    ERROR = "error"
-
-
-class BuildVisibility(StrEnum):
-    """Where the repo goes: a GitHub repo (private or public), or nowhere (`local`)."""
-
-    PRIVATE = "private"
-    PUBLIC = "public"
-    LOCAL = "local"
 
 
 class Build(SQLModel, table=True):

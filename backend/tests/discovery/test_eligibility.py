@@ -15,7 +15,7 @@ from app.discovery.domain.eligibility import (
     why_out,
 )
 from app.discovery.domain.paper import PaperFacts, Signals
-from app.models.enums import DiscoveryTrack
+from app.discovery.domain.vocabulary import DiscoveryTrack
 
 NEW, PROVEN = DiscoveryTrack.NEW, DiscoveryTrack.PROVEN
 WINDOW = Window(today=date(2026, 12, 23), new_days=14, proven_months=6)

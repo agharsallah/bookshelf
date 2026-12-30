@@ -11,10 +11,10 @@ from fastapi import APIRouter, Query
 
 from app.api.deps import SessionDep
 from app.api.pipeline import SkillsDirDep, pipeline_errors
-from app.core.errors import NotFoundError
-from app.pipeline import execution
-from app.pipeline.skills import Skill, load_catalogue
+from app.distillation.application import execution
+from app.distillation.infrastructure.skills import Skill, load_catalogue
 from app.schemas.skill import SkillGates, SkillInputs, SkillParam, SkillPublic
+from app.shared.errors import NotFoundError
 
 router = APIRouter(prefix="/skills", tags=["skills"])
 

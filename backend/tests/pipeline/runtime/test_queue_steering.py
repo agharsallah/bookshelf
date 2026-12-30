@@ -8,10 +8,11 @@ from sqlmodel import Session, select
 from app.jobs import queue
 from app.jobs.queue import JobSpec
 from app.jobs.registry import HandlerResult, JobContext
+from app.jobs.vocabulary import JobKind, JobState
 from app.jobs.worker import Worker
+from app.library.domain.vocabulary import DocumentStatus
 from app.models import Document, Job
-from app.models.enums import DocumentStatus, JobKind, JobState
-from app.services.app_settings import QueueControls, set_queue_controls
+from app.settings.application.app_settings import QueueControls, set_queue_controls
 from tests.conftest import AUTH
 from tests.pipeline.runtime.conftest import add_document
 

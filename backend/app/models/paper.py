@@ -18,15 +18,15 @@ from typing import Any
 from sqlalchemy import Column, SmallInteger
 from sqlmodel import Field, SQLModel
 
+from app.distillation.domain.vocabulary import Review
 from app.models._columns import enum_type, jsonb, text_array, timestamptz, utcnow, uuid_array
-from app.models.enums import (
+from app.papers.domain.vocabulary import (
     CandidateStatus,
     CitationIntent,
     ClaimKind,
     ClaimStrength,
     PaperMetaSource,
     PaperVerdict,
-    Review,
 )
 
 

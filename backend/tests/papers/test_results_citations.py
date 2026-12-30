@@ -15,29 +15,24 @@ import pytest
 from sqlmodel import Session, select
 
 from app.core.config import get_settings
+from app.distillation.application import orchestrator
+from app.distillation.application.execution import execute_skill_job
+from app.distillation.application.selectors import select_inputs
+from app.distillation.domain import gates
+from app.distillation.domain.vocabulary import ArtifactType, Review, Tier
+from app.distillation.infrastructure.runner import FakeRunner
+from app.distillation.infrastructure.skills import load_catalogue
+from app.graph.domain.vocabulary import ConceptKind, Relation
 from app.jobs import queue
 from app.jobs.queue import JobSpec
+from app.jobs.vocabulary import JobKind, JobState
+from app.library.application.tree import Tree
+from app.library.domain.vocabulary import NodeKind
 from app.models import Artifact, Document, PaperReference
-from app.models.enums import (
-    ArtifactType,
-    CitationIntent,
-    ConceptKind,
-    JobKind,
-    JobState,
-    NodeKind,
-    Relation,
-    Review,
-    Tier,
-)
-from app.papers.extraction_checks import check_citations, check_results
-from app.papers.intents import sync_intents
-from app.papers.selectors.citing import has_citations
-from app.pipeline import gates, orchestrator
-from app.pipeline.execution import execute_skill_job
-from app.pipeline.runner import FakeRunner
-from app.pipeline.selectors import select_inputs
-from app.pipeline.skills import load_catalogue
-from app.pipeline.tree import Tree
+from app.papers.application.intents import sync_intents
+from app.papers.application.selectors.citing import has_citations
+from app.papers.domain.extraction_checks import check_citations, check_results
+from app.papers.domain.vocabulary import CitationIntent
 from tests.papers.paper_fixtures import PAPER, add_paper, store
 
 SKILLS_DIR = get_settings().skills_dir

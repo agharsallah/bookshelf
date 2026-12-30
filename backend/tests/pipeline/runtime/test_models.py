@@ -5,8 +5,8 @@ import pytest
 from pydantic import ValidationError
 
 from app.core.config import Effort, Settings
-from app.models.enums import Tier
-from app.pipeline.models import cli_alias, cli_effort, cursor_model
+from app.distillation.domain.vocabulary import Tier
+from app.distillation.infrastructure.models import cli_alias, cli_effort, cursor_model
 
 
 def _settings(**models: str) -> Settings:

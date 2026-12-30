@@ -7,8 +7,9 @@ from fastapi import Path as PathParam
 
 from app.api.deps import SessionDep
 from app.api.routes.documents import DocumentRef
+from app.library.application import documents
+from app.library.application import outline_tree as tree
 from app.schemas.node import ANCHOR_PATTERN, NodeSubtree, TreeNode
-from app.services import documents, tree
 
 router = APIRouter(prefix="/nodes", tags=["nodes"])
 

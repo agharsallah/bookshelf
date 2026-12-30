@@ -5,7 +5,7 @@ from sqlmodel import Session
 
 from app.jobs import queue
 from app.jobs.queue import JobSpec
-from app.models.enums import JobKind
+from app.jobs.vocabulary import JobKind
 
 
 def test_a_job_result_of_none_is_sql_null(session: Session):

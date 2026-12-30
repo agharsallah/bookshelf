@@ -2,8 +2,8 @@
 
 import pytest
 
-from app.pipeline.parse.dom import parse_html
-from app.pipeline.parse.mathml import is_display, mathml_to_tex
+from app.library.infrastructure.parsing.dom import parse_html
+from app.library.infrastructure.parsing.mathml import is_display, mathml_to_tex
 
 
 def _math(markup: str):

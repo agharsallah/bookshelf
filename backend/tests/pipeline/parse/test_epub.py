@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from app.models.enums import NodeKind
-from app.pipeline.parse import ParsedDocument, ParseError, parse_file
-from app.pipeline.parse.epub import parse_epub
+from app.library.domain.vocabulary import NodeKind
+from app.library.infrastructure.parsing import ParsedDocument, ParseError, parse_file
+from app.library.infrastructure.parsing.epub import parse_epub
 from tests.pipeline.parse.conftest import of_kind, outline
 from tests.pipeline.parse.epub_builders import (
     CODE,

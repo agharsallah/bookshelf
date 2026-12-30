@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from app.builds.git import COAUTHOR_TRAILER, Git, GitError
+from app.builds.infrastructure.git import COAUTHOR_TRAILER, Git, GitError
 from tests.builds.runner.conftest import commit_file, sh_git
 
 

@@ -2,9 +2,10 @@
 
 from sqlmodel import select
 
-from app.graph import apply
+from app.distillation.domain.vocabulary import Origin, Review
+from app.graph.application import apply
+from app.graph.domain.vocabulary import EdgeStatus, EntityKind, Relation
 from app.models import Concept, Document, Edge, node_ref
-from app.models.enums import EdgeStatus, EntityKind, Origin, Relation, Review
 from tests.graph.conftest import (
     MakeConcept,
     c,

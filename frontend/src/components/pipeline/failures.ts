@@ -22,7 +22,7 @@ const NUMBER = /\d+(?:\.\d+)?/g;
 
 // Clauses the backend joins with "; " ("schema: blocks/2: …; schema: blocks/6: …").
 const CLAUSE_BREAK = /;\s+(?=[\w ]+: )/;
-// The backend cuts each clause's message at 300 characters (app/pipeline/gates.py).
+// The backend cuts each clause's message at 300 characters (app/distillation/domain/gates.py).
 const CUT_AT = 300;
 const LINE_CUT_AT = 4000;
 const DATA = /[\uE001\uE002]/;

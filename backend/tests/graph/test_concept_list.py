@@ -5,8 +5,8 @@ from datetime import UTC, datetime, timedelta
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
+from app.graph.domain.vocabulary import ConceptKind, EdgeStatus, EntityKind, Relation
 from app.models import Concept, Edge
-from app.models.enums import ConceptKind, EdgeStatus, EntityKind, Relation
 
 URL = "/api/v1/concepts"
 T0 = datetime(2026, 1, 1, tzinfo=UTC)

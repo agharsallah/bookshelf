@@ -1,6 +1,6 @@
 """The study and critique skills (assess-paper, review-paper, make-notation,
 make-journal-club): vocabularies, schema shapes, the cross-field gates of
-`app.papers.checks`, and real runs on the fixture paper through the generic handler.
+`app.papers.domain.checks`, and real runs on the fixture paper through the generic handler.
 """
 
 import copy
@@ -11,21 +11,16 @@ from typing import Any
 import pytest
 from sqlmodel import Session
 
+from app.distillation.application import interactive
+from app.distillation.application.execution import execute_skill_job, prepare
+from app.distillation.domain.vocabulary import ArtifactType, Review, Tier
+from app.distillation.infrastructure.runner import FakeRunner, OutputError
+from app.distillation.infrastructure.skills import load_catalogue
 from app.jobs import queue
 from app.jobs.queue import JobSpec
+from app.jobs.vocabulary import JobKind
 from app.models import Document
-from app.models.enums import (
-    ArtifactType,
-    AssessmentCriterion,
-    JobKind,
-    ReproducibilityStatus,
-    Review,
-    Tier,
-)
-from app.pipeline import interactive
-from app.pipeline.execution import execute_skill_job, prepare
-from app.pipeline.runner import FakeRunner, OutputError
-from app.pipeline.skills import load_catalogue
+from app.papers.domain.vocabulary import AssessmentCriterion, ReproducibilityStatus
 from tests.papers.paper_fixtures import add_paper, store
 from tests.papers.test_paper_skills import (
     SKILLS_DIR,
@@ -248,7 +243,7 @@ def test_an_assessment_names_the_shelf_it_is_relevant_to(session, paper):
     assert stored(session, job).body["related_shelf"][0]["slug"] == "devlin-bert"
 
 
-# --- Cross-field gates (app.papers.checks), sent back on the retry -------------------------
+# --- Cross-field gates (app.papers.domain.checks), sent back on the retry -------------------------
 
 
 def test_an_assessment_with_an_uncited_score_or_an_unknown_shelf_paper_is_retried(session, paper):

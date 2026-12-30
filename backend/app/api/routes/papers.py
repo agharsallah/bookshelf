@@ -15,8 +15,11 @@ from app.api.deps import LimitDep, OffsetDep, SessionDep
 from app.api.encoded import kept
 from app.api.routes.documents import DocumentRef
 from app.core.security import require_api_key
-from app.models.enums import CitationIntent, DocumentStatus, PaperVerdict
-from app.papers.enrich import queue_enrich
+from app.library.domain.vocabulary import DocumentStatus
+from app.papers.application import paper_shelf as papers
+from app.papers.application import records as paper_records
+from app.papers.application.enrich import queue_enrich
+from app.papers.domain.vocabulary import CitationIntent, PaperVerdict
 from app.schemas.job import JobPublic
 from app.schemas.paper_shelf import (
     FacetCount,
@@ -35,7 +38,6 @@ from app.schemas.papers import (
     PaperRatingCreate,
     PaperRatingPublic,
 )
-from app.services import paper_records, papers
 
 router = APIRouter(prefix="/papers", tags=["papers"])
 

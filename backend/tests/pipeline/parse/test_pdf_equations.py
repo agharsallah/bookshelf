@@ -2,11 +2,11 @@
 
 # ruff: noqa: RUF001 - math glyphs are the point
 
-from app.models.enums import NodeKind
-from app.pipeline.parse.model import ParsedNode
-from app.pipeline.parse.pdf.equations import merge_equations
-from app.pipeline.parse.pdf.layout import Block, Line
-from app.pipeline.parse.pdf.prose import build_leaves
+from app.library.domain.structure.model import ParsedNode
+from app.library.domain.vocabulary import NodeKind
+from app.library.infrastructure.parsing.pdf.equations import merge_equations
+from app.library.infrastructure.parsing.pdf.layout import Block, Line
+from app.library.infrastructure.parsing.pdf.prose import build_leaves
 
 
 def piece(x0: float, y0: float, x1: float, y1: float, text: str, *, math: bool = True) -> Block:

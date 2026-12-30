@@ -6,7 +6,7 @@
     uv run python -m app.jobs.worker --model-free   # only the kinds that need no AI model
 
 Handlers register themselves on import; the worker imports every module under
-`app.pipeline.handlers`, then claims only the kinds that have a handler, so work for a
+`app.jobs.handlers`, then claims only the kinds that have a handler, so work for a
 stage nobody implements yet simply waits in the queue. Each job runs in its own thread
 and Session (the real work is a `claude -p` subprocess, so threads are enough), and a
 heartbeat renews its lock while it runs: a job may outlive `queue.STALE_AFTER` (several
@@ -49,6 +49,7 @@ from sqlmodel import Session
 
 from app.core.config import get_settings
 from app.core.logging import configure_logging
+from app.distillation.infrastructure.runner import UsageLimitError
 from app.jobs import presence, queue, steering
 from app.jobs.model_free import MODEL_FREE_KINDS
 from app.jobs.registry import (
@@ -59,14 +60,13 @@ from app.jobs.registry import (
     get_handler,
     registered_kinds,
 )
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Job
-from app.models.enums import JobKind, JobState
-from app.pipeline.runner import UsageLimitError
 from app.telemetry import run_log
 
 logger = logging.getLogger("app.jobs.worker")
 
-HANDLER_PACKAGE = "app.pipeline.handlers"
+HANDLER_PACKAGE = "app.jobs.handlers"
 SessionFactory = Callable[[], Session]
 OnDone = Callable[[Session, Job], object]
 
@@ -87,7 +87,7 @@ def default_session() -> Session:
 
 
 def default_on_done(session: Session, job: Job) -> object:
-    from app.pipeline import orchestrator
+    from app.distillation.application import orchestrator
 
     return orchestrator.on_job_done(session, job)
 
@@ -172,7 +172,7 @@ class Worker:
     def abandon(self) -> int:
         """Stop now: `release_held`, then kill the `claude` (and speech model) runs working
         on the jobs. Returns how many jobs went back."""
-        from app.pipeline.processes import terminate_all
+        from app.distillation.infrastructure.processes import terminate_all
 
         released = self.release_held()
         terminate_all()
@@ -301,14 +301,14 @@ class Worker:
     @staticmethod
     def _turned_off(session: Session, job: Job) -> bool:
         """A job of a kind set to `skip` in the queue, not sent to run now by a person."""
-        from app.services.app_settings import queue_controls
+        from app.settings.application.app_settings import queue_controls
 
         if job.priority <= steering.RUN_NOW_PRIORITY:
             return False
         return queue_controls(session).kinds.get(job.kind) == "skip"
 
     def _pause_for_limit(self, session: Session, job: Job, error: UsageLimitError) -> None:
-        from app.services.app_settings import pause_queue
+        from app.settings.application.app_settings import pause_queue
 
         pause_queue(session, str(error))
         queue.hold(session, job, str(error))

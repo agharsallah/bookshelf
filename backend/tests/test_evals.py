@@ -7,6 +7,7 @@ import pytest
 
 from app.api.routes.search import get_answer_router, get_answer_runner, get_search_embedder
 from app.core.config import get_settings
+from app.distillation.infrastructure.runner import FakeRunner, ModelRunner
 from app.evals.run import answerable, evaluate, events, shelf_slugs
 from app.evals.scoring import (
     Question,
@@ -17,8 +18,7 @@ from app.evals.scoring import (
     score_search,
     summary,
 )
-from app.pipeline.runner import FakeRunner, ModelRunner
-from app.retrieval.router import QueryRouter
+from app.retrieval.application.router import QueryRouter
 from tests.conftest import API_KEY, AUTH
 from tests.discovery.factories import OVERVIEW, make_paper
 from tests.retrieval.conftest import collections, embedder, indexed, para, qdrant, shelf

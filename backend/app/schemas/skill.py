@@ -5,7 +5,8 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from app.models.enums import ArtifactType, JobKind, Tier
+from app.distillation.domain.vocabulary import ArtifactType, Tier
+from app.jobs.vocabulary import JobKind
 
 
 class SkillGates(BaseModel):

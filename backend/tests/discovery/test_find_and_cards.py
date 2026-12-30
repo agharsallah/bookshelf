@@ -7,10 +7,10 @@ from sqlmodel import select
 
 from app.api.routes.search import get_search_embedder
 from app.discovery.application import cards, feedback
+from app.discovery.domain.vocabulary import DiscoveryFeedbackKind, ExplanationKind
 from app.models import DiscoveryCard, DiscoveryExplanation
 from app.models._columns import utcnow
-from app.models.enums import DiscoveryFeedbackKind, ExplanationKind
-from app.retrieval.embedding import FakeEmbedder
+from app.retrieval.infrastructure.embedding import FakeEmbedder
 from tests.api.factories import make_book
 from tests.api.test_reviews import queue
 from tests.conftest import AUTH

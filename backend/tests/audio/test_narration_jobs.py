@@ -8,11 +8,12 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
 from app.core.config import Settings
+from app.distillation.application import orchestrator
+from app.distillation.domain.vocabulary import ArtifactType
 from app.jobs import queue
 from app.jobs.queue import JobSpec
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Document, Job
-from app.models.enums import ArtifactType, JobKind, JobState
-from app.pipeline import orchestrator
 from tests.api.factories import make_artifact
 from tests.audio.conftest import add_script
 from tests.conftest import AUTH

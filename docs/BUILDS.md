@@ -17,12 +17,12 @@ time, commits, budget, and your own *done when* criteria.
 |---|---|---|---|
 | B1 | **Two phases: plan, then build** | You check what will be built before anything gets created or pushed | `build_plan` (a utility skill, single-shot JSON) and `build_run` (agentic) are separate jobs |
 | B2 | **The plan is a utility skill** (`skills/plan-build`) | It fits the skill contract exactly: JSON in, validated JSON out, no tools | It runs inline through `run_structured`, like `synthesize-papers` |
-| B3 | **The build is an *agent package*, not a skill** (`agents/<name>/`) | An agentic run has tools, a long life and no output schema; the skill contract does not fit it | `agents/<name>/AGENT.md + meta.yaml + presets.yaml`, loaded by `app/builds/agents.py`. New agent kinds are new folders |
+| B3 | **The build is an *agent package*, not a skill** (`agents/<name>/`) | An agentic run has tools, a long life and no output schema; the skill contract does not fit it | `agents/<name>/AGENT.md + meta.yaml + presets.yaml`, loaded by `app/builds/infrastructure/agents.py`. New agent kinds are new folders |
 | B4 | **The CLI stays the runtime** (D18) | No API key; the subscription covers the cost | `claude -p --output-format stream-json`, detached, with its NDJSON output streamed to a file |
 | B5 | **The agent never touches the network or GitHub** | A controlled experiment, and no credentials for the model | `--permission-mode dontAsk` plus an explicit `--allowedTools` allowlist; `git push` and `gh` are not on it. The **runner** creates the repo and pushes |
 | B6 | **Stops are enforced outside the model** | A model can talk itself past a limit | Budget → `--max-budget-usd`; minutes and commits → the watcher kills the process group. *Done when* criteria are the only stops the agent judges for itself |
 | B7 | **The workspace lives outside this repo** | `claude` reads every parent CLAUDE.md; a nested repo would also confuse git | `BOOKSHELF_BUILD_WORKSPACE`, default `~/.bookshelf/builds/<build-id>/` |
-| B8 | **The repo carries the paper's ideas, not its apparatus** | The user asked for the core ideas only: no citations, no anchors | `app/builds/context.py` writes `docs/PAPER.md` from the card, claims, results and explainer, with every `cites` stripped |
+| B8 | **The repo carries the paper's ideas, not its apparatus** | The user asked for the core ideas only: no citations, no anchors | `app/builds/application/context.py` writes `docs/PAPER.md` from the card, claims, results and explainer, with every `cites` stripped |
 | B9 | **GitHub is optional** | Some experiments should stay local | Visibility `private` (default), `public` or `local` (no remote) |
 | B10 | **Preflight before anything** | Missing `gh` auth or an unapproved card should be said up front, with the fix | `GET /builds/preflight` lists checks; errors block the build, warnings don't |
 
@@ -196,7 +196,7 @@ claude process, the clock) sits behind a small seam, so the tests fake them and 
 claude -p --model <reason tier> --output-format stream-json --verbose
   --session-id <uuid> (or --resume <uuid> to continue)
   --safe-mode --strict-mcp-config --permission-mode dontAsk --permission-prompts none
-  --allowedTools Read Write Edit Glob Grep TodoWrite "Bash(git add:*)" "Bash(git commit:*)" … <toolchain patterns> [WebFetch WebSearch]   (app/builds/toolchains.py)
+  --allowedTools Read Write Edit Glob Grep TodoWrite "Bash(git add:*)" "Bash(git commit:*)" … <toolchain patterns> [WebFetch WebSearch]   (app/builds/domain/toolchains.py)
   --settings '{"includeCoAuthoredBy": <attr>, "attribution": {...}}'
   --append-system-prompt <AGENT.md>
   [--max-budget-usd N]
@@ -358,7 +358,7 @@ created_at, current: boolean}`. `BuildPublic` gains `plan_version` and `plan_ver
 The build runs, seeds `docs/PLAN.md` from, and shows in Context, the *current* version. The
 seeded PLAN.md names it: `Plan v3 (edited by you, from v2)`.
 
-Notes on the implementation (`app/builds/plans.py`, model `BuildPlanRecord`):
+Notes on the implementation (`app/builds/application/plans.py`, model `BuildPlanRecord`):
 
 - **`based_on` needs no column.** `builds.plan_version` does not move while a build is
   `planning` (edit and restore need `planned`), so the planner records the version current

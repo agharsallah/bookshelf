@@ -2,8 +2,8 @@
 
 from datetime import timedelta
 
-from app.reader_stats import memory, passages
-from app.reader_stats.facts import Facts
+from app.reader_stats.domain import memory, passages
+from app.reader_stats.domain.facts import Facts
 from tests.reader_stats.builders import (
     BOOK,
     T0,

@@ -9,14 +9,14 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.core.config import get_settings
+from app.distillation.infrastructure.runner import UsageLimitError
 from app.jobs import presence, queue, steering
 from app.jobs.queue import JobSpec
 from app.jobs.registry import HandlerResult, JobContext
+from app.jobs.vocabulary import JobKind, JobState
 from app.jobs.worker import Worker
 from app.models import Job
-from app.models.enums import JobKind, JobState
-from app.pipeline.runner import UsageLimitError
-from app.services.app_settings import QueueControls, set_queue_controls
+from app.settings.application.app_settings import QueueControls, set_queue_controls
 from tests.conftest import AUTH
 
 URL = "/api/v1/jobs/queue"

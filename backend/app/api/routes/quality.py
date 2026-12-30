@@ -4,8 +4,8 @@ from fastapi import APIRouter
 
 from app.api.deps import SessionDep
 from app.core.config import get_settings
+from app.evals import overview as quality
 from app.schemas.quality import QualityPublic
-from app.services import quality
 
 router = APIRouter(prefix="/quality", tags=["quality"])
 

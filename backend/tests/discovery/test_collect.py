@@ -10,9 +10,10 @@ from sqlmodel import select
 
 from app.discovery.application import collect, runs
 from app.discovery.domain.interests import DEFAULT_INTERESTS, Topic
+from app.discovery.domain.vocabulary import DiscoveryStage, DiscoveryTrigger
+from app.jobs.vocabulary import JobKind
 from app.models import DiscoveryPaper, Job
-from app.models.enums import DiscoveryStage, DiscoveryTrigger, JobKind
-from app.services.errors import UpstreamError
+from app.shared.errors import UpstreamError
 from tests.conftest import idle_transactions
 from tests.discovery.factories import make_paper, make_run
 

@@ -5,9 +5,9 @@ from datetime import date
 import pytest
 
 from app.discovery.application.proven import best_of
+from app.discovery.domain.vocabulary import DiscoveryFeedbackKind, DiscoverySource
 from app.models import DiscoveryFeedback
-from app.models.enums import DiscoveryFeedbackKind, DiscoverySource
-from app.retrieval.embedding import set_embedder
+from app.retrieval.infrastructure.embedding import set_embedder
 from tests.discovery.factories import make_paper, make_pick, make_run, make_signal, save
 
 TODAY = date(2026, 12, 23)

@@ -1,4 +1,4 @@
-"""Pills API bodies (docs/PILLS.md §7). The pill itself is `app.pills.contract.PillOut`."""
+"""Pills API bodies (docs/PILLS.md §7). The pill itself is `app.pills.domain.contract.PillOut`."""
 
 import uuid
 from datetime import datetime
@@ -6,9 +6,9 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.models.enums import PillEventKind
-from app.pills.contract import Anchor, DocumentRef, PillOut
-from app.pills.feed.config import FeedConfig
+from app.pills.application.feed.config import FeedConfig
+from app.pills.domain.contract import Anchor, DocumentRef, PillOut
+from app.pills.domain.vocabulary import PillEventKind
 
 MAX_EVENTS = 200
 

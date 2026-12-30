@@ -8,11 +8,12 @@ from fastapi import Path as PathParam
 
 from app.api.deps import SessionDep
 from app.core.security import require_api_key
+from app.library.application import documents
 from app.schemas.job import JobPublic
 from app.schemas.node import ANCHOR_PATTERN
 from app.schemas.recall import RecallCreate, RecallCreated, RecallPublic
-from app.services import documents, recalls
-from app.services.recalls import RecallView
+from app.study.application import recalls
+from app.study.application.recalls import RecallView
 
 router = APIRouter(prefix="/documents", tags=["recalls"])
 

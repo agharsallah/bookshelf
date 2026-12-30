@@ -6,9 +6,9 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
-from app.graph import apply
+from app.graph.application import apply
+from app.graph.domain.vocabulary import EdgeStatus, EntityKind, Relation
 from app.models import Concept, Document, Edge
-from app.models.enums import EdgeStatus, EntityKind, Relation
 from tests.conftest import AUTH
 from tests.graph.conftest import (
     MakeConcept,

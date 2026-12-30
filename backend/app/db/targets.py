@@ -24,9 +24,9 @@ def url_for(settings: Settings, target: DatabaseTarget) -> str:
 
 def has_two(settings: Settings) -> bool:
     """Switching and syncing need two different databases (and never run under tests)."""
-    return (
-        settings.environment is not Environment.TEST
-        and settings.local_database_url not in ("", settings.database_url)
+    return settings.environment is not Environment.TEST and settings.local_database_url not in (
+        "",
+        settings.database_url,
     )
 
 

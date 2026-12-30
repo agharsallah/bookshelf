@@ -5,10 +5,10 @@ from pathlib import Path
 import pytest
 from sqlmodel import Session
 
-from app.builds import preflight as pf
-from app.builds import targets
-from app.builds.github import FakeGitHub, RepoInfo
-from app.models.build import BuildVisibility
+from app.builds.application import preflight as pf
+from app.builds.application import targets
+from app.builds.domain.vocabulary import BuildVisibility
+from app.builds.infrastructure.github import FakeGitHub, RepoInfo
 from app.schemas.build_target import BuildTarget
 from tests.builds.factories import FakeProbe, known_paper
 from tests.builds.runner.conftest import make_user_repo, sh_git

@@ -7,10 +7,11 @@ from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.models.enums import NoteColor, NoteTarget, Review
+from app.distillation.domain.vocabulary import Review
 from app.schemas.job import JobPublic
 from app.schemas.node import Anchor
-from app.services.notes import NoteView
+from app.study.application.notes import NoteView
+from app.study.domain.vocabulary import NoteColor, NoteTarget
 
 
 class NoteRange(BaseModel):

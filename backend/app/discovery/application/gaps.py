@@ -6,9 +6,9 @@ from datetime import datetime, timedelta
 from sqlmodel import Session, col, select
 
 from app.discovery.domain.focus import Gap
+from app.discovery.domain.vocabulary import AnswerVerdict
 from app.models import DiscoveryAnswer
 from app.models._columns import utcnow
-from app.models.enums import AnswerVerdict
 
 GAP_DAYS = 21  # then the digest has had its chances
 MAX_GAPS = 3  # a few at a time: more would take the digest over

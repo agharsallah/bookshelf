@@ -5,10 +5,11 @@ from pathlib import Path
 import pytest
 from sqlmodel import Session
 
+from app.distillation.application.selectors import SelectorError, select_inputs
+from app.distillation.domain.hashing import input_hash
+from app.distillation.domain.vocabulary import ArtifactType, Review
+from app.graph.domain.vocabulary import ConceptKind
 from app.models import Concept, Document, PaperMeta
-from app.models.enums import ArtifactType, ConceptKind, Review
-from app.pipeline.hashing import input_hash
-from app.pipeline.selectors import SelectorError, select_inputs
 from tests.papers.paper_fixtures import PAPER, UNITS, add_paper, store
 from tests.pipeline.runtime.conftest import body, paragraph, span
 

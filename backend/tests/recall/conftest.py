@@ -7,10 +7,10 @@ import pytest
 from sqlmodel import Session
 
 from app.core.config import get_settings
+from app.distillation.domain.vocabulary import ArtifactType
+from app.distillation.infrastructure.skills import Skill, load_skill
 from app.models import Document
-from app.models.enums import ArtifactType
-from app.pipeline.skills import Skill, load_skill
-from app.recall.grading import SKILL_NAME
+from app.study.application.recall_grading import SKILL_NAME
 from tests.api.factories import make_artifact, make_book
 
 MARKS = {

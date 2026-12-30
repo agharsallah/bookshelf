@@ -1,6 +1,6 @@
 /**
  * Where the glossary's words stand in a text. The backend finds them the same way
- * (`backend/app/glossary/names.py`); `contracts/glossary-names.cases.json` keeps the two in step.
+ * (`backend/app/glossary/domain/names.py`); `contracts/glossary-names.cases.json` keeps the two in step.
  */
 
 export interface Piece<W> {

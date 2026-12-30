@@ -8,17 +8,19 @@ from qdrant_client import QdrantClient
 from sqlmodel import Session, select
 
 from app.core.config import get_settings
-from app.graph import atlas
-from app.graph.neighborhood import neighborhood
-from app.graph.refs import Ref, resolve_ref
+from app.graph.application import atlas
+from app.graph.application.neighborhood import neighborhood
+from app.graph.application.refs import Ref, resolve_ref
+from app.graph.domain.vocabulary import EdgeStatus, EntityKind, Relation
 from app.jobs.queue import JobSpec
+from app.jobs.vocabulary import JobKind, JobState
+from app.library.domain.vocabulary import DocumentStatus
 from app.models import Edge, Job
-from app.models.enums import DocumentStatus, EdgeStatus, EntityKind, JobKind, JobState, Relation
-from app.papers import claim_pairs
-from app.retrieval.client import Collection, collection_name
-from app.retrieval.collections import ensure_collections
-from app.retrieval.embedding import FakeEmbedder
-from app.retrieval.indexing import index_document
+from app.papers.application import claim_pairs
+from app.retrieval.application.indexing import index_document
+from app.retrieval.infrastructure.client import Collection, collection_name
+from app.retrieval.infrastructure.collections import ensure_collections
+from app.retrieval.infrastructure.embedding import FakeEmbedder
 from tests.papers.claim_fixtures import (
     ATTENTION,
     PARALLEL,
@@ -82,7 +84,7 @@ def test_candidates_pair_claims_of_different_papers_above_the_bar(session):
 
 
 def test_a_relation_lands_as_a_proposed_claim_edge_citing_both_papers(session):
-    from app.pipeline.runner import FakeRunner
+    from app.distillation.infrastructure.runner import FakeRunner
 
     a, b = two_papers(session)
     runner = FakeRunner(SUPPORTS)
@@ -105,7 +107,7 @@ def test_a_relation_lands_as_a_proposed_claim_edge_citing_both_papers(session):
 
 
 def test_none_is_stored_rejected_and_a_pair_is_never_asked_twice(session):
-    from app.pipeline.runner import FakeRunner
+    from app.distillation.infrastructure.runner import FakeRunner
 
     a, b = two_papers(session)
     first = relate(session, a.id, FakeRunner(NONE))
@@ -120,7 +122,7 @@ def test_none_is_stored_rejected_and_a_pair_is_never_asked_twice(session):
 
 
 def test_a_one_sided_verdict_is_retried_with_the_problem(session):
-    from app.pipeline.runner import FakeRunner
+    from app.distillation.infrastructure.runner import FakeRunner
 
     a, _ = two_papers(session)
     one_sided = json.dumps({**json.loads(SUPPORTS), "evidence": ["A1"]})
@@ -134,7 +136,7 @@ def test_a_one_sided_verdict_is_retried_with_the_problem(session):
 def test_an_extends_that_runs_backwards_in_time_is_retried_with_the_years(session):
     # A real run had BERT (2019) and the Transformer (2017) right in its rationale ("A builds
     # on B") and the direction the wrong way round: the 2017 paper "extending" the 2019 one.
-    from app.pipeline.runner import FakeRunner
+    from app.distillation.infrastructure.runner import FakeRunner
 
     a, b = two_papers(session)
     a.year, b.year = 2017, 2014
@@ -163,7 +165,7 @@ def test_new_claims_queue_a_relate_job_the_worker_can_run(session):
         select(Job).where(Job.document_id == a.id, Job.kind == JobKind.RELATE_CLAIMS)
     ).one()
     assert job.priority == claim_pairs.RELATE_PRIORITY
-    import app.pipeline.handlers.paper_claims  # noqa: F401  (autodiscovered by the worker)
+    import app.jobs.handlers.paper_claims  # noqa: F401  (autodiscovered by the worker)
 
     assert get_handler(JobKind.RELATE_CLAIMS) is not None
 
@@ -172,7 +174,7 @@ def test_new_claims_queue_a_relate_job_the_worker_can_run(session):
 
 
 def _accepted_edge(session: Session) -> tuple[Edge, str, str]:
-    from app.pipeline.runner import FakeRunner
+    from app.distillation.infrastructure.runner import FakeRunner
 
     a, b = two_papers(session)
     relate(session, a.id, FakeRunner(SUPPORTS))
@@ -208,7 +210,7 @@ def test_the_atlas_folds_claims_to_their_units(session):
 
 
 def test_edge_review_accepts_a_proposed_claim_edge(client, session):
-    from app.pipeline.runner import FakeRunner
+    from app.distillation.infrastructure.runner import FakeRunner
     from tests.conftest import AUTH
 
     a, _ = two_papers(session)

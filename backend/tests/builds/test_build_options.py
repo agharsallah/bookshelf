@@ -6,7 +6,7 @@ import uuid
 import pytest
 from pydantic import ValidationError
 
-from app.builds.toolchains import allowed_tools, extra_command_problem
+from app.builds.domain.toolchains import allowed_tools, extra_command_problem
 from app.schemas.build_options import (
     BuildAdvanced,
     BuildAdvancedInput,

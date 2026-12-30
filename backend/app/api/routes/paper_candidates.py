@@ -11,11 +11,11 @@ from fastapi import APIRouter, Depends, Query, status
 
 from app.api.deps import LimitDep, OffsetDep, SessionDep
 from app.core.security import require_api_key
-from app.models.enums import CandidateStatus
+from app.papers.application import reading_queue as paper_candidates
+from app.papers.domain.vocabulary import CandidateStatus
 from app.schemas.common import Page
 from app.schemas.job import JobPublic
 from app.schemas.papers import CandidateUpdate, ReadingCandidatePublic
-from app.services import paper_candidates
 
 router = APIRouter(prefix="/papers", tags=["paper candidates"])
 

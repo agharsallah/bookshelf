@@ -5,15 +5,16 @@ from typing import Any
 import pytest
 from sqlmodel import Session
 
-from app.audio import store
-from app.audio.render import narrate
-from app.audio.runner import FakeSpeechRunner, SpeechError
+from app.audio.application.render import narrate
+from app.audio.infrastructure import store
+from app.audio.infrastructure.runner import FakeSpeechRunner, SpeechError
 from app.core.config import Settings
+from app.distillation.domain.vocabulary import ArtifactType
 from app.jobs import queue
 from app.jobs.queue import JobSpec
 from app.jobs.registry import PermanentJobError
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Artifact, Document, Job
-from app.models.enums import ArtifactType, JobKind, JobState
 from tests.api.factories import make_artifact
 from tests.audio.conftest import add_script
 

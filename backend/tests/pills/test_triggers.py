@@ -4,15 +4,17 @@ import uuid
 
 from sqlmodel import Session, select
 
+from app.distillation.application import auto_approval, orchestrator
+from app.distillation.domain.vocabulary import ArtifactType, Origin, Review
+from app.jobs.handlers import pills as pills_handler  # registers the handler
 from app.jobs.registry import JobContext, get_handler
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Document, Job
-from app.models.enums import ArtifactType, JobKind, JobState, Origin, PillKind, Review
 from app.models.pill import Pill
-from app.pills.harvest import HARVESTABLE_TYPES, HARVESTERS
-from app.pills.triggers import HARVEST_PRIORITY
-from app.pipeline import auto_approval, orchestrator
-from app.pipeline.handlers import pills as pills_handler  # registers the handler
-from app.services import app_settings
+from app.pills.application.harvest import HARVESTABLE_TYPES, HARVESTERS
+from app.pills.application.triggers import HARVEST_PRIORITY
+from app.pills.domain.vocabulary import PillKind
+from app.settings.application import app_settings
 from tests.api.factories import make_artifact
 from tests.pills.fixtures import example
 

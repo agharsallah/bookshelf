@@ -5,22 +5,15 @@ from pathlib import Path
 import pytest
 from sqlmodel import Session, select
 
+from app.distillation.application.execution import execute_skill_job, prepare
+from app.distillation.domain.vocabulary import ArtifactType, Origin, Review, RunMode, Tier
+from app.distillation.infrastructure.runner import FakeRunner
+from app.distillation.infrastructure.skills import load_catalogue
 from app.jobs import queue
 from app.jobs.registry import PermanentJobError, get_handler
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Artifact, Document, Note
-from app.models.enums import (
-    ArtifactType,
-    JobKind,
-    JobState,
-    NoteTarget,
-    Origin,
-    Review,
-    RunMode,
-    Tier,
-)
-from app.pipeline.execution import execute_skill_job, prepare
-from app.pipeline.runner import FakeRunner
-from app.pipeline.skills import load_catalogue
+from app.study.domain.vocabulary import NoteTarget
 from tests.pipeline.runtime.conftest import body, paragraph, reply, write_skill
 
 GROUNDED = reply(body(paragraph("A stock remembers its flows.", "ch01/s01/p001")))
@@ -37,7 +30,7 @@ def artifacts_of(session: Session, doc: Document) -> list[Artifact]:
 
 
 def test_every_skill_backed_kind_has_the_generic_handler_registered():
-    import app.pipeline.handlers.skills as module
+    import app.jobs.handlers.skills as module
 
     assert get_handler(JobKind.DISTIL_SECTION) is module.run_skill
     assert get_handler(JobKind.DERIVE) is module.run_skill
@@ -373,7 +366,7 @@ def test_a_cite_may_point_at_the_scope_or_anything_the_inputs_showed(
 
 
 def test_interactive_imports_get_the_same_scope_check(session, book, skills_dir):
-    from app.pipeline import interactive
+    from app.distillation.application import interactive
 
     skill = load_catalogue(skills_dir)["summarize"]
     current = prepare(session, skill, book, "ch02").input_hash

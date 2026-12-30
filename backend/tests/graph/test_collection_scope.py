@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
-from app.graph import apply
+from app.graph.application import apply
 from app.models import Document
 from tests.conftest import AUTH
 from tests.graph.conftest import c, concept, concept_named, edge, links, n, store

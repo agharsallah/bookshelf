@@ -4,8 +4,8 @@ and `?body=false`, the queue's lighter list."""
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
+from app.distillation.domain.vocabulary import ArtifactType, Origin, Review
 from app.models import Artifact, Document
-from app.models.enums import ArtifactType, Origin, Review
 from tests.api.factories import make_note
 from tests.conftest import AUTH
 from tests.pipeline.runtime.conftest import body, paragraph

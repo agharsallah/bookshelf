@@ -9,8 +9,9 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session
 
-from app.models.enums import PillEventKind, PillKind, ReviewSource, Surface
 from app.models.pill import PillEvent
+from app.pills.domain.vocabulary import PillEventKind, PillKind
+from app.study.domain.vocabulary import ReviewSource, Surface
 
 MIRRORS: list[tuple[str, str, set[str]]] = [
     ("pills", "pills_kind_check", {k.value for k in PillKind if k.is_stored}),

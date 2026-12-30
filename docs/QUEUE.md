@@ -16,7 +16,7 @@ the first in this order:
    running, so they cost nothing.
 3. **Boosted work**: a job scores one point if its kind is set to `first` and one if its
    book is in **Books first**. Two points go before one, one before none.
-4. **The pipeline's own priority** (`PRIORITY` in `backend/app/pipeline/orchestrator.py`):
+4. **The pipeline's own priority** (`PRIORITY` in `backend/app/distillation/application/orchestrator.py`):
    enrich elements (40), summaries (60), section and chapter distillation (80, 90),
    the brief (100), embedding (110), concept links (120). Lower goes first.
 5. **Age**: older first.
@@ -131,7 +131,7 @@ controls above instead: they apply to every worker at once, with no restart.
 
 ## Where it lives
 
-- The settings: `app_settings.data["queue"]` (`backend/app/services/app_settings.py`,
+- The settings: `app_settings.data["queue"]` (`backend/app/settings/application/app_settings.py`,
   `QueueControls`), as `paused`, `max_running`, `kinds` and `first_documents`.
 - The order and its SQL: `backend/app/jobs/steering.py`, used by `claim()` and
   `positions()` in `backend/app/jobs/queue.py`, so the picking order and the place in

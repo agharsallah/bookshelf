@@ -1,16 +1,24 @@
-"""Feed scope (`app.pills.feed.scope`): sources, archived books, reading and modes."""
+"""Feed scope (`app.pills.application.feed.scope`): sources, archived books, reading and modes."""
 
 from datetime import UTC, datetime
 
 import pytest
 from sqlmodel import Session
 
-from app.core.errors import NotFoundError
+from app.graph.domain.vocabulary import ConceptKind
+from app.library.domain.vocabulary import Genre
 from app.models import Collection, CollectionMember, Concept, Document, PaperSet
-from app.models.enums import ConceptKind, Genre, PillKind
-from app.pills.feed import candidates
-from app.pills.feed.config import FeedConfig, FeedMode
-from app.pills.feed.scope import NOTHING_READ, ReadState, allowed_units, read_units, resolve
+from app.pills.application.feed import candidates
+from app.pills.application.feed.config import FeedConfig, FeedMode
+from app.pills.application.feed.scope import (
+    NOTHING_READ,
+    ReadState,
+    allowed_units,
+    read_units,
+    resolve,
+)
+from app.pills.domain.vocabulary import PillKind
+from app.shared.errors import NotFoundError
 from tests.pills.conftest import make_shelf_book
 from tests.pills.feed_factories import NOW, make_pill, read
 

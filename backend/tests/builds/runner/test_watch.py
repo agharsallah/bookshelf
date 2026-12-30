@@ -1,8 +1,8 @@
 import signal
 from pathlib import Path
 
-from app.builds.git import Git
-from app.builds.watch import EventTail, Limits, Progress, Signals, Watcher
+from app.builds.application.watch import EventTail, Limits, Progress, Signals, Watcher
+from app.builds.infrastructure.git import Git
 from tests.builds.runner import ndjson
 from tests.builds.runner.conftest import commit_file
 from tests.builds.runner.fakes import FakeClock, FakeProcess

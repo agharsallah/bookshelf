@@ -8,28 +8,22 @@ import pytest
 from sqlmodel import Session, select
 
 from app.core.config import get_settings
-from app.graph.atlas import atlas
-from app.graph.neighborhood import neighborhood
-from app.graph.refs import Ref
+from app.distillation.application import orchestrator
+from app.distillation.application.execution import execute_skill_job
+from app.distillation.domain.vocabulary import ArtifactType, Review
+from app.distillation.infrastructure.runner import FakeRunner
+from app.graph.application.atlas import atlas
+from app.graph.application.neighborhood import neighborhood
+from app.graph.application.refs import Ref
+from app.graph.domain.vocabulary import ConceptKind, EntityKind, Relation
 from app.jobs import queue
 from app.jobs.queue import JobSpec
+from app.jobs.vocabulary import JobKind, JobState
+from app.library.application.documents import delete_document
+from app.library.domain.vocabulary import DocumentStatus
 from app.models import Concept, Document, Edge, Job, PaperReference
-from app.models.enums import (
-    ArtifactType,
-    CitationIntent,
-    ConceptKind,
-    DocumentStatus,
-    EntityKind,
-    JobKind,
-    JobState,
-    Relation,
-    Review,
-)
-from app.papers import cites
-from app.pipeline import orchestrator
-from app.pipeline.execution import execute_skill_job
-from app.pipeline.runner import FakeRunner
-from app.services.documents import delete_document
+from app.papers.application import cites
+from app.papers.domain.vocabulary import CitationIntent
 from tests.papers.paper_fixtures import UNITS, add_paper, store
 from tests.pipeline.runtime.conftest import BOOK, add_document, add_nodes, body, paragraph, span
 

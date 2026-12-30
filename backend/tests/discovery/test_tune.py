@@ -12,10 +12,10 @@ from app.discovery.application.profile import (
 )
 from app.discovery.application.tune import run_tune
 from app.discovery.domain.interests import DEFAULT_INTERESTS
+from app.discovery.domain.vocabulary import DiscoveryFeedbackKind as Kind
+from app.distillation.infrastructure.runner import FakeRunner
 from app.jobs.registry import PermanentJobError
 from app.models import DiscoveryFeedback, ReadingCandidate
-from app.models.enums import DiscoveryFeedbackKind as Kind
-from app.pipeline.runner import FakeRunner
 from app.schemas.discovery import InterestsProposal
 from tests.discovery.factories import make_paper, save
 

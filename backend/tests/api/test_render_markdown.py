@@ -6,7 +6,12 @@ from typing import Any
 
 import pytest
 
-from app.services.render_markdown import RENDERERS, body_blocks, render_block, render_blocks
+from app.distillation.domain.render_markdown import (
+    RENDERERS,
+    body_blocks,
+    render_block,
+    render_blocks,
+)
 
 CONTRACT = Path(__file__).resolve().parents[3] / "contracts" / "render-blocks.schema.json"
 

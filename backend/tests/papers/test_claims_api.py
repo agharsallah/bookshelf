@@ -5,8 +5,9 @@ import uuid
 
 from sqlmodel import Session, select
 
+from app.graph.domain.vocabulary import EdgeStatus, EntityKind, Relation
+from app.jobs.vocabulary import JobKind
 from app.models import Edge, Job
-from app.models.enums import EdgeStatus, EntityKind, JobKind, Relation
 from tests.conftest import AUTH
 from tests.papers.claim_fixtures import ATTENTION, PARALLEL, RECURRENT, claims_of, two_papers
 

@@ -7,7 +7,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app.services import fetch
+from app.library.infrastructure import fetch
 from tests.conftest import AUTH
 
 URL = "/api/v1/documents"

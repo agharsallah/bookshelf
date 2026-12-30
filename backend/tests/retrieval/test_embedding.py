@@ -4,7 +4,7 @@ from collections.abc import Iterator
 from itertools import batched
 from typing import Any, cast
 
-from app.retrieval.embedding import DENSE_BATCH, FastEmbedEmbedder
+from app.retrieval.infrastructure.embedding import DENSE_BATCH, FastEmbedEmbedder
 
 
 class RecordingModel:

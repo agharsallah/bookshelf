@@ -3,7 +3,7 @@ from typing import Any
 
 import pytest
 
-from app.builds.github import FakeGitHub, GhCli, GitHubError, RepoNameTaken
+from app.builds.infrastructure.github import FakeGitHub, GhCli, GitHubError, RepoNameTaken
 
 
 class Recorder:

@@ -5,10 +5,10 @@ from pathlib import Path
 
 from sqlmodel import Session
 
-from app.builds.git import Git
-from app.builds.github import FakeGitHub
-from app.builds.references import FetchedText
-from app.builds.runner import Deps, run_build
+from app.builds.application.references import FetchedText
+from app.builds.application.runner import Deps, run_build
+from app.builds.infrastructure.git import Git
+from app.builds.infrastructure.github import FakeGitHub
 from app.core.config import get_settings
 from app.models import Build
 from app.schemas.builds import BuildPublic

@@ -11,8 +11,9 @@ from typing import Any
 
 from sqlmodel import Session
 
+from app.distillation.domain.vocabulary import ArtifactType, Origin, Review
+from app.library.domain.vocabulary import DocumentKind, NodeKind
 from app.models import Artifact, Document, Node, Note
-from app.models.enums import ArtifactType, DocumentKind, NodeKind, Origin, Review
 
 
 def make_document(session: Session, **overrides: Any) -> Document:

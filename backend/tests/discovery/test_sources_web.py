@@ -10,7 +10,7 @@ import pytest
 from app.discovery.domain.paper import Signals
 from app.discovery.infrastructure import huggingface, openalex
 from app.discovery.infrastructure.http import SourceError, web_url
-from app.papers.openalex import OpenAlex
+from app.papers.infrastructure.openalex import OpenAlex
 
 FIXTURES = Path(__file__).parent / "fixtures"
 DAILY = json.loads((FIXTURES / "huggingface_daily.json").read_text())

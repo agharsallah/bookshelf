@@ -7,7 +7,7 @@ from sqlmodel import Session, select
 
 from app.discovery.domain.interests import DEFAULT_INTERESTS, Interests
 from app.models import DiscoveryProfile, DiscoveryRun
-from app.services.errors import InvalidInputError
+from app.shared.errors import InvalidInputError
 
 PROFILE = "default"
 

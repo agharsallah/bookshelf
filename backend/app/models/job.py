@@ -6,8 +6,9 @@ from typing import Any
 
 from sqlmodel import Field, SQLModel
 
+from app.distillation.domain.vocabulary import RunMode
+from app.jobs.vocabulary import JobKind, JobState
 from app.models._columns import enum_type, jsonb, timestamptz, utcnow
-from app.models.enums import JobKind, JobState, RunMode
 
 
 class Job(SQLModel, table=True):

@@ -4,9 +4,9 @@ import json
 from typing import Any
 
 from app.core.config import get_settings
-from app.pipeline.bodies import leaf_spans
-from app.retrieval.points import flatten_body
-from app.services.render_markdown import body_blocks, render_blocks
+from app.distillation.domain.bodies import leaf_spans
+from app.distillation.domain.render_markdown import body_blocks, render_blocks
+from app.retrieval.application.points import flatten_body
 
 
 def example(name: str) -> dict[str, Any]:

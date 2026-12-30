@@ -24,7 +24,7 @@ from datetime import date
 from typing import Protocol
 
 from app.discovery.domain.paper import FoundPaper, Signals
-from app.papers.works import title_key
+from app.papers.domain.works import title_key
 
 SOURCE_ORDER = ("arxiv", "huggingface", "openalex")
 FIRST_HAND = frozenset({"arxiv", "huggingface"})  # they know the day of the first version

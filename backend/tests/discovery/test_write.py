@@ -8,10 +8,10 @@ import httpx
 import pytest
 
 from app.discovery.application.write import run_write
+from app.discovery.domain.vocabulary import DiscoveryStage
 from app.discovery.infrastructure.newsfeeds import SOURCES
-from app.models.enums import DiscoveryStage
-from app.pipeline.runner import FakeRunner, UsageLimitError
-from app.retrieval.embedding import FakeEmbedder
+from app.distillation.infrastructure.runner import FakeRunner, UsageLimitError
+from app.retrieval.infrastructure.embedding import FakeEmbedder
 from app.schemas.discovery import DigestBody, PaperOverview
 from tests.conftest import idle_transactions
 from tests.discovery.factories import make_paper, make_pick, make_run

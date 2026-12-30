@@ -171,7 +171,7 @@ backend/app/discovery/
                    explanations · cards · find (§11)
                    knowledge · connections · gaps · quiz · reports · refresh · met (§12) · news (§14)
   infrastructure/  arxiv · huggingface · openalex · repository · fulltext · newsfeeds · newssearch
-backend/app/pipeline/handlers/discovery.py · app/jobs/discovery_schedule.py
+backend/app/jobs/handlers/discovery.py · app/jobs/discovery_schedule.py
 backend/app/api/routes/discovery.py · app/schemas/discovery.py · app/models/discovery.py
 skills/triage-papers · overview-paper · write-digest · tune-interests
        explain-paper · draw-paper · ask-paper

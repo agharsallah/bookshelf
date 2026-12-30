@@ -6,12 +6,18 @@ from pathlib import Path
 import pytest
 from sqlmodel import Session, select
 
+from app.distillation.application.execution import execute_skill_job
+from app.distillation.domain.vocabulary import ModelRuntime, Tier
+from app.distillation.infrastructure.runner import (
+    FakeRunner,
+    RunnerError,
+    RunResult,
+    UsageLimitError,
+)
 from app.jobs import queue
 from app.jobs.registry import PermanentJobError
+from app.jobs.vocabulary import JobKind
 from app.models import Document, ModelRun
-from app.models.enums import JobKind, ModelRuntime, Tier
-from app.pipeline.execution import execute_skill_job
-from app.pipeline.runner import FakeRunner, RunnerError, RunResult, UsageLimitError
 from app.telemetry.recorder import recorded
 from tests.pipeline.runtime.conftest import body, paragraph, reply
 

@@ -4,8 +4,8 @@ import copy
 
 import pytest
 
-from app.pipeline import gates
-from app.pipeline.repair import repair_blocks
+from app.distillation.domain import gates
+from app.distillation.domain.repair import repair_blocks
 from tests.pipeline.runtime.conftest import body, paragraph, span
 
 BLOCKS = {"$ref": f"{gates.RENDER_BLOCKS_ID}#/$defs/blocks"}

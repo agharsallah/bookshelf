@@ -35,6 +35,7 @@ from sqlmodel import Session, select
 from sqlmodel.sql.expression import SelectOfScalar
 
 from app.core.config import get_settings
+from app.distillation.domain.vocabulary import RunMode
 from app.jobs.steering import (
     BOOK_WAITS,
     FIRST_ORDER,
@@ -44,8 +45,8 @@ from app.jobs.steering import (
     book_exempt_kinds,
     own_slot_kinds,
 )
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Job
-from app.models.enums import JobKind, JobState, RunMode
 
 # Exponential backoff between attempts: 30s, 2m, 8m, ...
 _BACKOFF_BASE_SECONDS = 30
@@ -54,7 +55,8 @@ _BACKOFF_BASE_SECONDS = 30
 # five missed beats mean the worker is gone.
 HEARTBEAT_SECONDS = 60.0
 STALE_AFTER = timedelta(seconds=HEARTBEAT_SECONDS * 5)
-# `jobs.result` key: CLI runs the job has made over all its attempts (`app.pipeline.ceiling`).
+# `jobs.result` key: CLI runs the job has made over all its attempts
+# (`app.distillation.application.ceiling`).
 RUNS = "runs"
 # Serialises claims, so two workers cannot both take the last slot under `max_running`.
 _CLAIM_LOCK = 0x626F6F6B  # "book"
@@ -116,7 +118,7 @@ def claim(session: Session, kinds: list[JobKind] | None = None) -> Job | None:
     Also picks up `running` jobs whose lock went stale (crashed worker). A queued job waits
     while an identical one (same kind, document, anchor, input_hash) is running. Nothing
     is claimed while the queue is paused, nor past `max_running` (see the module doc), nor
-    for an archived document (`app.services.archive`): its work waits for a restore.
+    for an archived document (`app.library.application.archive`): its work waits for a restore.
     """
     kind_filter = "and kind = any(:kinds)" if kinds else ""
     # `clock_timestamp()`, never `now()`: `now()` is when the transaction began, and a claim

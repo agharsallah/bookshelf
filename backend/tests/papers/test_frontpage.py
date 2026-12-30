@@ -2,7 +2,7 @@
 
 # ruff: noqa: RUF001
 
-from app.papers.frontpage import authors_from, read_front_page
+from app.papers.domain.frontpage import authors_from, read_front_page
 
 TRANSFORMER = """Provided proper attribution is provided, Google hereby grants permission
 Attention Is All You Need

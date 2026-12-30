@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from app.models.enums import NodeKind
-from app.pipeline.parse import ParsedDocument, ParsedNode
-from app.pipeline.parse.pdf import parse_pdf
+from app.library.domain.vocabulary import NodeKind
+from app.library.infrastructure.parsing import ParsedDocument, ParsedNode
+from app.library.infrastructure.parsing.pdf import parse_pdf
 from tests.pipeline.parse.builders import book_pdf
 
 

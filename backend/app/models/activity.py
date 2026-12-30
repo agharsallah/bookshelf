@@ -6,7 +6,7 @@ from datetime import datetime
 from sqlmodel import Field, SQLModel
 
 from app.models._columns import enum_type, timestamptz
-from app.models.enums import Surface
+from app.study.domain.vocabulary import Surface
 
 
 class ActivityMinute(SQLModel, table=True):

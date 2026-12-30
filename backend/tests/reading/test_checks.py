@@ -3,8 +3,8 @@
 import json
 from pathlib import Path
 
-from app.pipeline.selectors import Selection
-from app.reading.checks import check_reading_edition
+from app.distillation.application.selectors import Selection
+from app.reading.domain.checks import check_reading_edition
 
 ROOT = Path(__file__).resolve().parents[3]
 EXAMPLE = json.loads((ROOT / "skills" / "compose-reading" / "example.json").read_text())

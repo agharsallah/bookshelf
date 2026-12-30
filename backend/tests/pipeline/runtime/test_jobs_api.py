@@ -9,8 +9,9 @@ from sqlmodel import Session, select
 
 from app.jobs import queue
 from app.jobs.queue import JobSpec
+from app.jobs.vocabulary import JobKind, JobState
+from app.library.domain.vocabulary import DocumentStatus
 from app.models import Document, Job
-from app.models.enums import DocumentStatus, JobKind, JobState
 from tests.api.factories import make_note
 from tests.conftest import AUTH
 from tests.pipeline.runtime.conftest import write_skill
@@ -189,8 +190,8 @@ def test_a_retried_job_whose_output_exists_is_skipped_without_a_model_call(
 ):
     """Retry queues the work again without `force`: when its output is already there (same
     input), the new job skips for free instead of redoing it."""
-    from app.pipeline.execution import execute_skill_job
-    from app.pipeline.runner import FakeRunner
+    from app.distillation.application.execution import execute_skill_job
+    from app.distillation.infrastructure.runner import FakeRunner
     from tests.pipeline.runtime.conftest import body, paragraph, reply
 
     first = job_of(session, JobKind.SUMMARIZE, book, "ch01")

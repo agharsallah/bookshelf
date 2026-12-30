@@ -7,10 +7,10 @@ from pydantic import BaseModel
 from sqlmodel import Session
 
 from app.core import lifecycle
-from app.pipeline.runner import FakeRunner
-from app.retrieval import answer
-from app.retrieval.embedding import FakeEmbedder
-from app.retrieval.router import QueryRouter
+from app.distillation.infrastructure.runner import FakeRunner
+from app.retrieval.application import answer
+from app.retrieval.application.router import QueryRouter
+from app.retrieval.infrastructure.embedding import FakeEmbedder
 from app.schemas.search import AnswerEvent, ErrorEvent, SearchRequest
 from tests.retrieval.conftest import Shelf, para
 

@@ -35,12 +35,12 @@ from app.discovery.application.skillrun import (
 )
 from app.discovery.domain.interests import Interests
 from app.discovery.domain.quotes import QuoteChecker
+from app.discovery.domain.vocabulary import DiscoveryStage
 from app.discovery.infrastructure.fulltext import FullTextReader
+from app.distillation.infrastructure.runner import ModelRunner, OutputError, RunnerError
+from app.distillation.infrastructure.skills import Skill
 from app.models import DiscoveryPaper, DiscoveryPick, DiscoveryRun
-from app.models.enums import DiscoveryStage
-from app.pipeline.runner import ModelRunner, OutputError, RunnerError
-from app.pipeline.skills import Skill
-from app.retrieval.embedding import Embedder
+from app.retrieval.infrastructure.embedding import Embedder
 
 logger = logging.getLogger(__name__)
 

@@ -6,19 +6,19 @@ lifespan starts this single-slot worker for `build_run` only (`BOOKSHELF_API_BUI
 on by default) and the pipeline workers leave `build_run` alone.
 
 Stopping the API hands the job back but never kills the agent: it runs detached
-(`app.builds.process`), outside `terminate_all`, and the next claim attaches to it.
+(`app.builds.infrastructure.process`), outside `terminate_all`, and the next claim attaches to it.
 """
 
 from collections.abc import Mapping
 
 from app.jobs.background import BackgroundWorker
 from app.jobs.registry import Handler
+from app.jobs.vocabulary import JobKind
 from app.jobs.worker import OnDone, SessionFactory, Worker, default_on_done, default_session
-from app.models.enums import JobKind
 
 
 def _build_handlers() -> dict[JobKind, Handler]:
-    from app.pipeline.handlers.builds_run import run_build_job
+    from app.jobs.handlers.builds_run import run_build_job
 
     return {JobKind.BUILD_RUN: run_build_job}
 

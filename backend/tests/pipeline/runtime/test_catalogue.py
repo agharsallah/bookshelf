@@ -5,10 +5,11 @@ from typing import Any
 
 from sqlmodel import Session
 
+from app.distillation.application.selectors import select_inputs
+from app.distillation.domain.vocabulary import ArtifactType, Origin, Review
+from app.library.application import catalogue
+from app.library.domain.vocabulary import NodeKind
 from app.models import Artifact, Document
-from app.models.enums import ArtifactType, NodeKind, Origin, Review
-from app.pipeline import catalogue
-from app.pipeline.selectors import select_inputs
 from tests.pipeline.runtime.conftest import add_document, add_nodes
 
 FACTS = {"publisher": None, "published": None, "edition": None, "isbn": None, "language": "en",

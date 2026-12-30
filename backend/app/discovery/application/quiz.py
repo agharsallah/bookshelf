@@ -12,12 +12,15 @@ from typing import Any
 
 from sqlmodel import Session, col, select
 
-from app.core.errors import NotFoundError
 from app.discovery.application import cards
 from app.discovery.application.reports import OVERVIEW
 from app.discovery.application.skillrun import Metered, discovery_skill, run_skill, version_tag
+from app.discovery.domain.vocabulary import AnswerVerdict, DiscoveryStage, QuestionKind
+from app.distillation.application.job_requests import enqueue_or_live
+from app.distillation.infrastructure.runner import ModelRunner, OutputError
 from app.jobs.queue import JobSpec
 from app.jobs.registry import PermanentJobError
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import (
     DiscoveryAnswer,
     DiscoveryCard,
@@ -26,11 +29,8 @@ from app.models import (
     DiscoveryRun,
     Job,
 )
-from app.models.enums import AnswerVerdict, DiscoveryStage, JobKind, JobState, QuestionKind
-from app.pipeline.runner import ModelRunner, OutputError
 from app.schemas.discovery import AnswerPublic, AnswerState, DigestQuestion, Gap
-from app.services.errors import InvalidInputError
-from app.services.jobs import enqueue_or_live
+from app.shared.errors import InvalidInputError, NotFoundError
 
 SKILL_NAME = "grade-answer"
 PRIORITY = 15  # someone looks at the page while this runs

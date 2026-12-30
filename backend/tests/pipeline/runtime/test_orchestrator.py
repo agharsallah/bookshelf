@@ -3,18 +3,12 @@
 import pytest
 from sqlmodel import Session, select
 
+from app.distillation.application import orchestrator
+from app.distillation.domain.vocabulary import ArtifactType, Origin, Review
 from app.jobs import queue
+from app.jobs.vocabulary import JobKind, JobState
+from app.library.domain.vocabulary import DocumentStatus, NodeKind
 from app.models import Artifact, Document, Job, Node
-from app.models.enums import (
-    ArtifactType,
-    DocumentStatus,
-    JobKind,
-    JobState,
-    NodeKind,
-    Origin,
-    Review,
-)
-from app.pipeline import orchestrator
 from tests.pipeline.runtime.conftest import BOOK, add_document, add_nodes, body, paragraph
 
 

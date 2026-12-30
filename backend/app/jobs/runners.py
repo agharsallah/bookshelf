@@ -17,7 +17,7 @@ from app.jobs.model_free import MODEL_FREE_KINDS
 from app.jobs.narration import NarrateRunner
 from app.jobs.steering import own_slot_kinds
 from app.jobs.worker import Worker, autodiscover
-from app.retrieval.layout import check_at_start
+from app.retrieval.application.layout import check_at_start
 
 logger = logging.getLogger(__name__)
 

@@ -5,8 +5,9 @@ from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from app.models.enums import JobKind, JobState, Review
-from app.stats.facts import ArtifactFact, CallFact, ChapterFact, JobFact
+from app.distillation.domain.vocabulary import Review
+from app.jobs.vocabulary import JobKind, JobState
+from app.stats.domain.facts import ArtifactFact, CallFact, ChapterFact, JobFact
 
 T0 = datetime(2026, 9, 1, 9, 0, tzinfo=UTC)
 

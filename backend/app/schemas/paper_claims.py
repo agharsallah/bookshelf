@@ -13,7 +13,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
-from app.models.enums import EdgeStatus, Relation
+from app.graph.domain.vocabulary import EdgeStatus, Relation
 from app.schemas.graph import DocumentRef, Passage
 from app.schemas.papers import ClaimPublic
 

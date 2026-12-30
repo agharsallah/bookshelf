@@ -8,9 +8,9 @@ import httpx
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
+from app.library.application.documents import GENRE_SOURCE
+from app.library.domain.vocabulary import Genre
 from app.models import Document
-from app.models.enums import Genre
-from app.services.documents import GENRE_SOURCE
 from tests.api.factories import make_document, write_file
 from tests.conftest import AUTH
 

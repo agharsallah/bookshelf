@@ -5,9 +5,10 @@ from typing import Any
 from fastapi.testclient import TestClient
 from sqlmodel import Session, col, select
 
+from app.jobs.vocabulary import JobKind
+from app.library.application import outline_tree as tree
+from app.library.domain.vocabulary import NodeKind
 from app.models import Document, Job
-from app.models.enums import JobKind, NodeKind
-from app.services import tree
 from tests.api.factories import make_book, make_document, make_node
 from tests.conftest import AUTH
 

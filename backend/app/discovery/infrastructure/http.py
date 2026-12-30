@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from app.services.errors import InvalidInputError, UpstreamError
+from app.shared.errors import InvalidInputError, UpstreamError
 
 MAX_BYTES = 30 * 1024 * 1024
 TIMEOUT_SECONDS = 45.0

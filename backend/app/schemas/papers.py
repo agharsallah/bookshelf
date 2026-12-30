@@ -11,7 +11,8 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from app.models.enums import (
+from app.distillation.domain.vocabulary import Review
+from app.papers.domain.vocabulary import (
     CandidateSource,
     CandidateStatus,
     CitationIntent,
@@ -19,7 +20,6 @@ from app.models.enums import (
     ClaimStrength,
     PaperMetaSource,
     PaperVerdict,
-    Review,
 )
 
 Stars = Annotated[int, Field(ge=1, le=5)]

@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from app.builds import survey as sv
-from app.builds.github import FakeGitHub
+from app.builds.application import survey as sv
+from app.builds.infrastructure.github import FakeGitHub
 from tests.builds.runner.conftest import commit_in, sh_git
 
 

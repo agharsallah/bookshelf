@@ -6,13 +6,12 @@ The candidate is the one the rest of Papers uses (`reading_candidates`), so the 
 
 from sqlmodel import Session
 
-from app.core.errors import ConflictError
 from app.discovery.application.views import ShelfStates
 from app.models import DiscoveryPaper, Job, ReadingCandidate
-from app.models.enums import CandidateSource, CandidateStatus
-from app.papers import candidate_store
-from app.services.errors import InvalidInputError
-from app.services.paper_candidates import queue_ingest
+from app.papers.application import candidate_store
+from app.papers.application.reading_queue import queue_ingest
+from app.papers.domain.vocabulary import CandidateSource, CandidateStatus
+from app.shared.errors import ConflictError, InvalidInputError
 
 
 def deep_read(session: Session, paper: DiscoveryPaper) -> Job:

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from app.audio.speech import (
+from app.audio.domain.speech import (
     ScriptError,
     Section,
     Turn,

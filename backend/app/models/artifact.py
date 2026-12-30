@@ -6,8 +6,8 @@ from typing import Any
 
 from sqlmodel import Field, SQLModel
 
+from app.distillation.domain.vocabulary import ArtifactType, Origin, Review, RunMode, Tier
 from app.models._columns import enum_type, jsonb, text_array, timestamptz, utcnow
-from app.models.enums import ArtifactType, Origin, Review, RunMode, Tier
 
 
 class Artifact(SQLModel, table=True):

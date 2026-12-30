@@ -3,8 +3,9 @@
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
+from app.jobs.vocabulary import JobKind
 from app.models import ReadingCandidate
-from app.models.enums import CandidateStatus, JobKind
+from app.papers.domain.vocabulary import CandidateStatus
 from tests.conftest import AUTH
 
 URL = "/api/v1/papers"

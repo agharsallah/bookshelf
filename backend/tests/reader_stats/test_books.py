@@ -2,10 +2,10 @@
 
 from datetime import timedelta
 
-from app.models.enums import Surface
-from app.reader_stats import books
-from app.reader_stats.facts import Facts
+from app.reader_stats.domain import books
+from app.reader_stats.domain.facts import Facts
 from app.schemas.reader_stats import BookState, Depth
+from app.study.domain.vocabulary import Surface
 from tests.reader_stats.builders import (
     T0,
     at,

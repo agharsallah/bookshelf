@@ -5,9 +5,9 @@ import uuid
 import pytest
 from sqlmodel import select
 
-from app.graph import apply, merge
+from app.graph.application import apply, merge
+from app.graph.domain.vocabulary import ConceptKind, EdgeStatus, EntityKind, Relation
 from app.models import Concept, Edge
-from app.models.enums import ConceptKind, EdgeStatus, EntityKind, Relation
 from tests.conftest import AUTH
 from tests.graph.conftest import c, concept, concept_named, edge, links, n, relations, store
 

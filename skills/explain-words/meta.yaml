@@ -2,10 +2,10 @@ name: explain-words
 version: 1
 description: Find the hard words in what the app says about a few papers and explain each one so easily that no background is needed, reusing an explanation the app already has when it is that easy.
 tier: distil
-job_kind: null          # utility skill: run by the explain_words job (app/glossary/explain.py)
+job_kind: null          # utility skill: run by the explain_words job (app/glossary/application/explain.py)
 artifact_type: null     # the words land in glossary_terms
 scope: document
-selector: paper_texts   # built by app/glossary/texts.py, not a registered selector
+selector: paper_texts   # built by app/glossary/application/texts.py, not a registered selector
 vision: false
 genre: paper
 gates:

@@ -8,21 +8,16 @@ import pytest
 from sqlmodel import Session, select
 
 from app.core.config import get_settings
+from app.distillation.application import orchestrator
+from app.distillation.domain.vocabulary import ArtifactType, Review
+from app.distillation.infrastructure.skills import load_catalogue
 from app.jobs import queue
 from app.jobs.queue import JobSpec
+from app.jobs.vocabulary import JobKind, JobState
+from app.library.domain.vocabulary import DocumentStatus, Genre
 from app.models import Document, Job
-from app.models.enums import (
-    ArtifactType,
-    DocumentStatus,
-    Genre,
-    JobKind,
-    JobState,
-    Review,
-)
-from app.papers import profile
-from app.papers.profile import PAPER_DERIVES, Derive
-from app.pipeline import orchestrator
-from app.pipeline.skills import load_catalogue
+from app.papers.application import profile
+from app.papers.application.profile import PAPER_DERIVES, Derive
 from tests.papers.paper_fixtures import UNITS, add_paper, store, without_elements
 from tests.pipeline.runtime.conftest import BOOK, add_document, add_nodes
 

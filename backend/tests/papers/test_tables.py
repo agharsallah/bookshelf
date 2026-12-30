@@ -9,6 +9,10 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlmodel import Session, select
 
+from app.distillation.domain.vocabulary import ArtifactType, Review
+from app.graph.domain.vocabulary import ConceptKind, EntityKind, Relation
+from app.jobs.vocabulary import JobKind
+from app.library.domain.vocabulary import Genre
 from app.models import (
     Artifact,
     Claim,
@@ -18,20 +22,13 @@ from app.models import (
     PaperSynthesis,
     ReadingCandidate,
 )
-from app.models.enums import (
-    ArtifactType,
+from app.papers.domain.vocabulary import (
     CandidateStatus,
     CitationIntent,
     ClaimKind,
     ClaimStrength,
-    ConceptKind,
-    EntityKind,
-    Genre,
-    JobKind,
     PaperMetaSource,
     PaperVerdict,
-    Relation,
-    Review,
 )
 from tests.api.factories import make_artifact, make_document
 

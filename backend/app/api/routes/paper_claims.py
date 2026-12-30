@@ -16,9 +16,10 @@ from fastapi import APIRouter, Depends, Query, status
 from app.api.deps import SessionDep
 from app.api.routes.documents import DocumentRef
 from app.core.security import require_api_key
+from app.library.application.documents import get_document
+from app.papers.application import claim_tracker as paper_claims
+from app.papers.application import paper_shelf as papers
 from app.schemas.paper_claims import ClaimMarks, ClaimRelations, PaperClaims, RelateQueued
-from app.services import paper_claims, papers
-from app.services.documents import get_document
 
 router = APIRouter(tags=["paper claims"])
 

@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 
 from app.api.routes.documents import get_http_client
 from app.core.config import get_settings
-from app.services import fetch
+from app.library.infrastructure import fetch
 
 
 def _empty(folder: Path) -> Path:

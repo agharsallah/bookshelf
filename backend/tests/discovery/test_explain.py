@@ -10,7 +10,7 @@ from app.discovery.domain.explain import explain
 from app.discovery.domain.interests import DEFAULT_INTERESTS
 from app.discovery.domain.paper import Grades, PaperFacts, Signals
 from app.discovery.domain.scoring import PoolStats, Similarity, score
-from app.models.enums import DiscoveryTrack
+from app.discovery.domain.vocabulary import DiscoveryTrack
 
 NEW, PROVEN = DiscoveryTrack.NEW, DiscoveryTrack.PROVEN
 TODAY = date(2026, 12, 23)

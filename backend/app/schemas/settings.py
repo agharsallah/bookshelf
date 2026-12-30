@@ -4,7 +4,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.build import BuildVisibility
+from app.builds.domain.vocabulary import BuildVisibility
 from app.schemas.build_options import (
     CommitStyle,
     Delivery,
@@ -15,7 +15,7 @@ from app.schemas.build_options import (
     TestsPolicy,
 )
 from app.schemas.builds import MaxBudget, MaxCommits, MaxMinutes, Owner
-from app.services.app_settings import MAX_CHAPTERS_PER_DAY, AutoApprove
+from app.settings.application.app_settings import MAX_CHAPTERS_PER_DAY, AutoApprove
 
 
 class AutoDeriveChoice(BaseModel):

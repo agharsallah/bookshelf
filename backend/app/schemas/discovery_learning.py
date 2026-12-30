@@ -6,7 +6,7 @@ from typing import Annotated, Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, StringConstraints, model_validator
 
-from app.models.enums import ExplanationKind, QuestionKind, ReportProblem
+from app.discovery.domain.vocabulary import ExplanationKind, QuestionKind, ReportProblem
 from app.schemas.discovery import DiscoveryPaperPublic, SelfCheck
 
 MAX_QUESTION = 500

@@ -20,45 +20,9 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.logging import request_id_ctx
 from app.schemas.common import ErrorBody, ErrorResponse
+from app.shared.errors import AppError
 
 logger = logging.getLogger(__name__)
-
-
-class AppError(Exception):
-    """Base class for expected, client-visible domain failures."""
-
-    status_code: int = status.HTTP_400_BAD_REQUEST
-    code: str = "bad_request"
-
-    def __init__(self, message: str, details: list[dict[str, Any]] | None = None) -> None:
-        super().__init__(message)
-        self.message = message
-        self.details = details or []
-
-
-class NotFoundError(AppError):
-    status_code = status.HTTP_404_NOT_FOUND
-    code = "not_found"
-
-
-class ConflictError(AppError):
-    status_code = status.HTTP_409_CONFLICT
-    code = "conflict"
-
-
-class PayloadTooLargeError(AppError):
-    status_code = status.HTTP_413_CONTENT_TOO_LARGE
-    code = "payload_too_large"
-
-
-class ServiceUnavailableError(AppError):
-    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
-    code = "service_unavailable"
-
-
-class RateLimitedError(AppError):
-    status_code = status.HTTP_429_TOO_MANY_REQUESTS
-    code = "rate_limited"
 
 
 _STATUS_CODES: dict[int, str] = {

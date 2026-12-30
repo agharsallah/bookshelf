@@ -1,6 +1,6 @@
 /**
  * The score of a reading candidate, term by term (`score_parts`, backend
- * `app/papers/scoring.py`). The score is the plain sum of its parts, so the breakdown is a
+ * `app/papers/domain/scoring.py`). The score is the plain sum of its parts, so the breakdown is a
  * bar list on one shared scale: each term's bar is its share of the page's largest term,
  * and a term that lowers the score (a source paper you rated below 3 stars) points left.
  */

@@ -12,13 +12,14 @@ import pytest
 from qdrant_client import QdrantClient
 from sqlmodel import Session, select
 
-from app.graph import semantic
+from app.graph.application import semantic
+from app.graph.domain.vocabulary import Relation
+from app.library.domain.vocabulary import NodeKind
 from app.models import Concept, Document, Edge
-from app.models.enums import NodeKind, Relation
-from app.retrieval.client import set_client
-from app.retrieval.collections import ensure_collections
-from app.retrieval.embedding import FakeEmbedder, set_embedder
-from app.retrieval.indexing import delete_document, index_document
+from app.retrieval.application.indexing import delete_document, index_document
+from app.retrieval.infrastructure.client import set_client
+from app.retrieval.infrastructure.collections import ensure_collections
+from app.retrieval.infrastructure.embedding import FakeEmbedder, set_embedder
 from tests.graph.conftest import MakeConcept, add_book
 
 QUEUE = (

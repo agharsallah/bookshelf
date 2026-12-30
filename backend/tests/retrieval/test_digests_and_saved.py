@@ -6,11 +6,11 @@ import json
 import pytest
 
 from app.discovery.application import feedback, reports
+from app.discovery.domain.vocabulary import DiscoveryFeedbackKind, ExplanationKind, ReportProblem
+from app.distillation.infrastructure.runner import FakeRunner
 from app.models import DiscoveryExplanation
-from app.models.enums import DiscoveryFeedbackKind, ExplanationKind, ReportProblem
-from app.pipeline.runner import FakeRunner
-from app.retrieval import answer, search
-from app.retrieval.router import QueryRouter
+from app.retrieval.application import answer, search
+from app.retrieval.application.router import QueryRouter
 from app.schemas.search import SearchRequest
 from tests.conftest import AUTH
 from tests.discovery.factories import OVERVIEW, make_paper, save

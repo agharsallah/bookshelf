@@ -10,26 +10,21 @@ import pytest
 from sqlmodel import Session, select
 
 from app.core.config import get_settings
+from app.distillation.application import authoring
+from app.distillation.application.execution import execute_skill_job, prepare
+from app.distillation.domain import gates
+from app.distillation.domain.vocabulary import ArtifactType
+from app.distillation.infrastructure.runner import FakeRunner
+from app.distillation.infrastructure.skills import load_catalogue
+from app.graph.domain.vocabulary import EdgeStatus, EntityKind, Relation
 from app.jobs import queue
 from app.jobs.queue import JobSpec
+from app.jobs.vocabulary import JobKind, JobState
+from app.library.domain.vocabulary import DocumentStatus
 from app.models import Artifact, Claim, Document, Edge, Job
-from app.models.enums import (
-    ArtifactType,
-    ClaimKind,
-    ClaimStrength,
-    DocumentStatus,
-    EdgeStatus,
-    EntityKind,
-    JobKind,
-    JobState,
-    Relation,
-)
-from app.papers import materialize
-from app.papers.claims import check_claims, claim_id, is_measurement
-from app.pipeline import authoring, gates
-from app.pipeline.execution import execute_skill_job, prepare
-from app.pipeline.runner import FakeRunner
-from app.pipeline.skills import load_catalogue
+from app.papers.application import materialize
+from app.papers.domain.claims import check_claims, claim_id, is_measurement
+from app.papers.domain.vocabulary import ClaimKind, ClaimStrength
 from tests.papers.claim_fixtures import (
     ATTENTION,
     PARALLEL,

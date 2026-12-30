@@ -12,7 +12,7 @@ class GlossaryTerm(SQLModel, table=True):
     __tablename__ = "glossary_terms"
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    key: str = Field(unique=True)  # `app.glossary.names.key` of `term`
+    key: str = Field(unique=True)  # `app.glossary.domain.names.key` of `term`
     term: str
     names: list[str] = Field(sa_column=text_array())  # every spelling, `term` first
     meaning: str

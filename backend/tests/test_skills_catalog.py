@@ -19,7 +19,10 @@ import yaml
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-from app.models.enums import ArtifactType, ConceptKind, Genre, JobKind, Relation, Tier
+from app.distillation.domain.vocabulary import ArtifactType, Tier
+from app.graph.domain.vocabulary import ConceptKind, Relation
+from app.jobs.vocabulary import JobKind
+from app.library.domain.vocabulary import Genre
 
 ROOT = Path(__file__).resolve().parents[2]
 SKILLS_DIR = ROOT / "skills"
@@ -53,7 +56,7 @@ SELECTORS = {
     "paper_citations",
     "paper_concepts",
     "paper_math",
-    # Pills (app/pills/skill_inputs.py)
+    # Pills (app/pills/application/skill_inputs.py)
     "chapter_pills",
 }
 REQUIRED_META = {
@@ -69,7 +72,8 @@ REQUIRED_META = {
     "gates",
 }
 # Jobs Python runs itself; every other JobKind must be backed by at least one skill.
-# `grade_recall` runs the grade-recall utility skill inline (app/recall/grading.py).
+# `grade_recall` runs the grade-recall utility skill inline
+# (app/study/application/recall_grading.py).
 PYTHON_JOBS = {
     JobKind.PARSE,
     JobKind.EMBED,

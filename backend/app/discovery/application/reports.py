@@ -12,10 +12,10 @@ from typing import Any
 from sqlalchemy import update
 from sqlmodel import Session, col, select
 
+from app.discovery.domain.vocabulary import ReportProblem
 from app.models import DiscoveryExplanation, DiscoveryPaper, DiscoveryReport
 from app.models._columns import utcnow
-from app.models.enums import ReportProblem
-from app.services.errors import InvalidInputError
+from app.shared.errors import InvalidInputError
 
 # What a report or a review card is about; else it is an explanation's id.
 OVERVIEW = "overview"

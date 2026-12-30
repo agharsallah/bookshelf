@@ -12,7 +12,7 @@
 # ///
 """Voice a script with VibeVoice (https://huggingface.co/microsoft/VibeVoice-1.5B).
 
-Run by the backend's `narrate` job (backend/app/audio/runner.py) as
+Run by the backend's `narrate` job (backend/app/audio/infrastructure/runner.py) as
 
     uv run --script scripts/narrate/vibevoice.py < request.json
 
@@ -135,7 +135,7 @@ def turn_marks(section: dict[str, Any], index: int, start: float, length: float)
 
 
 def request_key(request: dict[str, Any]) -> str:
-    """The backend's key for this request (app/audio/detached.py `request_key`)."""
+    """The backend's key for this request (app/audio/infrastructure/detached.py `request_key`)."""
     payload = {k: v for k, v in request.items() if k != "result"}
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:24]
 

@@ -3,8 +3,9 @@
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
+from app.distillation.domain.vocabulary import Review
+from app.jobs.vocabulary import JobKind
 from app.models import PaperSynthesis
-from app.models.enums import JobKind, Review
 from tests.api.factories import make_book
 from tests.conftest import AUTH
 from tests.papers.conftest import make_paper

@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 import httpx
 import pymupdf
 
-from app.papers.fetch_pdf import download, pdf_sources
+from app.papers.infrastructure.fetch_pdf import download, pdf_sources
 
 logger = logging.getLogger(__name__)
 

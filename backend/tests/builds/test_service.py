@@ -3,11 +3,11 @@
 import pytest
 from sqlmodel import Session, select
 
-from app.builds import service
-from app.core.errors import ConflictError
+from app.builds.application import service
+from app.builds.domain.vocabulary import BuildState, BuildVisibility, StopReason
+from app.distillation.domain.vocabulary import Origin, Review
+from app.jobs.vocabulary import JobKind
 from app.models import Build, Document, Job
-from app.models.build import BuildState, BuildVisibility, StopReason
-from app.models.enums import JobKind, Origin, Review
 from app.schemas.build_options import BuildAdvanced
 from app.schemas.build_target import BuildTarget
 from app.schemas.builds import (
@@ -16,8 +16,8 @@ from app.schemas.builds import (
     BuildPlan,
     BuildStopsInput,
 )
-from app.services import app_settings
-from app.services.errors import InvalidInputError
+from app.settings.application import app_settings
+from app.shared.errors import ConflictError, InvalidInputError
 from tests.builds.factories import GOAL, FakeProbe, known_paper, valid_plan
 
 

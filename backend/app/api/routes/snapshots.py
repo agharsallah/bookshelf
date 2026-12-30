@@ -1,5 +1,6 @@
 """Settings → Database → Snapshot: the whole shelf (rows, originals, media, audio) as one
-file, to download here and restore on another install (`app/services/snapshots.py`).
+file, to download here and restore on another install
+(`app/administration/application/snapshots.py`).
 
 Downloading is a `POST`, like every other route here: a snapshot holds everything, so it
 sits behind the API key, and the browser's same-origin proxy adds the key to writes only.
@@ -14,11 +15,11 @@ from fastapi import APIRouter, Depends, Query, Request, status
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 
+from app.administration.application.exclusive import process_wide
+from app.administration.application.snapshots import SnapshotService
 from app.core.config import get_settings
 from app.core.security import require_api_key
 from app.schemas.snapshots import SnapshotProgress, SnapshotStatus
-from app.services.exclusive import process_wide
-from app.services.snapshots import SnapshotService
 
 PREFIX = "/database/snapshot"
 UPLOAD_PATH = f"{PREFIX}/restore"  # its body cap is `snapshot_max_bytes` (app.main)

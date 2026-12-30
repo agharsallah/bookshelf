@@ -8,14 +8,15 @@ from fastapi.testclient import TestClient
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
+from app.distillation.application.execution import execute_skill_job, prepare
+from app.distillation.domain.vocabulary import ArtifactType, Origin, Review
+from app.distillation.infrastructure.runner import FakeRunner
+from app.distillation.infrastructure.skills import ParamError, Skill, load_catalogue
 from app.jobs import queue
 from app.jobs.queue import JobSpec
 from app.jobs.registry import PermanentJobError
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Artifact, Document
-from app.models.enums import ArtifactType, JobKind, JobState, Origin, Review
-from app.pipeline.execution import execute_skill_job, prepare
-from app.pipeline.runner import FakeRunner
-from app.pipeline.skills import ParamError, Skill, load_catalogue
 from tests.pipeline.runtime.conftest import (
     AUDIO_SKILL,
     reply,

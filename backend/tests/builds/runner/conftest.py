@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from app.builds.git import Git
+from app.builds.infrastructure.git import Git
 
 GIT_ENV = {
     "GIT_AUTHOR_NAME": "Test Author",
@@ -33,7 +33,7 @@ def repo(tmp_path: Path) -> Iterator[Git]:
 
 
 def sh_git(cwd: Path, *args: str) -> str:
-    """Plain git, as the agent would run it (not through `app.builds.git`). → stdout."""
+    """Plain git, as the agent would run it (not through the app's own `git`). → stdout."""
     done = subprocess.run(  # noqa: S603  (fixed argv in tests)
         ["git", *args],  # noqa: S607  (git from PATH, like the app's default `git_bin`)
         cwd=cwd, check=True, capture_output=True, text=True,
@@ -55,8 +55,8 @@ def commit_file(git: Git, name: str, text: str, message: str) -> str:
 
 @pytest.fixture(autouse=True)
 def _fresh_target_cache() -> Iterator[None]:
-    """`app.builds.targets` caches surveys by repository; every test starts cold."""
-    from app.builds import targets
+    """`app.builds.application.targets` caches surveys by repository; every test starts cold."""
+    from app.builds.application import targets
 
     targets.clear_cache()
     yield

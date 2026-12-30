@@ -6,7 +6,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.enums import ArtifactType, Origin, Review, RunMode, Tier
+from app.distillation.domain.vocabulary import ArtifactType, Origin, Review, RunMode, Tier
 
 CalloutTone = Literal[
     "important", "remember", "antipattern", "insight", "caution", "contrast", "question"

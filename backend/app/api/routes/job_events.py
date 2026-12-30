@@ -26,10 +26,10 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import Session, col, or_, select
 
 from app.core import lifecycle
+from app.jobs.queue_view import public_jobs, queue_status
+from app.jobs.vocabulary import JobState
 from app.models import Job
-from app.models.enums import JobState
 from app.schemas.job import JobPublic, QueueStatus
-from app.services.queue_view import public_jobs, queue_status
 
 logger = logging.getLogger(__name__)
 

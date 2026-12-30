@@ -9,9 +9,10 @@ from fastapi import Path as PathParam
 from app.api.deps import SessionDep
 from app.api.encoded import kept
 from app.core.security import require_api_key
+from app.library.application import documents
 from app.schemas.document import DocumentPublic
 from app.schemas.reading import PositionUpdate, ReadingPositionPublic
-from app.services import documents, reading
+from app.study.application import reading_positions as reading
 
 router = APIRouter(prefix="/documents", tags=["reading"])
 shelf_router = APIRouter(prefix="/reading", tags=["reading"])

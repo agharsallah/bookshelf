@@ -1,13 +1,13 @@
-"""What past events say (`app.pills.feed.history`): the inputs ranking works from."""
+"""What past events say (`app.pills.application.feed.history`): the inputs ranking works from."""
 
 from datetime import timedelta
 
 from sqlmodel import Session
 
 from app.models import Document
-from app.models.enums import PillEventKind, PillKind
-from app.pills.feed import history
-from app.pills.feed.rank import KindSignals
+from app.pills.application.feed import history
+from app.pills.application.feed.rank import KindSignals
+from app.pills.domain.vocabulary import PillEventKind, PillKind
 from tests.pills.feed_factories import NOW, make_event, make_pill, make_review_item
 
 

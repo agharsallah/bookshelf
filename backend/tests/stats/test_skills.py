@@ -1,8 +1,8 @@
 """Per-skill figures: attribution, rates from gate reports, tokens, errors, models."""
 
-from app.models.enums import JobKind, JobState
-from app.stats import skills
-from app.stats.tokens import token_totals
+from app.jobs.vocabulary import JobKind, JobState
+from app.stats.domain import skills
+from app.stats.domain.tokens import token_totals
 from tests.stats.builders import artifact, call, job
 
 KIND_SKILLS = {JobKind.SUMMARIZE: "summarize", JobKind.LINK_CONCEPTS: "link-concepts"}

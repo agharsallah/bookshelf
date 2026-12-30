@@ -4,10 +4,10 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
-from app.graph import apply, merge
-from app.graph.atlas import atlas, chapter_anchor, share_weight
+from app.graph.application import apply, merge
+from app.graph.application.atlas import atlas, chapter_anchor, share_weight
+from app.library.domain.vocabulary import Genre
 from app.models import Document
-from app.models.enums import Genre
 from tests.graph.conftest import c, concept, concept_named, edge, links, n, store
 
 

@@ -8,8 +8,8 @@ from sqlmodel import Session
 
 from app.jobs import queue
 from app.jobs.queue import JobSpec
+from app.jobs.vocabulary import JobKind
 from app.models import Job, ModelRun
-from app.models.enums import JobKind
 
 
 def enqueue(session: Session, anchor: str) -> Job:

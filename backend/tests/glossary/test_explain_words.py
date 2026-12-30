@@ -9,12 +9,15 @@ import pytest
 from sqlmodel import select
 
 from app.discovery.application.skillrun import discovery_skill
-from app.glossary.checks import EasyCheck, names_of, usable
-from app.glossary.explain import BATCH, run_explain_words
+from app.discovery.domain.vocabulary import DiscoveryFeedbackKind
+from app.distillation.infrastructure.runner import FakeRunner, OutputError, UsageLimitError
+from app.glossary.application.explain import BATCH, run_explain_words
+from app.glossary.domain.checks import EasyCheck, names_of, usable
+from app.graph.domain.vocabulary import ConceptKind
 from app.jobs.registry import get_handler
+from app.jobs.vocabulary import JobKind
+from app.library.domain.vocabulary import DocumentKind, Genre
 from app.models import Concept, DiscoveryFeedback, Document, GlossaryTerm, Job, PaperMeta
-from app.models.enums import ConceptKind, DiscoveryFeedbackKind, DocumentKind, Genre, JobKind
-from app.pipeline.runner import FakeRunner, OutputError, UsageLimitError
 from tests.conftest import AUTH
 from tests.discovery.factories import OVERVIEW, make_paper, make_pick, make_run, save
 
@@ -211,7 +214,7 @@ def test_asking_queues_one_job(session, client):
     again = client.post("/api/v1/glossary/words", headers=AUTH)
     assert first.status_code == 202 and first.json()["id"] == again.json()["id"]
     assert session.exec(select(Job.kind)).all() == [JobKind.EXPLAIN_WORDS]
-    import app.pipeline.handlers.glossary  # noqa: F401  (registers itself)
+    import app.jobs.handlers.glossary  # noqa: F401  (registers itself)
 
     assert get_handler(JobKind.EXPLAIN_WORDS) is not None
 

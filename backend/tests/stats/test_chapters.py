@@ -1,7 +1,7 @@
 """Per-chapter figures: attribution by anchor prefix, normalized by the chapter's size."""
 
-from app.models.enums import JobKind
-from app.stats.chapters import ChapterIndex, chapter_stats
+from app.jobs.vocabulary import JobKind
+from app.stats.domain.chapters import ChapterIndex, chapter_stats
 from tests.stats.builders import artifact, call, chapter, job
 
 

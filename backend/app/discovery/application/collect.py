@@ -30,21 +30,20 @@ import httpx
 from sqlmodel import Session, col, select
 
 from app.core.config import get_settings
-from app.core.errors import AppError
 from app.db.session import release
 from app.discovery.application import runs
 from app.discovery.application.activity import Activity
 from app.discovery.domain.eligibility import months_before
 from app.discovery.domain.interests import PROVEN_MONTHS, Interests
 from app.discovery.domain.paper import FoundPaper
+from app.discovery.domain.vocabulary import DiscoverySource, DiscoveryStage
 from app.discovery.infrastructure import huggingface, openalex, repository
 from app.discovery.infrastructure.arxiv import Arxiv, Feed
 from app.discovery.infrastructure.http import SourceError
 from app.models import DiscoveryRun
-from app.models.enums import DiscoverySource, DiscoveryStage
-from app.papers.openalex import OpenAlex, OpenAlexError, OpenAlexRateLimitedError
-from app.papers.openalex import OpenAlexUnavailableError as OpenAlexUnavailable
-from app.services.errors import UpstreamError
+from app.papers.infrastructure.openalex import OpenAlex, OpenAlexError, OpenAlexRateLimitedError
+from app.papers.infrastructure.openalex import OpenAlexUnavailableError as OpenAlexUnavailable
+from app.shared.errors import AppError, UpstreamError
 
 logger = logging.getLogger(__name__)
 

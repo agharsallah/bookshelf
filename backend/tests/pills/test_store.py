@@ -7,12 +7,14 @@ from typing import Any
 import pytest
 from sqlmodel import Session, col, select
 
-from app.audio import store as audio_store
+from app.audio.infrastructure import store as audio_store
 from app.core.config import get_settings
+from app.distillation.domain.vocabulary import ArtifactType, Review
+from app.graph.domain.vocabulary import ConceptKind, EntityKind, Relation
 from app.models import Concept, Document, Edge, Node, node_ref
-from app.models.enums import ArtifactType, ConceptKind, EntityKind, PillKind, Relation, Review
 from app.models.pill import Pill
-from app.pills.store import sync_document
+from app.pills.application.store import sync_document
+from app.pills.domain.vocabulary import PillKind
 from tests.api.factories import make_artifact
 from tests.pills.conftest import make_shelf_book
 from tests.pills.fixtures import example
@@ -66,10 +68,10 @@ def test_a_sync_is_logged_with_its_counts(
 ):
     quiz(session, book, example("make-quiz"))
 
-    with caplog.at_level(logging.INFO, logger="app.pills.store"):
+    with caplog.at_level(logging.INFO, logger="app.pills.application.store"):
         synced = sync_document(session, book)
 
-    (record,) = [r for r in caplog.records if r.name == "app.pills.store"]
+    (record,) = [r for r in caplog.records if r.name == "app.pills.application.store"]
     assert record.__dict__["pills"] == synced.as_dict()
 
 

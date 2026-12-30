@@ -12,14 +12,15 @@ from app.discovery.application.news import ask, request_of, run_refresh, write_n
 from app.discovery.application.runs import local_today
 from app.discovery.domain.interests import DEFAULT_INTERESTS
 from app.discovery.domain.news import Likeness, NewsItem, one_a_page, unknown_numbers, url_key
+from app.discovery.domain.vocabulary import DiscoveryStage
 from app.discovery.infrastructure import newsfeeds, newssearch
+from app.distillation.infrastructure.runner import FakeRunner, UsageLimitError
+from app.jobs.handlers import discovery as handlers
 from app.jobs.registry import JobContext, PermanentJobError, get_handler
+from app.jobs.vocabulary import JobKind
 from app.models import Job
-from app.models.enums import DiscoveryStage, JobKind
-from app.pipeline.handlers import discovery as handlers
-from app.pipeline.runner import FakeRunner, UsageLimitError
 from app.schemas.discovery import DigestBody
-from app.services.errors import InvalidInputError
+from app.shared.errors import InvalidInputError
 from tests.discovery.factories import make_run
 from tests.discovery.test_discovery_api import AUTH
 from tests.discovery.test_write import GOOD, add_picks, digest, shown, write

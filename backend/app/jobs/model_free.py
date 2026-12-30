@@ -3,12 +3,13 @@
 A server without a Claude or Cursor sign-in runs exactly these
 (`python -m app.jobs.worker --model-free`); the app on a computer that has one can leave
 them to it (`BOOKSHELF_API_WORKER_MODELS_ONLY=true`), so that a file one of them makes ends
-up in one place (`app.services.shared_files` brings it over when a model job needs it).
+up in one place (`app.library.infrastructure.shared_files` brings it over when a model job needs
+it).
 
 `narrate` is not here: it needs no sign-in, but a speech model and a GPU.
 """
 
-from app.models.enums import JobKind
+from app.jobs.vocabulary import JobKind
 
 MODEL_FREE_KINDS = (
     JobKind.PARSE,

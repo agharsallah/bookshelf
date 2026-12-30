@@ -8,7 +8,7 @@ from typing import Any
 from sqlmodel import Field, SQLModel
 
 from app.models._columns import enum_type, jsonb, timestamptz, utcnow
-from app.models.enums import RecallKind, ReviewSource
+from app.study.domain.vocabulary import RecallKind, ReviewSource
 
 
 class Recall(SQLModel, table=True):

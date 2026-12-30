@@ -5,9 +5,9 @@ from pathlib import Path
 import httpx
 import pytest
 
-from app.audio import voices
+from app.audio.infrastructure import voices
 from app.core.config import Settings
-from app.core.errors import NotFoundError
+from app.shared.errors import NotFoundError
 from tests.audio.conftest import WAV
 
 SAMPLE = b"RIFF-sample-bytes"

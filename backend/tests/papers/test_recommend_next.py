@@ -8,14 +8,17 @@ import pytest
 from sqlmodel import Session
 
 from app.core.config import get_settings
+from app.distillation.domain.vocabulary import ArtifactType
+from app.distillation.infrastructure.runner import FakeRunner
+from app.distillation.infrastructure.skills import Skill, load_skill
+from app.jobs.handlers import paper_shelf  # registers the handlers
 from app.jobs.registry import PermanentJobError, get_handler
+from app.jobs.vocabulary import JobKind
+from app.library.domain.vocabulary import NodeKind
 from app.models import Document, Job, PaperReference, ReadingCandidate
-from app.models.enums import ArtifactType, CitationIntent, JobKind, NodeKind
-from app.papers import candidate_store, recommend
-from app.papers.selectors.shelf import citing_sentence, recommend_input
-from app.pipeline.handlers import paper_shelf  # registers the handlers
-from app.pipeline.runner import FakeRunner
-from app.pipeline.skills import Skill, load_skill
+from app.papers.application import candidate_store, recommend
+from app.papers.application.selectors.shelf import citing_sentence, recommend_input
+from app.papers.domain.vocabulary import CitationIntent
 from tests.api.factories import make_artifact, make_node
 from tests.papers.conftest import make_paper
 

@@ -532,7 +532,7 @@ Every job also leaves a **run log** (`app/telemetry/run_log.py`): one JSON-lines
 `BOOKSHELF_RUN_LOGS_DIR` (`.run-logs/`), kept `BOOKSHELF_RUN_LOG_DAYS` (14). The worker opens it
 around the handler and it is the thread's current log, so each layer adds what it knows without
 being handed anything: the worker (started, finished and how), the telemetry recorder (each call's
-prompt, then the reply the skill returned or its error), the CLI runner (`app/pipeline/cli_stream.py`:
+prompt, then the reply the skill returned or its error), the CLI runner (`app/distillation/infrastructure/cli_stream.py`:
 the model's output and thinking as they stream in, tool use, usage-limit warnings, stderr) and the
 schema gate (a rejected reply and its problems, repairs, acceptance). `GET /jobs/{id}/log?after=`
 tails it by byte offset, so the pipeline page follows a running job live.
@@ -578,8 +578,8 @@ Consequences:
 | `mark-salience` | `salience_marks` | chapter | distil | `{marks: [{tier: core · key · term, text, cites: [one anchor], why}]}`, `text` verbatim from the cited block (`verbatim` gate); read by the reader's "Mark what matters" mode |
 | `grade-recall` | — (utility: `recall_grades` + `review_items`) | chapter | distil | `{ideas: [{id, status: recalled · partial · missed, feedback, cue?}], question: {idea, text} \| null, comparison: {predicted, argues, ideas} \| null}`; grades by idea id, Python maps ids to cites (§9 "Remembering it") |
 | `write-audio-summary` | `audio_summary` | document | reason | a spoken script: `{title, speakers[1–4], sections: [{title, turns: [{speaker, text, cites}]}]}`, per run `params` minutes · format · language (§9 "Audio summaries") |
-| `make-pills` | `pill_set` | chapter | explore | `{threads: [{title, pills: [3–6]}], pills: []}`, each pill `{kind: hook · insight · remember · antipattern · definition · quiz · flip, headline, body, cites}`; per run `params` style · plain · story · socratic; never auto-derived: queued lazily by the pills feed (`app/pills/generate.py`, docs/PILLS.md §5) and harvested into `pills` |
-| `catalogue-document` | `catalogue_entry` | document | explore | the library card: `{theme: {name, new}, subjects[], form, audience, level, description, facts: {publisher, published, edition, isbn, language, series}, cites[]}`; reuses the shelf's themes (`existing_themes`); read where shown (`app/pipeline/catalogue.py`), never copied onto `documents` |
+| `make-pills` | `pill_set` | chapter | explore | `{threads: [{title, pills: [3–6]}], pills: []}`, each pill `{kind: hook · insight · remember · antipattern · definition · quiz · flip, headline, body, cites}`; per run `params` style · plain · story · socratic; never auto-derived: queued lazily by the pills feed (`app/pills/application/generate.py`, docs/PILLS.md §5) and harvested into `pills` |
+| `catalogue-document` | `catalogue_entry` | document | explore | the library card: `{theme: {name, new}, subjects[], form, audience, level, description, facts: {publisher, published, edition, isbn, language, series}, cites[]}`; reuses the shelf's themes (`existing_themes`); read where shown (`app/library/application/catalogue.py`), never copied onto `documents` |
 
 The four study skills marked *chapter · document* are one package each: a job with an anchor
 reads that chapter's input (`selector`), a job without one reads the whole book through
@@ -589,7 +589,7 @@ test the book's argument and its cross-chapter links; book-wide quotes read each
 quote set and the source passages its distillation's callouts cite (`document_quotes`),
 because the whole source is too long for one prompt and quotes must stay verbatim.
 
-Tier → model mapping lives in one place (`backend/app/pipeline/models.py`) and is the only file
+Tier → model mapping lives in one place (`backend/app/distillation/infrastructure/models.py`) and is the only file
 that names CLI model aliases:
 
 | Tier | `claude --model` | Used for | Why |
@@ -682,7 +682,7 @@ flowchart LR
 | **Picture / photo / illustration** | image without axes or arrows | `figure` | `describe-figure` | `paragraph` description, `kind: photo`, `alt` | alt text for reader; embedded for search; rarely cited by distillations |
 | **Table** | `page.find_tables()`; fallback: aligned x-coordinates | `table` · `{header, rows, caption}` | `explain-table` (optional) | `table` block verbatim + one `paragraph` "what this table shows" | rendered as table; exported to `tables.csv`; comparisons feed quizzes; rows embedded as text |
 | **Code listing** | monospace font run ≥ 2 lines, or `Listing N.M` caption | `code` · `{language, caption, listing_no}` | `explain-code` | `code` block verbatim + `paragraph` purpose + `bullets` concepts + `callout antipattern` if the book shows a bad example | rendered with syntax highlight; runnable snippets exportable per book; quiz "what does this print / what's wrong here"; concept edges `example_of` |
-| **Math / formula** | math fonts (CMMI, CMSY, STIX) or display-centered short line; the pieces MuPDF cuts a display formula into (operators, numerator and denominator, scripts, delimiters, the equation number) are glued back by geometry first (`parse/pdf/equations.py`) | `math` · `{latex?, image_path, inline, equation_no}` | `describe-math` | `math {latex, meaning}` rendered with KaTeX, `definition` for each symbol, optional `bullets` on how its parts fit; LaTeX that would not typeset is refused (`app.papers.latex_checks`) | glossary of symbols; flashcards "what does σ stand for here"; searchable by meaning, not glyphs |
+| **Math / formula** | math fonts (CMMI, CMSY, STIX) or display-centered short line; the pieces MuPDF cuts a display formula into (operators, numerator and denominator, scripts, delimiters, the equation number) are glued back by geometry first (`parse/pdf/equations.py`) | `math` · `{latex?, image_path, inline, equation_no}` | `describe-math` | `math {latex, meaning}` rendered with KaTeX, `definition` for each symbol, optional `bullets` on how its parts fit; LaTeX that would not typeset is refused (`app.papers.domain.latex_checks`) | glossary of symbols; flashcards "what does σ stand for here"; searchable by meaning, not glyphs |
 | **Sidebar / box / exercise / key takeaway** | bordered or shaded region, or heading like `Exercise`, `Key point`, `Warning` | `aside` · `{label}` | none (prose path) | `callout` with tone inferred from label (`remember`, `caution`, `question`) | exercises become quiz seeds; author's own key points get `important` tone for free |
 | **Footnote / endnote** | superscript ref + matching page-bottom run | attached to owning block as `meta.footnotes[]` | none | shown on hover | citations still resolve to the owning anchor |
 | **Bibliography / index** | back-matter headings | `part` marked `skip: true` | none | not distilled, not embedded | keeps compression band honest |
@@ -953,7 +953,7 @@ engine settings), never in Postgres; deleting a book deletes them. One narration
 the whole model in memory, so the API runs `narrate` jobs on a single slot of their own.
 
 **Chapters read aloud.** The same narration reads a chapter (or part, or section) as it is
-written: no skill and no rewriting. `app.audio.reading` turns the container's blocks into a
+written: no skill and no rewriting. `app.audio.domain.reading` turns the container's blocks into a
 one-reader script of the same shape, each turn citing the block it reads, so the player,
 the timeline and the transcript work unchanged. Every heading is said and starts a part;
 a part holds whole blocks up to ~220 words (one generation each, so the pace stays even
@@ -961,7 +961,7 @@ and the turn times close to exact), and a longer block is split between sentence
 are said item by item, asides with their label, figures by their caption; tables, code,
 formulas and `skip` containers are left out, as are note markers, emoji and invisible
 characters, and a short paragraph with no closing punctuation (a heading the parser set as
-a paragraph) gets a full stop so the voice pauses. `app.audio.sources` is the seam: a
+a paragraph) gets a full stop so the voice pauses. `app.audio.application.sources` is the seam: a
 narrate job voices a *source* (`artifact_id` → a summary script, `anchor` → a reading),
 each with its body, language, disclosure ("an AI-generated reading of …") and store folder
 (`<script id>` or `read~<anchor>`). A reading's render key also hashes its words, so a
@@ -1076,7 +1076,7 @@ never touch an embedding model.
 ### Two-tier hybrid search
 
 Long distillations are indexed in parts of about 260 words, since the model reads no further than
-512 tokens (`app.retrieval.parts`); each counts once, by its best part.
+512 tokens (`app.retrieval.domain.parts`); each counts once, by its best part.
 
 Search the **distillation** collection to decide *what* is relevant; search the **blocks**
 collection to fetch *evidence* for the chosen scopes. Answers are assembled from dense
@@ -1140,7 +1140,7 @@ distinguishable.
 
 **Mention seeds** close the gap `link-concepts` leaves: it ties each concept to the few passages
 that define or use it best, so later chapters (and other books) that lean on the same idea never
-meet. A deterministic pass (`app.graph.mentions`) scans every block for every live concept's name
+meet. A deterministic pass (`app.graph.application.mentions`) scans every block for every live concept's name
 and aliases (short names only as capitals, `STAR`, `WIP`; the longest name wins) and links the
 *section* to the concept, `section —mentions→ concept`, with the blocks as evidence and a weight
 that grows with how often it is named. Blocks the skill already linked are not counted twice.
@@ -1148,7 +1148,7 @@ Mention edges are seeds: re-run on every graph refresh (for every book when conc
 and after a human renames or merges one), and they never keep a concept alive on their own.
 
 **Semantic links** read what the text *means*, from the vectors already in Qdrant (bge-small,
-§10), with no model calls (`app.graph.semantic`, run at the end of every `embed` job):
+§10), with no model calls (`app.graph.application.semantic`, run at the end of every `embed` job):
 
 - `chapter —echoes→ chapter`: one Distance Matrix call (`search_matrix_pairs`) over every block
   gives the shelf's nearest-neighbour graph. A pair *echoes* when it joins two chapters above a
@@ -1160,12 +1160,12 @@ and after a human renames or merges one), and they never keep a concept alive on
   concept's name and gloss is one query in a batch (`query_batch_points`); a passage counts above
   0.79 and within 0.07 of the concept's best match.
 
-The embedded store has no index, so there both comparisons run in memory (`app.graph.nearest`).
+The embedded store has no index, so there both comparisons run in memory (`app.graph.infrastructure.nearest`).
 
 Measured on the first shelf (1,867 blocks): cross-book passage pairs topped out at 0.77, below
 the median of pairs within one book, so the two books rightly got no echo between them.
 
-**Bridges** are the one model-judged link across books (`app.graph.bridges`, skill
+**Bridges** are the one model-judged link across books (`app.graph.application.bridges`, skill
 `relate-concepts`): concept pairs in no common book whose embeddings are close (0.62 up to the
 dedup threshold) are shown to the model with passages from each book, and a relation (supports,
 contradicts, extends, example of) comes back citing at least one passage from each. It lands
@@ -1294,13 +1294,13 @@ backend calls before Astro sends it. These rules keep that from showing:
   requests. The layout itself needs no React: the command palette loads when the page is idle or
   you reach for it (`search/palette-trigger.ts`), the now-playing bar with the first recording
   you play, Mermaid once a diagram is near the screen (`lib/when-near.ts`). Only the upright
-  fonts are preloaded. A cover is kept 640 px wide (`app/services/covers.py`).
+  fonts are preloaded. A cover is kept 640 px wide (`app/library/infrastructure/covers.py`).
 - **Nothing moves while a page loads.** `scrollbar-gutter` keeps the scrollbar's room, script-only
   controls are hidden with `@media (scripting: none)` instead of shown by the script, and a
   placeholder is as tall as what replaces it, or taller than the window.
 - **Work per request does not grow with the shelf's square.** A list aggregates once and joins
-  (`_EDGE_COUNTS` in `app/graph/views.py`) rather than running a subquery per row; pairs of
-  `(document, anchor)` go to Postgres as two arrays (`pair_in`, `app/services/sql.py`); skill
+  (`_EDGE_COUNTS` in `app/graph/application/views.py`) rather than running a subquery per row; pairs of
+  `(document, anchor)` go to Postgres as two arrays (`pair_in`, `app/db/sql.py`); skill
   packages are parsed again only when their files change (`load_skill`).
 - **Hydrate late what is not needed at once.** `client:load` is for what you use right away;
   islands further down the page use `client:visible`, and the attention beacon `client:idle`.
@@ -1540,7 +1540,7 @@ flowchart LR
   flags, weak grounding, a clean expensive skill that may hold up one tier cheaper (D16), a cost
   driver, wasted tokens, low parallelism or long queue waits, and outlier chapters and books.
   Each one carries the metric and value that triggered it.
-- **Over time** (library only, `app/stats/activity.py`). `activity` is one row per UTC day with
+- **Over time** (library only, `app/stats/domain/activity.py`). `activity` is one row per UTC day with
   work: a job counts on the day it finished, with its whole run time and tokens (failed jobs'
   share split out); cost comes from calls on the day they were made. `stages` is every job
   kind's compute, busy time and job-duration spread across the library. The page charts the
@@ -1672,11 +1672,11 @@ The design above is a guideline. Where the build diverged, the reason is recorde
 | Archive and delete | delete only; originals never deleted (D13) | `documents.archived_at` (migration `20261001120000_document_archive`): an archived document leaves the library listing, search (points purged by the same `embed` purge job a delete uses; lexical search, address resolution, suggestions and search refs skip it at once), the review queue and the paper shelf; its queued jobs are skipped as `held: document archived` and `claim()` takes nothing for it; restore requeues the held jobs and, if it had been embedded, queues an `embed`. The idea graph is left as it is. `DELETE` also removes the document's media folder, and with `?file=true` its original (only a path inside `library/`) | Putting a book away must be reversible; withdrawing graph edges would lose human curation a restore cannot bring back. Deleting "everything" has to be possible, but keeping the file stays the default so it can be re-added |
 | Re-parse media | — | a re-parse deletes files under `media_dir/<slug>/` no node references any more | Stale crops would otherwise accumulate forever |
 | Pipeline statistics | `jobs.cost_tokens` / `duration_ms` only | a `model_runs` row per CLI call (`app/telemetry/recorder.py`, migration `20260928100300_model_runs`), aggregated on request by `app/stats` into per-book, per-chapter, per-stage and per-skill figures plus rule-based insights (`GET /stats`, `GET /documents/{ref}/stats`, pages `/pipeline/stats`, `/pipeline/stats/{slug}`) | The job row keeps only the finishing attempt's input + output: retries, failed attempts, cache tokens and cost were invisible, so skills could not be compared or improved on evidence |
-| Remembering it | quizzes and flashcards only | recalls, predictions, grades and an FSRS review queue (migration `20260928085522_recall_and_reviews`); grading is a Python job (`grade_recall`, `app/recall/grading.py`) running the `grade-recall` utility skill, not an artifact, because a grade belongs to one recall rather than to a document scope; flashcard marks moved from localStorage to `review_items` (a browser's old marks are sent up once) | Recall has to be graded against the book with cites, reviews have to be due across every book, and a mark in one browser should not be lost in another |
+| Remembering it | quizzes and flashcards only | recalls, predictions, grades and an FSRS review queue (migration `20260928085522_recall_and_reviews`); grading is a Python job (`grade_recall`, `app/study/application/recall_grading.py`) running the `grade-recall` utility skill, not an artifact, because a grade belongs to one recall rather than to a document scope; flashcard marks moved from localStorage to `review_items` (a browser's old marks are sent up once) | Recall has to be graded against the book with cites, reviews have to be due across every book, and a mark in one browser should not be lost in another |
 | Library cards | — | `DocumentSummary.blurb`: approved book summary's first paragraph, else the brief's thesis, else the first chapter summary (≤ 280 chars), one query per page | A shelf needs a line per book without N+1 queries |
-| Library themes and covers | tags only | `DocumentSummary.catalogue`: each document's preferred `catalogue_entry` (approved, else the latest draft, flagged) read at request time, the shelf's spelling of its theme; `GET /documents/{ref}/cover`: a book's EPUB cover image or rendered first PDF page, cached as `media_dir/<slug>/cover.*` (`app/services/covers.py`) | The library groups, colours and describes books by theme, and shows them face out, without a column per field or a copy to keep in step |
-| Added as it is | every parsed document runs the whole pipeline | `documents.as_is` (migration `20261229120000_books_as_they_are`), set by `POST /documents {as_is: true}`: parsed, indexed for search, and nothing that needs a model queued on its own (`app/pipeline/as_is.py`); the shelf-wide semantic links leave it out. `POST /documents/{ref}/ai` starts the AI steps later: `explanations` or `summaries` alone, or `everything` | A person can put a whole folder of books on the shelf at once and spend model runs only on the ones they choose |
-| Categories | the theme comes from the library card | `documents.category`, chosen when adding or under "Edit details", wins over the card's theme (`app/pipeline/catalogue.py`), in the shelf's own spelling; the library calls the dimension Category (`?theme=` in links) | Books without a card can be shelved, and a person's choice outranks a skill's |
+| Library themes and covers | tags only | `DocumentSummary.catalogue`: each document's preferred `catalogue_entry` (approved, else the latest draft, flagged) read at request time, the shelf's spelling of its theme; `GET /documents/{ref}/cover`: a book's EPUB cover image or rendered first PDF page, cached as `media_dir/<slug>/cover.*` (`app/library/infrastructure/covers.py`) | The library groups, colours and describes books by theme, and shows them face out, without a column per field or a copy to keep in step |
+| Added as it is | every parsed document runs the whole pipeline | `documents.as_is` (migration `20261229120000_books_as_they_are`), set by `POST /documents {as_is: true}`: parsed, indexed for search, and nothing that needs a model queued on its own (`app/distillation/application/as_is.py`); the shelf-wide semantic links leave it out. `POST /documents/{ref}/ai` starts the AI steps later: `explanations` or `summaries` alone, or `everything` | A person can put a whole folder of books on the shelf at once and spend model runs only on the ones they choose |
+| Categories | the theme comes from the library card | `documents.category`, chosen when adding or under "Edit details", wins over the card's theme (`app/library/application/catalogue.py`), in the shelf's own spelling; the library calls the dimension Category (`?theme=` in links) | Books without a card can be shelved, and a person's choice outranks a skill's |
 
 ### Collections
 

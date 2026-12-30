@@ -6,9 +6,10 @@ from typing import Any
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
+from app.distillation.domain.vocabulary import ArtifactType, Review
+from app.graph.domain.vocabulary import ConceptKind
 from app.models import Concept
-from app.models.enums import ArtifactType, ConceptKind, Review
-from app.papers.compare import PaperResults, compare
+from app.papers.domain.compare import PaperResults, compare
 from tests.papers.paper_fixtures import add_paper, store
 from tests.pipeline.runtime.conftest import add_document
 

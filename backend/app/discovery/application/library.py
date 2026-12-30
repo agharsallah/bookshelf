@@ -8,7 +8,6 @@ from datetime import datetime
 from sqlalchemy import Text, cast, or_
 from sqlmodel import Session, col, func, select
 
-from app.core.errors import NotFoundError
 from app.db.derived import derived
 from app.discovery.application import proven as proven_view
 from app.discovery.application.cards import count_due
@@ -18,7 +17,10 @@ from app.discovery.application.runs import latest_run, local_today
 from app.discovery.application.views import detail, papers_public, progress
 from app.discovery.domain.interests import DEFAULT_INTERESTS
 from app.discovery.domain.schedule import next_run_at
+from app.discovery.domain.vocabulary import DiscoveryFeedbackKind, DiscoveryStage
+from app.distillation.application.job_requests import enqueue_or_live
 from app.jobs.queue import JobSpec
+from app.jobs.vocabulary import JobKind
 from app.models import (
     DiscoveryFeedback,
     DiscoveryPaper,
@@ -27,7 +29,6 @@ from app.models import (
     DiscoveryRun,
     Job,
 )
-from app.models.enums import DiscoveryFeedbackKind, DiscoveryStage, JobKind
 from app.schemas.discovery import (
     DiscoveryPaperPublic,
     InterestsProposal,
@@ -36,7 +37,7 @@ from app.schemas.discovery import (
     RunDetail,
     TodayPublic,
 )
-from app.services.jobs import enqueue_or_live
+from app.shared.errors import NotFoundError
 
 _NEWEST = (col(DiscoveryRun.run_date).desc(), col(DiscoveryRun.sequence).desc())
 

@@ -3,7 +3,7 @@ version: 1
 description: Classify why a paper cites each work in its bibliography — background, uses, extends, compares or contradicts — from the sentences around each in-text citation marker, each verdict cited to the sentence that shows it.
 tier: explore
 job_kind: derive
-artifact_type: citation_intents   # approved → paper_references.intent (app.papers.materialize)
+artifact_type: citation_intents   # approved → paper_references.intent (app.papers.application.materialize)
 scope: document
 selector: paper_citations
 vision: false

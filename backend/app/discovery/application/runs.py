@@ -13,11 +13,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, col, delete, select
 
 from app.discovery.application.profile import get_interests
+from app.discovery.domain.vocabulary import DiscoveryStage, DiscoveryTrigger
+from app.distillation.application.job_requests import enqueue_or_live
 from app.jobs.queue import JobSpec
 from app.jobs.registry import PermanentJobError
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import DiscoveryPick, DiscoveryRun, Job
-from app.models.enums import DiscoveryStage, DiscoveryTrigger, JobKind, JobState
-from app.services.jobs import enqueue_or_live
 
 RunState = Literal["queued", "running", "done", "failed"]
 

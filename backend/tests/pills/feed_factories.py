@@ -9,9 +9,10 @@ from typing import Any
 from sqlmodel import Session
 
 from app.models import Document, ReadingPosition, ReviewItem
-from app.models.enums import PillEventKind, PillKind, ReviewSource
 from app.models.pill import Pill, PillEvent
-from app.pills.harvest.base import est_seconds
+from app.pills.application.harvest.base import est_seconds
+from app.pills.domain.vocabulary import PillEventKind, PillKind
+from app.study.domain.vocabulary import ReviewSource
 
 NOW = datetime(2026, 10, 6, 12, 0, tzinfo=UTC)
 

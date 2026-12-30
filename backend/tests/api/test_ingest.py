@@ -7,8 +7,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Job
-from app.models.enums import JobKind, JobState
 from tests.api.factories import make_document, write_file
 from tests.conftest import AUTH
 

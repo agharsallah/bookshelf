@@ -14,8 +14,9 @@ from collections.abc import Mapping
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from app.core.errors import PayloadTooLargeError, error_response
+from app.core.errors import error_response
 from app.core.logging import request_id_ctx
+from app.shared.errors import PayloadTooLargeError
 
 logger = logging.getLogger("app.access")
 

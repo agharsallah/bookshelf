@@ -5,10 +5,12 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
+from app.distillation.domain.vocabulary import Review
 from app.jobs import queue
 from app.jobs.queue import JobSpec
+from app.jobs.vocabulary import JobKind
+from app.library.domain.vocabulary import DocumentStatus, NodeKind
 from app.models import Document, Node
-from app.models.enums import DocumentStatus, JobKind, NodeKind, Review
 from tests.api.factories import (
     make_artifact,
     make_book,

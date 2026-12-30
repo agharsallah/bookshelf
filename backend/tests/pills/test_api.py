@@ -6,12 +6,13 @@ from datetime import UTC, datetime
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
+from app.distillation.domain.gates import schema_errors
+from app.distillation.domain.vocabulary import ArtifactType
+from app.jobs.vocabulary import JobKind
 from app.models import Document, Job
-from app.models.enums import ArtifactType, JobKind
 from app.models.pill import Pill
-from app.pills.contract import PILL_SCHEMA_ID
-from app.pills.store import sync_document
-from app.pipeline.gates import schema_errors
+from app.pills.application.store import sync_document
+from app.pills.domain.contract import PILL_SCHEMA_ID
 from tests.api.factories import make_artifact
 from tests.conftest import AUTH
 from tests.pills.conftest import make_shelf_book

@@ -4,18 +4,18 @@ outside a focus), and kinds that run on a slot of their own outside the running 
 `app.jobs.queue` builds `claim()` and `positions()` from the SQL fragments here, so the two
 always agree on the order.
 
-The settings live in `app_settings.data["queue"]` (`app.services.app_settings`) and are
+The settings live in `app_settings.data["queue"]` (`app.settings.application.app_settings`) and are
 read in SQL on every claim, so every worker obeys a change at once, with no restart.
 """
 
 from app.core.config import Settings
-from app.models.enums import JobKind
+from app.jobs.vocabulary import JobKind
 
 # A job a person said to run now: below every pipeline priority (the lowest is 0), so it
 # goes first, and the only kind of job a paused queue still starts.
 RUN_NOW_PRIORITY = -1
 # A queued job of a kind on `skip` is dropped without running, with this error; like a
-# cancel it only releases the barriers it held (`app.pipeline.orchestrator`).
+# cancel it only releases the barriers it held (`app.distillation.application.orchestrator`).
 TURNED_OFF = "skipped: its kind is turned off in the queue"
 
 # The kind's mode (`first`, `hold`, `skip`, or '' for none) and whether the job's book goes

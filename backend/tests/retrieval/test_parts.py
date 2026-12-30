@@ -5,17 +5,18 @@ from typing import Any
 from qdrant_client import QdrantClient
 from sqlmodel import Session, select
 
+from app.distillation.domain.render_markdown import body_blocks
+from app.distillation.domain.vocabulary import ArtifactType
+from app.jobs.vocabulary import JobKind
 from app.models import Artifact, Job
-from app.models.enums import ArtifactType, JobKind
-from app.retrieval import search
-from app.retrieval.embedding import FakeEmbedder
-from app.retrieval.evidence import DISTILLATION_CHARS, gather
-from app.retrieval.indexing import index_document
-from app.retrieval.layout import queue_rebuild_if_outdated
-from app.retrieval.parts import PART_WORDS, block_text, parts_of
-from app.retrieval.router import QueryRouter
+from app.retrieval.application import search
+from app.retrieval.application.evidence import DISTILLATION_CHARS, gather
+from app.retrieval.application.indexing import index_document
+from app.retrieval.application.layout import queue_rebuild_if_outdated
+from app.retrieval.application.router import QueryRouter
+from app.retrieval.domain.parts import PART_WORDS, block_text, parts_of
+from app.retrieval.infrastructure.embedding import FakeEmbedder
 from app.schemas.search import SearchRequest
-from app.services.render_markdown import body_blocks
 from tests.api.factories import make_artifact
 from tests.retrieval.conftest import Shelf, para
 

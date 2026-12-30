@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from app.services.media import prune_document_media
+from app.library.infrastructure.media import prune_document_media
 
 
 def crop(media: Path, relative: str) -> Path:

@@ -11,7 +11,8 @@ from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
-from app.models.enums import DocumentKind, DocumentStatus, JobKind
+from app.jobs.vocabulary import JobKind
+from app.library.domain.vocabulary import DocumentKind, DocumentStatus
 
 
 class JobCounts(BaseModel):

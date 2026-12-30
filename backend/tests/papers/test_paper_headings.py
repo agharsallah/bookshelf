@@ -4,14 +4,14 @@ from pathlib import Path
 
 import pytest
 
-from app.models.enums import Genre
-from app.papers.detect import PaperMode
-from app.papers.headings import detect_paper_headings
-from app.papers.outline import confidence, paper_strategy
-from app.papers.refblocks import merge_entries, regroup_references
-from app.pipeline.parse.model import Heading, ParsedNode
-from app.pipeline.parse.pdf import parse_pdf
-from app.pipeline.parse.pdf.layout import Block, Line
+from app.library.domain.structure.model import Heading, ParsedNode
+from app.library.domain.vocabulary import Genre
+from app.library.infrastructure.parsing.pdf import parse_pdf
+from app.library.infrastructure.parsing.pdf.layout import Block, Line
+from app.papers.domain.detect import PaperMode
+from app.papers.domain.headings import detect_paper_headings
+from app.papers.domain.outline import confidence, paper_strategy
+from app.papers.domain.refblocks import merge_entries, regroup_references
 from tests.papers.paper_pdf import TITLE, paper_pdf
 
 BODY = 10.0

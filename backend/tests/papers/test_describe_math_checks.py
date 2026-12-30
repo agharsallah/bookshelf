@@ -7,9 +7,9 @@ from typing import Any
 
 import pytest
 
-from app.papers import checks
-from app.papers.latex_checks import latex_problems
-from app.pipeline.selectors import Selection
+from app.distillation.application.selectors import Selection
+from app.papers.domain import checks
+from app.papers.domain.latex_checks import latex_problems
 
 EXAMPLE = Path(__file__).parents[3] / "skills" / "describe-math" / "example.json"
 NO_SELECTION = Selection(inputs={}, source_words=0, valid_anchors=frozenset())

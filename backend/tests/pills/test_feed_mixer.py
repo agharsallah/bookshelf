@@ -1,12 +1,12 @@
-"""Mixing ranked candidates into a run (`app.pills.feed.mixer`): pure and deterministic."""
+"""Mixing ranked candidates into a run (`pills.application.feed.mixer`): pure and deterministic."""
 
 import uuid
 from collections import Counter
 from typing import Any
 
-from app.models.enums import PillKind
-from app.pills.feed.mixer import mix
-from app.pills.feed.rank import Bucket, Candidate, Ranked, rank
+from app.pills.application.feed.mixer import mix
+from app.pills.application.feed.rank import Bucket, Candidate, Ranked, rank
+from app.pills.domain.vocabulary import PillKind
 
 DOC = uuid.UUID(int=1)
 _ids = iter(range(1, 10_000))

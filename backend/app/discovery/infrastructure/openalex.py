@@ -12,9 +12,9 @@ from datetime import date
 
 from app.discovery.domain.identity import first_published, looks_like_survey
 from app.discovery.domain.paper import FoundPaper, Signals
-from app.models.enums import DiscoverySource
-from app.papers.openalex import CitedWork, OpenAlex
-from app.papers.works import arxiv_pdf_url
+from app.discovery.domain.vocabulary import DiscoverySource
+from app.papers.domain.works import arxiv_pdf_url
+from app.papers.infrastructure.openalex import CitedWork, OpenAlex
 
 RESULTS = 50
 MAX_PHRASE_WORDS = 3  # a longer topic name is rarely found word for word

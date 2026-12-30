@@ -1,5 +1,4 @@
-from app.builds.git import COAUTHOR_TRAILER, Git
-from app.builds.seed import (
+from app.builds.application.seed import (
     render_gitignore,
     render_plan,
     render_readme,
@@ -7,6 +6,7 @@ from app.builds.seed import (
     seed_repo,
     short_title,
 )
+from app.builds.infrastructure.git import COAUTHOR_TRAILER, Git
 from tests.builds.runner.conftest import sh_git
 
 PLAN = {

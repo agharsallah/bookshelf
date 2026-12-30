@@ -3,10 +3,10 @@
 import uuid
 from typing import Any
 
-from app.audio.reading import chapter_script, content_hash, pieces, spoken, word_count
+from app.audio.domain.reading import chapter_script, content_hash, pieces, spoken, word_count
+from app.library.application.outline_tree import TreeItem, build_tree
+from app.library.domain.vocabulary import NodeKind
 from app.models import Node
-from app.models.enums import NodeKind
-from app.services.tree import TreeItem, build_tree
 
 Spec = tuple[str, NodeKind, str, dict[str, Any]]
 DOC = uuid.uuid4()

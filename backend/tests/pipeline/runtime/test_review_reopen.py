@@ -3,8 +3,10 @@
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
+from app.distillation.domain.vocabulary import ArtifactType, Origin, Review
+from app.jobs.vocabulary import JobKind
+from app.library.domain.vocabulary import DocumentStatus
 from app.models import Artifact, Document, Job
-from app.models.enums import ArtifactType, DocumentStatus, JobKind, Origin, Review
 from tests.conftest import AUTH
 from tests.pipeline.runtime.conftest import body, paragraph
 

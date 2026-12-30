@@ -13,9 +13,9 @@ from sqlmodel import Session
 
 from app.core.config import get_settings
 from app.db.session import release
-from app.models.enums import Tier
-from app.pipeline.gates import schema_errors
-from app.pipeline.runner import (
+from app.distillation.domain.gates import schema_errors
+from app.distillation.domain.vocabulary import Tier
+from app.distillation.infrastructure.runner import (
     ModelRunner,
     OutputError,
     RunnerError,
@@ -23,7 +23,7 @@ from app.pipeline.runner import (
     UsageLimitError,
     run_structured,
 )
-from app.pipeline.skills import Skill, load_skill, render_prompt
+from app.distillation.infrastructure.skills import Skill, load_skill, render_prompt
 
 Check = Callable[[dict[str, Any]], list[str]]
 

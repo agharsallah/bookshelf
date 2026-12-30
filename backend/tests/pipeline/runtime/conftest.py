@@ -16,12 +16,13 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.api.pipeline import get_skills_dir
+from app.distillation.domain.gates import RENDER_BLOCKS_ID
 from app.jobs import queue
 from app.jobs.queue import JobSpec
+from app.jobs.vocabulary import JobKind
+from app.library.domain.vocabulary import DocumentKind, DocumentStatus, NodeKind
 from app.main import create_app
 from app.models import Document, Job, Node
-from app.models.enums import DocumentKind, DocumentStatus, JobKind, NodeKind
-from app.pipeline.gates import RENDER_BLOCKS_ID
 
 SKILL_MD = """---
 name: {name}

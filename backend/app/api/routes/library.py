@@ -3,9 +3,9 @@
 from fastapi import APIRouter
 
 from app.api.deps import LimitDep, OffsetDep, SessionDep, SettingsDep
+from app.library.infrastructure import library_folder as library
 from app.schemas.common import Page
 from app.schemas.document import LibraryFilePublic
-from app.services import library
 
 router = APIRouter(prefix="/library", tags=["library"])
 

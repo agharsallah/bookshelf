@@ -14,9 +14,9 @@ from sqlmodel import Session
 
 from app.api.pipeline import get_skills_dir
 from app.core.config import Settings, get_settings
+from app.distillation.domain.vocabulary import ArtifactType, Review
 from app.main import create_app
 from app.models import Artifact, Document
-from app.models.enums import ArtifactType, Review
 from tests.api.factories import make_artifact
 from tests.pipeline.runtime.conftest import (
     AUDIO_SKILL,

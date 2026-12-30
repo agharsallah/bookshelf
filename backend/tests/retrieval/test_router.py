@@ -5,9 +5,9 @@ import json
 import pytest
 from sqlmodel import Session
 
-from app.models.enums import NodeKind
-from app.pipeline.runner import FakeRunner, Reply, RunnerError
-from app.retrieval.router import QueryRouter, Route, parse_number
+from app.distillation.infrastructure.runner import FakeRunner, Reply, RunnerError
+from app.library.domain.vocabulary import NodeKind
+from app.retrieval.application.router import QueryRouter, Route, parse_number
 from app.schemas.search import SearchMode
 from tests.api.factories import make_node
 from tests.retrieval.conftest import Shelf

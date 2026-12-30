@@ -6,10 +6,10 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.enums import RecallKind
 from app.schemas.job import JobPublic
 from app.schemas.node import Anchor
-from app.services.recalls import RecallView
+from app.study.application.recalls import RecallView
+from app.study.domain.vocabulary import RecallKind
 
 
 class RecallCreate(BaseModel):

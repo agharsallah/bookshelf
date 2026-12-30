@@ -6,8 +6,8 @@ import time
 
 import pytest
 
-from app.papers.citations import author_year_cites, fold, link_citations, numeric_ordinals
-from app.papers.refparse import ParsedReference
+from app.papers.domain.citations import author_year_cites, fold, link_citations, numeric_ordinals
+from app.papers.domain.refparse import ParsedReference
 
 
 def _ref(ordinal: int, authors: list[str], year: int, label: str | None = None) -> ParsedReference:

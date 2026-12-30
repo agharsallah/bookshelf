@@ -3,8 +3,8 @@
 import uuid
 from datetime import timedelta
 
-from app.models.enums import JobState
-from app.stats import activity
+from app.jobs.vocabulary import JobState
+from app.stats.domain import activity
 from tests.stats.builders import T0, call, job
 
 DAY = 24 * 60

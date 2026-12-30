@@ -6,9 +6,9 @@ from fastapi import APIRouter
 from app.api.deps import SessionDep, SettingsDep
 from app.api.pipeline import SkillsDirDep
 from app.api.routes.documents import DocumentRef
+from app.library.application.documents import get_document
 from app.schemas.stats import DocumentStats, LibraryStats
-from app.services.documents import get_document
-from app.stats import service
+from app.stats.application import service
 
 router = APIRouter(tags=["stats"])
 

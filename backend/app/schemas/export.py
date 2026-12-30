@@ -6,7 +6,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.enums import ArtifactType, Origin
+from app.distillation.domain.vocabulary import ArtifactType, Origin
 from app.schemas.document import DocumentPublic
 from app.schemas.node import TreeNode
 

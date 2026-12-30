@@ -2,8 +2,8 @@
 
 import uuid
 
-from app.reader_stats.concepts import concept_rows
-from app.reader_stats.facts import Facts, MentionFact
+from app.reader_stats.domain.concepts import concept_rows
+from app.reader_stats.domain.facts import Facts, MentionFact
 from tests.reader_stats import builders
 
 

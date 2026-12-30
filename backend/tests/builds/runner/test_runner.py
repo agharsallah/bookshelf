@@ -10,19 +10,19 @@ from pathlib import Path
 import pytest
 from sqlmodel import Session
 
-from app.builds import runner as build_runner
-from app.builds.git import Git
-from app.builds.github import FakeGitHub
-from app.builds.process import EVENTS_NAME, RunLock, read_lock, write_lock
-from app.builds.runner import Deps, build_dir, run_build
+from app.builds.application import runner as build_runner
+from app.builds.application.runner import Deps, build_dir, run_build
+from app.builds.domain.vocabulary import BuildState, StopReason
+from app.builds.infrastructure.git import Git
+from app.builds.infrastructure.github import FakeGitHub
+from app.builds.infrastructure.process import EVENTS_NAME, RunLock, read_lock, write_lock
 from app.core.config import get_settings
 from app.jobs import queue
+from app.jobs.handlers import builds_run
 from app.jobs.queue import JobSpec
 from app.jobs.registry import JobContext, PermanentJobError
+from app.jobs.vocabulary import JobKind
 from app.models import Build
-from app.models.build import BuildState, StopReason
-from app.models.enums import JobKind
-from app.pipeline.handlers import builds_run
 from tests.builds.runner import ndjson
 from tests.builds.runner.conftest import commit_in, sh_git
 from tests.builds.runner.fakes import FakeClock, FakeProcess
@@ -169,8 +169,8 @@ def test_continue_resumes_the_session_and_appends(session: Session) -> None:
 def _running(session: Session):
     from sqlmodel import select
 
+    from app.jobs.vocabulary import JobState
     from app.models import Job
-    from app.models.enums import JobState
 
     return session.exec(select(Job).where(Job.state == JobState.RUNNING)).one()
 

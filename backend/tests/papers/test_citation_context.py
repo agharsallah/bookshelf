@@ -2,7 +2,7 @@
 
 # ruff: noqa: RUF001 - the en dash of a citation range is the point
 
-from app.papers.citation_context import CONTEXT_MAX, context, sentences
+from app.papers.domain.citation_context import CONTEXT_MAX, context, sentences
 
 
 def test_abbreviations_never_end_a_sentence():

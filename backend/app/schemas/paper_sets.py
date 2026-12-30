@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.enums import Review
+from app.distillation.domain.vocabulary import Review
 from app.schemas.paper_shelf import PaperSummary
 from app.schemas.papers import PaperSetPublic, PaperSynthesisPublic
 from app.schemas.search import CiteSource

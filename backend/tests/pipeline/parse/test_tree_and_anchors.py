@@ -1,10 +1,10 @@
 """Tree nesting and deterministic anchors (D4): the rules every parser shares."""
 
-from app.models.enums import NodeKind
-from app.pipeline.parse.anchors import ANCHOR_RE, assign_anchors, content_hash
-from app.pipeline.parse.model import Event, Heading, ParsedNode
-from app.pipeline.parse.text import join_lines
-from app.pipeline.parse.tree import build_tree
+from app.library.domain.structure.anchors import ANCHOR_RE, assign_anchors, content_hash
+from app.library.domain.structure.model import Event, Heading, ParsedNode
+from app.library.domain.structure.text import join_lines
+from app.library.domain.structure.tree import build_tree
+from app.library.domain.vocabulary import NodeKind
 
 
 def _p(text: str, page: int | None = None) -> ParsedNode:

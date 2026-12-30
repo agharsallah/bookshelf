@@ -1,4 +1,4 @@
-"""When make-pills is queued (`app.pills.generate`): lazily, ranked, within a daily cap."""
+"""When make-pills is queued (`app.pills.application.generate`): lazily, ranked, within a cap."""
 
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -6,14 +6,14 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlmodel import Session, select
 
-from app.core.errors import NotFoundError
+from app.distillation.domain.vocabulary import ArtifactType, Review, Tier
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Document, Job, ModelRun, ReadingPosition
-from app.models.enums import ArtifactType, JobKind, JobState, Review, Tier
-from app.pills import generate
-from app.pills.feed import scope
-from app.pills.feed.config import FeedConfig, FeedSources
-from app.services import app_settings
-from app.services.errors import InvalidInputError
+from app.pills.application import generate
+from app.pills.application.feed import scope
+from app.pills.application.feed.config import FeedConfig, FeedSources
+from app.settings.application import app_settings
+from app.shared.errors import InvalidInputError, NotFoundError
 from tests.api.factories import make_artifact
 from tests.pills.conftest import make_shelf_book
 
@@ -199,7 +199,7 @@ def test_estimates_average_the_skill_then_its_tier_then_give_up(session):
 
 def test_make_pills_is_never_an_auto_derive_choice():
     from app.core.config import get_settings
-    from app.pipeline.skills import load_catalogue
+    from app.distillation.infrastructure.skills import load_catalogue
 
     catalogue = load_catalogue(get_settings().skills_dir)
     assert "make-pills" in catalogue

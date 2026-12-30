@@ -16,14 +16,14 @@ from app.discovery.application.reports import OVERVIEW
 from app.discovery.application.skillrun import Metered, discovery_skill
 from app.discovery.application.write import OVERVIEW_SKILL, write_overview
 from app.discovery.infrastructure.fulltext import FullTextReader
+from app.distillation.application.job_requests import enqueue_or_live
+from app.distillation.infrastructure.runner import ModelRunner, OutputError
 from app.jobs.queue import JobSpec
 from app.jobs.registry import PermanentJobError
+from app.jobs.vocabulary import JobKind
 from app.models import DiscoveryPaper, Job
-from app.models.enums import JobKind
-from app.pipeline.runner import ModelRunner, OutputError
-from app.retrieval.embedding import Embedder
-from app.services.errors import InvalidInputError
-from app.services.jobs import enqueue_or_live
+from app.retrieval.infrastructure.embedding import Embedder
+from app.shared.errors import InvalidInputError
 
 Part = Literal["overview", "connections"]
 

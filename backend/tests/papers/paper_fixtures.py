@@ -8,8 +8,9 @@ from typing import Any
 
 from sqlmodel import Session
 
+from app.distillation.domain.vocabulary import ArtifactType, Origin, Review
+from app.library.domain.vocabulary import DocumentStatus, Genre, NodeKind
 from app.models import Artifact, Document, PaperMeta, PaperReference
-from app.models.enums import ArtifactType, DocumentStatus, Genre, NodeKind, Origin, Review
 from tests.pipeline.runtime.conftest import add_document, add_nodes, body, paragraph
 
 ATTENTION_LATEX = r"\mathrm{Attention}(Q, K, V) = \mathrm{softmax}(QK^T / \sqrt{d_k}) V"

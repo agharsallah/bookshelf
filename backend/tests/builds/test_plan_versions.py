@@ -8,18 +8,18 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlmodel import Session
 
-from app.builds import planning, plans, service
-from app.builds.seed import plan_heading
-from app.builds.workspace_files import seed_files
+from app.builds.application import planning, plans, service
+from app.builds.application.seed import plan_heading
+from app.builds.application.workspace_files import seed_files
+from app.builds.domain.vocabulary import BuildState
 from app.core.config import get_settings
-from app.core.errors import ConflictError, NotFoundError
 from app.db.migrate import MIGRATIONS_DIR
+from app.distillation.domain.vocabulary import Origin
+from app.distillation.infrastructure.runner import FakeRunner
+from app.distillation.infrastructure.skills import Skill, load_skill
 from app.models import Build, Document, Job
-from app.models.build import BuildState
-from app.models.enums import Origin
-from app.pipeline.runner import FakeRunner
-from app.pipeline.skills import Skill, load_skill
 from app.schemas.builds import BuildCreate, BuildPlan
+from app.shared.errors import ConflictError, NotFoundError
 from tests.builds.factories import GOAL, FakeProbe, known_paper, valid_plan
 from tests.conftest import AUTH
 

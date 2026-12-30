@@ -5,10 +5,13 @@ import uuid
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
+from app.distillation.domain.vocabulary import ArtifactType, Review
+from app.jobs.vocabulary import JobKind
 from app.models import Document, Job, ReviewItem, ReviewLog
-from app.models.enums import ArtifactType, JobKind, PillEventKind, PillKind, Review, ReviewSource
 from app.models.pill import PillEvent
-from app.pills import reviews
+from app.pills.application import reviews
+from app.pills.domain.vocabulary import PillEventKind, PillKind
+from app.study.domain.vocabulary import ReviewSource
 from tests.api.factories import make_artifact
 from tests.conftest import AUTH
 from tests.pills.feed_factories import event, make_event, make_pill, make_review_item

@@ -6,7 +6,8 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.enums import JobKind, JobState, RunMode
+from app.distillation.domain.vocabulary import RunMode
+from app.jobs.vocabulary import JobKind, JobState
 
 
 class JobCreate(BaseModel):

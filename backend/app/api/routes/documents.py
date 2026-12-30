@@ -12,9 +12,14 @@ from app.api.deps import LimitDep, OffsetDep, SessionDep, SettingsDep
 from app.api.encoded import kept
 from app.api.routes.media import MEDIA_HEADERS
 from app.core.security import require_api_key
+from app.distillation.application import as_is
+from app.distillation.domain.vocabulary import AiStep
+from app.library.application import archive, collections, documents, ingest
+from app.library.application import outline_tree as tree
+from app.library.domain.vocabulary import DocumentStatus, Genre
+from app.library.infrastructure import covers, fetch
+from app.library.infrastructure.media import IMAGE_TYPES
 from app.models import Document
-from app.models.enums import AiStep, DocumentStatus, Genre
-from app.pipeline import as_is
 from app.schemas.common import Page
 from app.schemas.document import (
     AiStepsRequest,
@@ -33,8 +38,6 @@ from app.schemas.document import (
 )
 from app.schemas.job import JobPublic
 from app.schemas.node import ANCHOR_PATTERN, DocumentTree, NodePublic, TreeNode
-from app.services import archive, collections, covers, documents, fetch, ingest, tree
-from app.services.media import IMAGE_TYPES
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 

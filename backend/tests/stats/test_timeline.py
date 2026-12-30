@@ -2,9 +2,9 @@
 
 from datetime import timedelta
 
-from app.models.enums import JobKind, JobState
-from app.stats import timeline
-from app.stats.numbers import durations, percentile
+from app.jobs.vocabulary import JobKind, JobState
+from app.stats.domain import timeline
+from app.stats.domain.numbers import durations, percentile
 from tests.stats.builders import at, call, job
 
 

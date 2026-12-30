@@ -13,10 +13,10 @@ from sqlmodel import Session, col, select
 from app.discovery.application.profile import get_interests, get_profile, save_interests
 from app.discovery.application.skillrun import Metered, discovery_skill, run_skill
 from app.discovery.domain.interests import Interests
+from app.discovery.domain.vocabulary import DiscoveryFeedbackKind
+from app.distillation.infrastructure.runner import ModelRunner, OutputError
 from app.jobs.registry import PermanentJobError
 from app.models import DiscoveryFeedback, DiscoveryPaper
-from app.models.enums import DiscoveryFeedbackKind
-from app.pipeline.runner import ModelRunner, OutputError
 
 SKILL_NAME = "tune-interests"
 TUNABLE = ("topics", "boost_keywords", "block_keywords", "authors")

@@ -15,7 +15,6 @@ from typing import Any
 from sqlalchemy.dialects.postgresql import insert
 from sqlmodel import Session, col, select
 
-from app.core.errors import NotFoundError
 from app.db.session import release
 from app.discovery.application import reports
 from app.discovery.application.skillrun import Metered, discovery_skill, run_skill, version_tag
@@ -26,15 +25,16 @@ from app.discovery.domain.explanation import (
     has_picture,
     without_cites,
 )
+from app.discovery.domain.vocabulary import ExplanationKind
 from app.discovery.infrastructure.fulltext import FullTextReader
+from app.distillation.application.job_requests import enqueue_or_live
+from app.distillation.infrastructure.runner import ModelRunner, OutputError
 from app.jobs.queue import JobSpec
 from app.jobs.registry import PermanentJobError
+from app.jobs.vocabulary import JobKind
 from app.models import DiscoveryExplanation, DiscoveryPaper, Job
 from app.models._columns import utcnow
-from app.models.enums import ExplanationKind, JobKind
-from app.pipeline.runner import ModelRunner, OutputError
-from app.services.errors import InvalidInputError
-from app.services.jobs import enqueue_or_live
+from app.shared.errors import InvalidInputError, NotFoundError
 
 SKILLS = {
     ExplanationKind.SIMPLE: "explain-paper",

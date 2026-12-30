@@ -10,8 +10,8 @@ from sqlmodel import Session
 from app.api.deps import SessionDep, SettingsDep
 from app.api.pipeline import SkillsDirDep
 from app.core.security import require_api_key
-from app.papers.profile import PAPER_DERIVES
-from app.pipeline.skills import Skill, load_catalogue
+from app.distillation.infrastructure.skills import Skill, load_catalogue
+from app.papers.application.profile import PAPER_DERIVES
 from app.schemas.settings import (
     AutoDeriveChoice,
     AutoDerivePublic,
@@ -20,7 +20,7 @@ from app.schemas.settings import (
     SettingsPublic,
     SettingsUpdate,
 )
-from app.services import app_settings
+from app.settings.application import app_settings
 
 router = APIRouter(prefix="/settings", tags=["settings"])
 

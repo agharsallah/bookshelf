@@ -19,6 +19,7 @@ from sqlmodel import Session, col, select
 from app.db.session import release
 from app.discovery.application.pool import vectors_of
 from app.discovery.domain.scoring import cosine
+from app.distillation.domain.vocabulary import ArtifactType, Review
 from app.models import (
     Artifact,
     Claim,
@@ -30,10 +31,9 @@ from app.models import (
     Note,
 )
 from app.models.document import not_archived
-from app.models.enums import ArtifactType, Review
-from app.papers.shelf import load_shelf
-from app.retrieval.embedding import Embedder
-from app.retrieval.points import flatten_body
+from app.papers.application.shelf import load_shelf
+from app.retrieval.application.points import flatten_body
+from app.retrieval.infrastructure.embedding import Embedder
 
 KnownKind = Literal["claim", "chapter", "digest", "note"]
 

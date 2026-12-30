@@ -18,11 +18,10 @@ from sqlmodel import col, select
 from app.api.deps import LimitDep, OffsetDep, SessionDep
 from app.api.encoded import kept
 from app.api.pipeline import SkillsDirDep, pipeline_errors
-from app.core.errors import NotFoundError
 from app.core.security import require_api_key
+from app.distillation.application import authoring, interactive
+from app.distillation.domain.vocabulary import ArtifactType, Review
 from app.models import Artifact, Document
-from app.models.enums import ArtifactType, Review
-from app.pipeline import authoring, interactive
 from app.schemas.artifact import (
     ArtifactCreate,
     ArtifactImport,
@@ -32,6 +31,7 @@ from app.schemas.artifact import (
     ReviewRequest,
 )
 from app.schemas.common import Page
+from app.shared.errors import NotFoundError
 
 router = APIRouter(prefix="/artifacts", tags=["artifacts"])
 

@@ -15,8 +15,8 @@ from pydantic import (
     model_validator,
 )
 
-from app.models.build import BuildState, BuildVisibility, StopReason
-from app.models.enums import Origin
+from app.builds.domain.vocabulary import BuildState, BuildVisibility, StopReason
+from app.distillation.domain.vocabulary import Origin
 from app.schemas.build_options import (
     BuildAdvanced,
     BuildAdvancedInput,

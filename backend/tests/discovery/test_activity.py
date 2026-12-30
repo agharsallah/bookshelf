@@ -13,10 +13,10 @@ from app.discovery.application.proven import best_of
 from app.discovery.domain.focus import focuses
 from app.discovery.domain.interests import DEFAULT_INTERESTS, Topic
 from app.discovery.domain.paper import PaperFacts
+from app.discovery.domain.vocabulary import DiscoverySource, DiscoveryStage, DiscoveryTrigger
+from app.distillation.infrastructure.runner import FakeRunner
 from app.models import DiscoveryPaper, DiscoveryRun
-from app.models.enums import DiscoverySource, DiscoveryStage, DiscoveryTrigger
-from app.pipeline.runner import FakeRunner
-from app.retrieval.embedding import FakeEmbedder
+from app.retrieval.infrastructure.embedding import FakeEmbedder
 from tests.discovery.factories import make_paper, make_signal
 from tests.discovery.test_collect import Web
 from tests.discovery.test_write import GOOD, add_picks, digest, write

@@ -3,12 +3,13 @@
 import uuid
 from typing import Any
 
-from app.audio.store import Mark, Render
-from app.models.enums import ArtifactType, PillKind
-from app.papers.claims import claim_id
-from app.pills.contract import BODY_MODELS
-from app.pills.harvest import HARVESTERS, PillDraft, harvest_document
-from app.pills.harvest.base import est_seconds, source_key
+from app.audio.infrastructure.store import Mark, Render
+from app.distillation.domain.vocabulary import ArtifactType
+from app.papers.domain.claims import claim_id
+from app.pills.application.harvest import HARVESTERS, PillDraft, harvest_document
+from app.pills.application.harvest.base import est_seconds, source_key
+from app.pills.domain.contract import BODY_MODELS
+from app.pills.domain.vocabulary import PillKind
 from tests.pills.fixtures import DOC_ID, context, example, harvest_input, source
 
 

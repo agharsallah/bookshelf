@@ -5,9 +5,9 @@ from typing import Any
 
 import pytest
 
-from app.models.enums import NodeKind
-from app.pipeline.parse import ParsedDocument
-from app.pipeline.parse.pdf import parse_pdf
+from app.library.domain.vocabulary import NodeKind
+from app.library.infrastructure.parsing import ParsedDocument
+from app.library.infrastructure.parsing.pdf import parse_pdf
 from tests.pipeline.parse.builders import (
     CAPTION,
     CODE,

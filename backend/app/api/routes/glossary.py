@@ -4,7 +4,8 @@ from fastapi import APIRouter, Depends, status
 
 from app.api.deps import SessionDep
 from app.core.security import require_api_key
-from app.glossary import explain, store, views
+from app.glossary.application import explain, views
+from app.glossary.infrastructure import store
 from app.schemas.glossary import GlossaryPublic, GlossaryWord
 from app.schemas.job import JobPublic
 

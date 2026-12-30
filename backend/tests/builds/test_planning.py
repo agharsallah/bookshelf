@@ -5,14 +5,15 @@ import json
 import pytest
 from sqlmodel import Session
 
-from app.builds import planning, service
+from app.builds.application import planning, service
+from app.builds.domain.vocabulary import BuildState, StopReason
 from app.core.config import get_settings
+from app.distillation.domain.vocabulary import Origin
+from app.distillation.infrastructure.runner import FakeRunner, RunnerError
+from app.distillation.infrastructure.skills import Skill, load_skill
 from app.jobs.registry import PermanentJobError, get_handler
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Build, Document, Job
-from app.models.build import BuildState, StopReason
-from app.models.enums import JobKind, JobState, Origin
-from app.pipeline.runner import FakeRunner, RunnerError
-from app.pipeline.skills import Skill, load_skill
 from app.schemas.builds import BuildCreate
 from tests.builds.factories import GOAL, FakeProbe, known_paper, valid_plan
 
@@ -102,7 +103,7 @@ def test_a_deleted_or_moved_on_build_is_skipped(session: Session, skill: Skill):
 
 
 def test_the_handler_is_registered(session: Session):
-    import app.pipeline.handlers.builds_plan  # noqa: F401  (registers on import)
+    import app.jobs.handlers.builds_plan  # noqa: F401  (registers on import)
 
     assert get_handler(JobKind.BUILD_PLAN) is not None
 
@@ -138,7 +139,7 @@ def test_the_input_carries_references_notes_workflow_and_only_the_kept_sections(
 
 def test_plan_model_pins_the_planners_model(session: Session):
     from app.core.config import Settings
-    from app.models.enums import Tier
+    from app.distillation.domain.vocabulary import Tier
 
     auto, _ = new_build(session)
     pinned, _ = new_build(session, options={"advanced": {"plan_model": "haiku"}})

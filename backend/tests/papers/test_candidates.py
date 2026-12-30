@@ -4,13 +4,14 @@ rules (status is yours: dismissed is never resurrected)."""
 import pytest
 from sqlmodel import Session, select
 
+from app.jobs.handlers import paper_shelf  # noqa: F401  (registers recommend_next)
+from app.jobs.handlers.paper_external import run_paper_candidates
 from app.jobs.queue import JobSpec
+from app.jobs.vocabulary import JobKind
 from app.models import Job, PaperReference, ReadingCandidate
-from app.models.enums import CandidateSource, CandidateStatus, CitationIntent, JobKind
-from app.papers import candidate_store
-from app.papers.scoring import PARTS
-from app.pipeline.handlers import paper_shelf  # noqa: F401  (registers recommend_next)
-from app.pipeline.handlers.paper_external import run_paper_candidates
+from app.papers.application import candidate_store
+from app.papers.domain.scoring import PARTS
+from app.papers.domain.vocabulary import CandidateSource, CandidateStatus, CitationIntent
 from tests.papers.conftest import job_context, make_paper
 from tests.papers.fake_openalex import FakeOpenAlex
 

@@ -7,11 +7,11 @@ from fastapi import APIRouter, Query
 
 from app.api.deps import SessionDep
 from app.api.routes.documents import DocumentRef
-from app.reader_stats import service
-from app.reader_stats.clock import zone
+from app.library.application.documents import get_document
+from app.reader_stats.application import service
+from app.reader_stats.domain.clock import zone
 from app.schemas.reader_stats import BookReaderStats, LibraryReaderStats
-from app.services.documents import get_document
-from app.services.errors import InvalidInputError
+from app.shared.errors import InvalidInputError
 
 router = APIRouter(tags=["reader stats"])
 

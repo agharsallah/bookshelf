@@ -3,11 +3,12 @@
 import pytest
 from sqlmodel import Session, select
 
+from app.distillation.application import orchestrator
 from app.jobs import queue
 from app.jobs.model_free import MODEL_FREE_KINDS
+from app.jobs.vocabulary import JobKind, JobState
+from app.library.domain.vocabulary import DocumentStatus, Genre
 from app.models import Document, Job
-from app.models.enums import DocumentStatus, Genre, JobKind, JobState
-from app.pipeline import orchestrator
 from tests.conftest import AUTH
 from tests.pipeline.runtime.conftest import BOOK, add_document, add_nodes
 

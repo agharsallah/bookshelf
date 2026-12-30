@@ -24,7 +24,7 @@ from app.core.middleware import MaxBodySizeMiddleware, RequestContextMiddleware
 from app.core.ratelimit import RateLimitMiddleware
 from app.core.security import API_KEY_HEADER
 from app.jobs.runners import Runners
-from app.retrieval.client import close_client
+from app.retrieval.infrastructure.client import close_client
 
 logger = logging.getLogger(__name__)
 

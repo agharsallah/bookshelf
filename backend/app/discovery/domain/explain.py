@@ -10,7 +10,7 @@ from datetime import date
 from app.discovery.domain.focus import FocusKind
 from app.discovery.domain.paper import GRADES, Grades
 from app.discovery.domain.scoring import DAYS_PER_MONTH, WEIGHTS, Scored
-from app.models.enums import DiscoverySource, DiscoveryTrack
+from app.discovery.domain.vocabulary import DiscoverySource, DiscoveryTrack
 
 MAX_REASONS = 3
 WILDCARD = "Outside your topics, picked for its strong evidence"

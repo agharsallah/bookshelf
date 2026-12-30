@@ -1,8 +1,9 @@
 """papers.detect: is it a paper, and when may detection change the genre."""
 
+from app.library.domain.vocabulary import DocumentKind, Genre, NodeKind
+from app.library.infrastructure.parsing import ParsedDocument, ParsedNode
 from app.models import Document
-from app.models.enums import DocumentKind, Genre, NodeKind
-from app.papers.detect import (
+from app.papers.domain.detect import (
     GENRE_DETECTED,
     PaperMode,
     Signals,
@@ -11,7 +12,6 @@ from app.papers.detect import (
     paper_mode,
     tree_signals,
 )
-from app.pipeline.parse import ParsedDocument, ParsedNode
 
 PAPER_HEADINGS = ("Abstract", "1 Introduction", "2 Method", "3 Results", "References")
 

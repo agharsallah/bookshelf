@@ -5,12 +5,12 @@ import uuid
 import pytest
 from sqlmodel import Session, select
 
+from app.library.domain.structure.anchors import content_hash
+from app.library.domain.vocabulary import DocumentKind
+from app.library.infrastructure import node_store as store_module
+from app.library.infrastructure.parsing import ParsedDocument, store_tree
+from app.library.infrastructure.parsing.markdown import parse_markdown
 from app.models import Document, Node, Note
-from app.models.enums import DocumentKind
-from app.pipeline.parse import ParsedDocument, store_tree
-from app.pipeline.parse import store as store_module
-from app.pipeline.parse.anchors import content_hash
-from app.pipeline.parse.markdown import parse_markdown
 
 V1 = "# Book\n\n## One\n\nFirst.\n\nSecond.\n\n### Deep\n\nThird.\n\n## Two\n\nGone soon.\n"
 V2 = "# Book\n\n## One\n\nFirst.\n\nSecond, revised.\n\n### Deep\n\nThird.\n"

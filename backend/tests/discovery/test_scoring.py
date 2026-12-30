@@ -17,7 +17,7 @@ from app.discovery.domain.scoring import (
     matching_topics,
     score,
 )
-from app.models.enums import DiscoveryTrack
+from app.discovery.domain.vocabulary import DiscoveryTrack
 
 NEW, PROVEN = DiscoveryTrack.NEW, DiscoveryTrack.PROVEN
 TODAY = date(2026, 12, 23)

@@ -11,6 +11,9 @@ from app.discovery.application.reports import open_reports
 from app.discovery.application.runs import local_today, run_state
 from app.discovery.domain.interests import Interests
 from app.discovery.domain.scoring import citations_per_month
+from app.discovery.domain.vocabulary import DiscoveryFeedbackKind, ExplanationKind
+from app.jobs.vocabulary import JobKind, JobState
+from app.library.domain.vocabulary import Genre
 from app.models import (
     DiscoveryCard,
     DiscoveryExplanation,
@@ -24,8 +27,7 @@ from app.models import (
     PaperMeta,
     ReadingCandidate,
 )
-from app.models.enums import DiscoveryFeedbackKind, ExplanationKind, Genre, JobKind, JobState
-from app.papers.works import title_key
+from app.papers.domain.works import title_key
 from app.schemas.discovery import (
     DigestBody,
     DiscoveryPaperPublic,

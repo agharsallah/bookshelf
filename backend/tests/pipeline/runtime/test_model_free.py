@@ -3,12 +3,12 @@
 import pytest
 
 from app.core.config import get_settings
+from app.distillation.application.execution import SKILL_JOB_KINDS
 from app.jobs import worker as worker_module
 from app.jobs.model_free import MODEL_FREE_KINDS
 from app.jobs.runners import _job_worker
+from app.jobs.vocabulary import JobKind
 from app.jobs.worker import Worker
-from app.models.enums import JobKind
-from app.pipeline.execution import SKILL_JOB_KINDS
 
 ADDING_A_PAPER = {
     JobKind.PAPER_FETCH,

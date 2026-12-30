@@ -23,11 +23,11 @@ from sqlmodel import Session
 from app.api.deps import LimitDep, OffsetDep, SessionDep
 from app.core.security import require_api_key
 from app.db.session import get_engine
-from app.pipeline.factory import make_runner
-from app.pipeline.runner import ModelRunner
-from app.retrieval import saved_answers, suggest
-from app.retrieval.embedding import Embedder, get_embedder
-from app.retrieval.router import QueryRouter
+from app.distillation.infrastructure.factory import make_runner
+from app.distillation.infrastructure.runner import ModelRunner
+from app.retrieval.application import saved_answers, suggest
+from app.retrieval.application.router import QueryRouter
+from app.retrieval.infrastructure.embedding import Embedder, get_embedder
 from app.schemas.common import Page
 from app.schemas.saved_answer import AnswerMark, SaveAnswerRequest, SavedAnswerPublic
 from app.schemas.search import SearchRequest, SearchResponse, SuggestResponse
@@ -75,7 +75,7 @@ def search_library(
 
     Qdrant is opened only for vector intents: addressed and lexical queries work without
     it, and vector queries degrade to no groups with `index_state` `empty` / `unavailable`."""
-    from app.retrieval import search
+    from app.retrieval.application import search
 
     return search.run(session, body, router=query_router, embedder=embedder).response
 
@@ -96,7 +96,7 @@ def answer_question(
     {blocks, sources, dropped_cites, model} with cites `<slug>:<anchor>` · `error`
     {code, message}. The stream ends after `answer` or `error`; the model run is bounded
     (`ANSWER_TIMEOUT_SECONDS`) and skipped once the server is shutting down."""
-    from app.retrieval import answer
+    from app.retrieval.application import answer
 
     with Session(get_engine()) as session:
         events = answer.stream(session, body, router=query_router, embedder=embedder, runner=runner)

@@ -4,12 +4,12 @@ import json
 
 from sqlmodel import Session
 
+from app.distillation.infrastructure.runner import FakeRunner
+from app.graph.domain.vocabulary import ConceptKind, EdgeStatus, EntityKind, Relation
 from app.models import Concept, Edge, node_ref
-from app.models.enums import ConceptKind, EdgeStatus, EntityKind, Relation
-from app.pipeline.runner import FakeRunner
-from app.retrieval import answer, search
-from app.retrieval.embedding import FakeEmbedder
-from app.retrieval.router import QueryRouter
+from app.retrieval.application import answer, search
+from app.retrieval.application.router import QueryRouter
+from app.retrieval.infrastructure.embedding import FakeEmbedder
 from app.schemas.search import SearchRequest
 from tests.retrieval.conftest import Shelf, para
 

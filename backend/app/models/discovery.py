@@ -9,8 +9,7 @@ from sqlalchemy import Column
 from sqlalchemy.dialects.postgresql import ARRAY, REAL
 from sqlmodel import Field, SQLModel
 
-from app.models._columns import enum_type, jsonb, text_array, timestamptz, utcnow
-from app.models.enums import (
+from app.discovery.domain.vocabulary import (
     AnswerVerdict,
     DiscoveryFeedbackKind,
     DiscoverySource,
@@ -21,6 +20,7 @@ from app.models.enums import (
     QuestionKind,
     ReportProblem,
 )
+from app.models._columns import enum_type, jsonb, text_array, timestamptz, utcnow
 
 
 class DiscoveryProfile(SQLModel, table=True):

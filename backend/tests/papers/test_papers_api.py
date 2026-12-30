@@ -9,15 +9,10 @@ from sqlalchemy import event
 from sqlmodel import Session
 
 from app.db.session import engine
+from app.distillation.domain.vocabulary import ArtifactType, Review
+from app.library.domain.vocabulary import DocumentStatus
 from app.models import Claim, Document, PaperPass, PaperRating, PaperReference
-from app.models.enums import (
-    ArtifactType,
-    ClaimKind,
-    ClaimStrength,
-    DocumentStatus,
-    PaperVerdict,
-    Review,
-)
+from app.papers.domain.vocabulary import ClaimKind, ClaimStrength, PaperVerdict
 from tests.api.factories import make_artifact, make_document
 from tests.papers.conftest import make_paper
 

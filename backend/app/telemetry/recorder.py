@@ -22,9 +22,10 @@ from typing import Any
 
 from sqlmodel import Session
 
+from app.distillation.domain.vocabulary import ModelRuntime, Tier
+from app.distillation.infrastructure.runner import ModelRunner, RunnerError, RunResult
+from app.jobs.vocabulary import JobKind
 from app.models import Job, ModelRun
-from app.models.enums import JobKind, ModelRuntime, Tier
-from app.pipeline.runner import ModelRunner, RunnerError, RunResult
 from app.telemetry import run_log
 
 logger = logging.getLogger(__name__)

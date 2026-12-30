@@ -6,13 +6,14 @@ from typing import Any
 from qdrant_client import QdrantClient
 from sqlmodel import Session, select
 
+from app.distillation.domain.vocabulary import Review
+from app.jobs.handlers.embed import run_embed
 from app.jobs.registry import JobContext
+from app.jobs.vocabulary import JobKind
 from app.models import Job
-from app.models.enums import JobKind, Review
-from app.pipeline.handlers.embed import run_embed
-from app.retrieval.embedding import FakeEmbedder, set_embedder
-from app.retrieval.indexing import index_document, rebuild_all
-from app.retrieval.points import NAMESPACE
+from app.retrieval.application.indexing import index_document, rebuild_all
+from app.retrieval.application.points import NAMESPACE
+from app.retrieval.infrastructure.embedding import FakeEmbedder, set_embedder
 from tests.retrieval.conftest import Shelf
 
 
@@ -167,7 +168,7 @@ def test_deleting_a_document_queues_the_purge_of_its_points(
 ) -> None:
     from sqlmodel import select
 
-    from app.services.documents import delete_document
+    from app.library.application.documents import delete_document
 
     senge_id = str(indexed.senge.id)
     delete_document(session, indexed.senge)
@@ -187,7 +188,7 @@ def test_purging_a_document_from_a_store_with_no_collections_yet_succeeds(
 ) -> None:
     # A document deleted before anything was ever embedded (a fresh embedded store) queues
     # a purge; it has nothing to drop and must not fail and retry forever.
-    from app.retrieval.indexing import delete_document
+    from app.retrieval.application.indexing import delete_document
 
     delete_document(qdrant, uuid.uuid4())
 
@@ -197,7 +198,7 @@ def test_purging_a_document_from_a_store_with_no_collections_yet_succeeds(
 def test_embedding_runs_with_no_database_transaction_open(
     session: Session, shelf: Shelf, qdrant: QdrantClient
 ) -> None:
-    from app.retrieval.collections import ensure_collections
+    from app.retrieval.infrastructure.collections import ensure_collections
     from tests.conftest import idle_transactions
 
     seen: list[int] = []

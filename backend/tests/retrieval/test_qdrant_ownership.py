@@ -18,11 +18,11 @@ from app.jobs import queue
 from app.jobs.embedded import EmbedRunner
 from app.jobs.queue import JobSpec
 from app.jobs.registry import HandlerResult
+from app.jobs.vocabulary import JobKind, JobState
 from app.main import create_app
 from app.models import Job
-from app.models.enums import JobKind, JobState
-from app.retrieval.client import set_client
-from app.retrieval.embedding import FakeEmbedder
+from app.retrieval.infrastructure.client import set_client
+from app.retrieval.infrastructure.embedding import FakeEmbedder
 from tests.retrieval.conftest import Shelf
 
 
@@ -151,7 +151,7 @@ def test_remote_client_uses_the_configured_timeout(monkeypatch):
     """qdrant-client's 5 s default timed out bulk upserts on a cloud cluster."""
     import qdrant_client
 
-    from app.retrieval import client as client_module
+    from app.retrieval.infrastructure import client as client_module
 
     settings = get_settings().model_copy(
         update={

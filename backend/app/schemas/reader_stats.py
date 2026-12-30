@@ -12,7 +12,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
-from app.models.enums import Surface
+from app.study.domain.vocabulary import Surface
 
 
 class SurfaceTime(BaseModel):

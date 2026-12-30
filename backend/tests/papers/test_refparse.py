@@ -2,7 +2,13 @@
 
 # ruff: noqa: RUF001
 
-from app.papers.refparse import Leaf, parse_entry, parse_references, split_authors, split_entries
+from app.papers.domain.refparse import (
+    Leaf,
+    parse_entry,
+    parse_references,
+    split_authors,
+    split_entries,
+)
 
 
 def test_a_numbered_neurips_entry_splits_into_its_fields():

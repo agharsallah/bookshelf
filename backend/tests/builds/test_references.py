@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 
 from sqlmodel import Session
 
-from app.builds.references import (
+from app.builds.application.references import (
     MAX_CITED,
     FetchedText,
     reference_path,
@@ -15,7 +15,7 @@ from app.builds.references import (
 )
 from app.models import PaperReference
 from app.schemas.build_options import BuildReference
-from app.services.errors import UpstreamError
+from app.shared.errors import UpstreamError
 from tests.builds.factories import known_paper
 from tests.papers.conftest import make_paper
 

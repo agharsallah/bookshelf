@@ -3,7 +3,7 @@ version: 2  # v2: appendix passages count as measurements (extra ablations live 
 description: Extract every claim a paper makes — typed (method, result, theory, dataset, benchmark, position) and graded by strength (measured, argued, speculated) — each in one self-contained sentence citing the passages it rests on, so claims can be compared and related across papers.
 tier: distil
 job_kind: derive
-artifact_type: claim_set   # approving it projects the claims into `claims` (app.papers.materialize)
+artifact_type: claim_set   # approving it projects the claims into `claims` (app.papers.application.materialize)
 scope: document
 selector: paper_claims
 vision: false

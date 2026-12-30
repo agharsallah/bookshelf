@@ -15,10 +15,11 @@ from app.core.config import get_settings
 from app.jobs import queue
 from app.jobs.queue import JobSpec
 from app.jobs.registry import JobContext
+from app.jobs.vocabulary import JobKind
+from app.library.domain.vocabulary import DocumentKind, Genre
 from app.models import Document, Job, PaperMeta, PaperRating
-from app.models.enums import DocumentKind, Genre, JobKind
-from app.papers.http import set_http_client_factory
-from app.retrieval.embedding import FakeEmbedder, set_embedder
+from app.papers.infrastructure.http import set_http_client_factory
+from app.retrieval.infrastructure.embedding import FakeEmbedder, set_embedder
 from tests.papers.fake_openalex import FakeOpenAlex
 
 
@@ -86,7 +87,7 @@ def done_watch_job(session: Session, checked: dict[str, str]) -> Job:
     """A finished `paper_watch` run in the job history, as the worker leaves it."""
     from datetime import UTC, datetime
 
-    from app.models.enums import JobState
+    from app.jobs.vocabulary import JobState
 
     job = Job(
         kind=JobKind.PAPER_WATCH,

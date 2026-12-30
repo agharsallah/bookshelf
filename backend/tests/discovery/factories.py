@@ -6,9 +6,14 @@ from itertools import count
 from sqlmodel import Session
 
 from app.discovery.domain.interests import DEFAULT_INTERESTS
+from app.discovery.domain.vocabulary import (
+    DiscoverySource,
+    DiscoveryStage,
+    DiscoveryTrack,
+    DiscoveryTrigger,
+)
 from app.models import DiscoveryPaper, DiscoveryPick, DiscoveryRun, DiscoverySignal
-from app.models.enums import DiscoverySource, DiscoveryStage, DiscoveryTrack, DiscoveryTrigger
-from app.papers.works import title_key
+from app.papers.domain.works import title_key
 
 _numbers = count(10_000)
 OVERVIEW = {

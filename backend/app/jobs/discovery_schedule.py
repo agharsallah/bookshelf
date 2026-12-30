@@ -18,7 +18,7 @@ from app.db.session import get_engine
 from app.discovery.application.profile import get_interests, is_set_up
 from app.discovery.application.runs import latest_run, start_run
 from app.discovery.domain.schedule import is_due
-from app.models.enums import DiscoveryTrigger
+from app.discovery.domain.vocabulary import DiscoveryTrigger
 
 logger = logging.getLogger(__name__)
 

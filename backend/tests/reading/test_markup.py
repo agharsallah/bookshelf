@@ -2,9 +2,9 @@
 
 import pymupdf
 
-from app.reading.markup import reading_html
-from app.reading.model import Piece, Reading, knowledge_blocks
-from app.reading.pdf import render_pdf
+from app.reading.domain.markup import reading_html
+from app.reading.domain.model import Piece, Reading, knowledge_blocks
+from app.reading.infrastructure.pdf import render_pdf
 
 
 def paragraph(text: str, *cites: str) -> dict:

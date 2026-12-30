@@ -9,20 +9,19 @@ from sqlmodel import select
 from app.discovery.application import cards, quiz, refresh, reports
 from app.discovery.application.explanations import run_explain
 from app.discovery.application.library import today
-from app.discovery.infrastructure.duplicates import absorb
-from app.jobs.registry import PermanentJobError
-from app.models import DiscoveryAnswer, DiscoveryCard, DiscoveryReport, Job
-from app.models._columns import utcnow
-from app.models.enums import (
+from app.discovery.domain.vocabulary import (
     AnswerVerdict,
     ExplanationKind,
-    JobKind,
-    JobState,
     QuestionKind,
     ReportProblem,
 )
-from app.pipeline.runner import FakeRunner
-from app.retrieval.embedding import FakeEmbedder
+from app.discovery.infrastructure.duplicates import absorb
+from app.distillation.infrastructure.runner import FakeRunner
+from app.jobs.registry import PermanentJobError
+from app.jobs.vocabulary import JobKind, JobState
+from app.models import DiscoveryAnswer, DiscoveryCard, DiscoveryReport, Job
+from app.models._columns import utcnow
+from app.retrieval.infrastructure.embedding import FakeEmbedder
 from tests.conftest import AUTH
 from tests.discovery.factories import OVERVIEW, make_paper, make_pick, make_run
 from tests.discovery.test_write import ABSTRACT, GOOD, NOTHING, shown

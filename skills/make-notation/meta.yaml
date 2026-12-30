@@ -10,5 +10,5 @@ vision: false
 genre: paper   # a paper skill (docs/PAPERS.md P2); queued only for a paper with formulas
 gates:
   # Entries carry `cites`, not spans, so grounding is not scored; the anchor gate checks
-  # every cite and app.papers.checks checks first_anchor, order and duplicates.
+  # every cite and app.papers.domain.checks checks first_anchor, order and duplicates.
   grounding_min: 0.9

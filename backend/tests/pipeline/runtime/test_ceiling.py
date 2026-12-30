@@ -8,14 +8,14 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
-from app.graph.pipeline import dedup_spec, run_dedup_job
+from app.distillation.application import ceiling
+from app.distillation.application.execution import SKILL_JOB_KINDS, execute_skill_job
+from app.distillation.infrastructure.runner import FakeRunner, RunnerError, UsageLimitError
+from app.graph.application.pipeline import dedup_spec, run_dedup_job
 from app.jobs import queue
 from app.jobs.registry import PermanentJobError
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Document, Job
-from app.models.enums import JobKind, JobState
-from app.pipeline import ceiling
-from app.pipeline.execution import SKILL_JOB_KINDS, execute_skill_job
-from app.pipeline.runner import FakeRunner, RunnerError, UsageLimitError
 from tests.conftest import AUTH
 from tests.pipeline.runtime.conftest import body, paragraph, reply
 

@@ -5,9 +5,10 @@ from datetime import date, timedelta
 import pytest
 
 from app.discovery.application import runs
+from app.discovery.domain.vocabulary import DiscoveryStage, DiscoveryTrigger
 from app.jobs.registry import PermanentJobError
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Job
-from app.models.enums import DiscoveryStage, DiscoveryTrigger, JobKind, JobState
 
 TODAY = date(2026, 12, 23)
 

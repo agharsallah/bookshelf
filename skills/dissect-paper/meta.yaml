@@ -3,7 +3,7 @@ version: 2  # v2: number labels say what is measured, not where it was read
 description: Dissect a whole paper into its fixed-shape paper card — TL;DR, research question, typed contributions, the method, the experimental setup, the results as tables and charts, stated and unstated limitations, assumptions, future work and headline numbers — from its unit distillations and abstract.
 tier: reason
 job_kind: dissect_paper
-artifact_type: paper_card   # approving it moves the paper to `distilled` (app.papers.profile)
+artifact_type: paper_card   # approving it moves the paper to `distilled` (app.papers.application.profile)
 scope: document
 selector: paper_distillations
 vision: false

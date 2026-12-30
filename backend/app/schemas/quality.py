@@ -6,7 +6,7 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
-from app.models.enums import ReportProblem
+from app.discovery.domain.vocabulary import ReportProblem
 
 
 class WriterQuality(BaseModel):

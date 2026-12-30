@@ -7,8 +7,8 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlmodel import Session, select
 
+from app.jobs.vocabulary import JobKind
 from app.models import Job
-from app.models.enums import JobKind
 from tests.api.factories import make_book, make_note
 from tests.conftest import AUTH
 
@@ -79,9 +79,9 @@ def test_words_added_concurrently_keep_the_first_and_answer_409_to_the_second(
 ):
     """Two PATCHes both read the highlight while it had no words; the second write must be
     a clean 409 (D11), not the trigger's exception surfacing as a 500."""
-    from app.core.errors import ConflictError
     from app.db.session import engine
-    from app.services import notes
+    from app.shared.errors import ConflictError
+    from app.study.application import notes
 
     note = make_note(session, make_book(session), ANCHOR, raw=None)
     with Session(engine) as first:

@@ -13,19 +13,14 @@ from app.discovery.domain.focus import FocusKind, Gap, focuses
 from app.discovery.domain.interests import DEFAULT_INTERESTS, Interests
 from app.discovery.domain.paper import PaperFacts, Signals
 from app.discovery.domain.scoring import PoolStats, Similarity, relevance_of, score
+from app.discovery.domain.vocabulary import AnswerVerdict, DiscoveryTrack, QuestionKind
+from app.distillation.domain.vocabulary import ArtifactType
+from app.distillation.infrastructure.runner import FakeRunner, OutputError
+from app.library.domain.vocabulary import NodeKind
 from app.models import DiscoveryAnswer
-from app.models.enums import (
-    AnswerVerdict,
-    ArtifactType,
-    ClaimKind,
-    ClaimStrength,
-    DiscoveryTrack,
-    NodeKind,
-    QuestionKind,
-)
 from app.models.paper import Claim
-from app.pipeline.runner import FakeRunner, OutputError
-from app.retrieval.embedding import FakeEmbedder
+from app.papers.domain.vocabulary import ClaimKind, ClaimStrength
+from app.retrieval.infrastructure.embedding import FakeEmbedder
 from tests.api.factories import make_artifact, make_document, make_node
 from tests.discovery.factories import OVERVIEW, make_paper, make_pick, make_run, save
 from tests.discovery.test_write import shown

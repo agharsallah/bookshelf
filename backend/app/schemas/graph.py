@@ -11,7 +11,9 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from app.models.enums import ConceptKind, EdgeStatus, EntityKind, Genre, Origin, Relation
+from app.distillation.domain.vocabulary import Origin
+from app.graph.domain.vocabulary import ConceptKind, EdgeStatus, EntityKind, Relation
+from app.library.domain.vocabulary import Genre
 
 GraphRef = Annotated[
     str,

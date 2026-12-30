@@ -2,8 +2,9 @@
 
 from sqlmodel import Session, select
 
+from app.distillation.domain.vocabulary import ArtifactType, Origin, Review
+from app.jobs.vocabulary import JobKind
 from app.models import Artifact, Document, Job, Note
-from app.models.enums import ArtifactType, JobKind, Origin, Review
 from tests.conftest import AUTH
 from tests.pipeline.runtime.conftest import body, paragraph
 

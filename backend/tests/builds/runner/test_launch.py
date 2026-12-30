@@ -2,11 +2,11 @@
 
 import uuid
 
-from app.builds.agents import load_agent
-from app.builds.launch import BRIEF_PLACEHOLDER, elide_brief, launch_spec
+from app.builds.application.launch import BRIEF_PLACEHOLDER, elide_brief, launch_spec
+from app.builds.infrastructure.agents import load_agent
 from app.core.config import get_settings
+from app.distillation.infrastructure.models import cli_alias, cli_effort
 from app.models import Build
-from app.pipeline.models import cli_alias, cli_effort
 
 PLAN = {"summary": "s", "stack": ["Python", "PyTorch"], "milestones": []}
 

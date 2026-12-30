@@ -34,7 +34,7 @@ added later without backend changes (§8).
 
 ## 2. The pill contract
 
-`contracts/pill.schema.json` is the truth; Pydantic models (`app/pills/contract.py`) and TS
+`contracts/pill.schema.json` is the truth; Pydantic models (`app/pills/domain/contract.py`) and TS
 types (`frontend/src/lib/pills/types.ts`) mirror it and are tested against its fixtures.
 Spans and cites are the render contract's (`render-blocks.schema.json#/$defs/span`).
 
@@ -180,7 +180,7 @@ what harvesting cannot: **hooks** (why care, then the payoff), **threads** (3–
 a chapter's arc in order), and headlines. It must not restate a harvested pill (the selector
 passes their keys and headlines; a check refuses near-duplicates by normalized text).
 
-**When it runs** (`app/pills/generate.py`):
+**When it runs** (`app/pills/application/generate.py`):
 - `top_up(session, config, unseen)`: when a session's unseen supply drops under **30** and
   `app_settings.pills.auto_generate` is on, queue `make-pills` for up to 2 chapters in scope
   that have a chapter distillation and no `pill_set`, ordered: chapter in progress, next
@@ -297,7 +297,7 @@ views per kind. Auth beyond the single API key is out of scope until then.
 backend/app/pills/
   contract.py  store.py  harvest/{__init__,callouts,study,quotes,guide,figures,papers,graph,audio,…}.py
   feed/{config,scope,rank,mixer,sessions}.py  events.py  reviews.py  supply.py  generate.py
-backend/app/pipeline/handlers/pills.py   harvest_pills job, pill_set materialization
+backend/app/jobs/handlers/pills.py   harvest_pills job, pill_set materialization
 backend/app/api/routes/pills.py          §7
 skills/make-pills/                       SKILL.md · schema.json · meta.yaml · example.json
 contracts/pill.schema.json
@@ -335,11 +335,11 @@ Where the code departs from, or makes precise, the text above.
 
 ### make-pills (§5)
 
-Modules: `app/pills/skill_inputs.py` (the selector), `checks.py`, `generatable.py` (which
+Modules: `app/pills/application/skill_inputs.py` (the selector), `checks.py`, `generatable.py` (which
 chapters are open, ranked) and `generate.py` (`top_up`, `enqueue`, `estimate_tokens`;
 exports `SKILL` and `LOW_WATER`).
 
-- `chapter_pills` (`app/pills/skill_inputs.py`): `distillation` (required), `salience` (core
+- `chapter_pills` (`app/pills/application/skill_inputs.py`): `distillation` (required), `salience` (core
   and key marks only, without their `why`), `harvested: [{kind, text, key}]` — `text` the
   headline or the first 12 words, `key` a 12-character prefix of `source_key` (the full
   hash costs tokens and the model has no use for it), at most 60. make-pills' own pills are
@@ -349,7 +349,7 @@ exports `SKILL` and `LOW_WATER`).
   reads (`pipeline.bodies.read_text`, shared with the harvesters), quiz choices included.
 - The schema makes every span cite (`cites` ≥ 1), not just the grounding gate; threads hold
   3–6 pills, at most 3 threads and 10 standalone pills; quizzes 3–4 choices.
-- `app.pills.checks` (registered in `app.papers.checks.CHECKS`): quiz answer in range,
+- `app.pills.domain.checks` (registered in `app.papers.domain.checks.CHECKS`): quiz answer in range,
   thread size, and near-duplicates — a pill's normalized headline or first 12 words equal
   to, or sharing ≥ 80 % of their words with, a `harvested[].text` or another pill's.
 - A pill's `cites` gains any anchor its spans cite that the list left out (harvester).

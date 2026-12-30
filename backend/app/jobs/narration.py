@@ -11,12 +11,12 @@ from collections.abc import Mapping
 
 from app.jobs.background import BackgroundWorker
 from app.jobs.registry import Handler
+from app.jobs.vocabulary import JobKind
 from app.jobs.worker import OnDone, SessionFactory, Worker, default_on_done, default_session
-from app.models.enums import JobKind
 
 
 def _narrate_handlers() -> dict[JobKind, Handler]:
-    from app.pipeline.handlers.narrate import run_narrate
+    from app.jobs.handlers.narrate import run_narrate
 
     return {JobKind.NARRATE: run_narrate}
 

@@ -13,12 +13,13 @@ import pytest
 from qdrant_client import QdrantClient
 from sqlmodel import Session
 
+from app.distillation.domain.vocabulary import ArtifactType, Review
+from app.library.domain.vocabulary import NodeKind
 from app.models import Artifact, Document, Node
-from app.models.enums import ArtifactType, NodeKind, Review
-from app.retrieval.client import set_client
-from app.retrieval.collections import ensure_collections
-from app.retrieval.embedding import FakeEmbedder, set_embedder
-from app.retrieval.indexing import index_document
+from app.retrieval.application.indexing import index_document
+from app.retrieval.infrastructure.client import set_client
+from app.retrieval.infrastructure.collections import ensure_collections
+from app.retrieval.infrastructure.embedding import FakeEmbedder, set_embedder
 from tests.api.factories import make_artifact, make_document, make_node
 
 

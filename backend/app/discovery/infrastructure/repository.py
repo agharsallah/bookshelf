@@ -38,7 +38,7 @@ from app.discovery.domain.paper import FoundPaper, Signals
 from app.discovery.infrastructure.duplicates import absorb
 from app.discovery.infrastructure.http import web_url
 from app.models import DiscoveryPaper, DiscoveryPick, DiscoverySignal
-from app.papers.works import MAX_ABSTRACT, MAX_DOI, MAX_TITLE, MAX_VENUE, title_key
+from app.papers.domain.works import MAX_ABSTRACT, MAX_DOI, MAX_TITLE, MAX_VENUE, title_key
 
 MAX_ID = 40
 _SIGNAL_FIELDS = ("upvotes", "stars", "citations", "citation_percentile")

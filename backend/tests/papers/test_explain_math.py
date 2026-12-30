@@ -1,4 +1,4 @@
-"""explain-math: its schema, its selector, the cross-field gates of `app.papers.math_checks`
+"""explain-math: its schema, its selector, the cross-field gates of `app.papers.domain.math_checks`
 (formulas, symbols, arithmetic, diagrams), a real run on the fixture paper through the
 generic handler, and its rendering for exports and search."""
 
@@ -10,22 +10,24 @@ from typing import Any
 import pytest
 from sqlmodel import Session
 
+from app.distillation.application.execution import execute_skill_job
+from app.distillation.application.selectors import Selection, SelectorError, select_inputs
+from app.distillation.domain.bodies import leaf_spans
+from app.distillation.domain.render_markdown import body_blocks, render_blocks
+from app.distillation.domain.vocabulary import ArtifactType, Review, Tier
+from app.distillation.infrastructure.runner import FakeRunner
+from app.graph.domain.vocabulary import ConceptKind
 from app.jobs import queue
 from app.jobs.queue import JobSpec
+from app.jobs.vocabulary import JobKind
 from app.models import Concept, Document
-from app.models.enums import ArtifactType, ConceptKind, JobKind, Review, Tier
-from app.papers.math_checks import (
+from app.papers.domain.math_checks import (
     arithmetic_problems,
     check_math_explainer,
     same_formula,
     symbol_atoms,
 )
-from app.pipeline.bodies import leaf_spans
-from app.pipeline.execution import execute_skill_job
-from app.pipeline.runner import FakeRunner
-from app.pipeline.selectors import Selection, SelectorError, select_inputs
-from app.retrieval.points import INDEXED_TYPES, flatten_body
-from app.services.render_markdown import body_blocks, render_blocks
+from app.retrieval.application.points import INDEXED_TYPES, flatten_body
 from tests.papers.paper_fixtures import ATTENTION_LATEX, add_paper, store, without_elements
 from tests.papers.test_paper_skills import SKILLS_DIR, example, run, schema_problems, stored
 from tests.pipeline.runtime.conftest import span

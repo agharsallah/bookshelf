@@ -1,4 +1,4 @@
-/** Job queue wire shapes (backend/app/schemas/job.py, app/models/enums.py). */
+/** Job queue wire shapes (backend/app/schemas/job.py, app/jobs/vocabulary.py). */
 import type { RunMode } from './artifacts';
 
 export const JOB_KINDS = [

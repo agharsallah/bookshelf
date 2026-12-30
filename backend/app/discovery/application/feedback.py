@@ -2,8 +2,8 @@
 
 from sqlmodel import Session, col, delete
 
+from app.discovery.domain.vocabulary import DiscoveryFeedbackKind as Kind
 from app.models import DiscoveryFeedback, DiscoveryPaper
-from app.models.enums import DiscoveryFeedbackKind as Kind
 
 _OPPOSITE = {Kind.SAVE: Kind.DISMISS, Kind.MORE_LIKE_THIS: Kind.DISMISS}
 

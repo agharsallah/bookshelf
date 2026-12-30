@@ -7,15 +7,17 @@ from datetime import timedelta
 import pytest
 from sqlmodel import Session, select
 
+from app.distillation.domain.vocabulary import ArtifactType
+from app.distillation.infrastructure.runner import FakeRunner
+from app.distillation.infrastructure.skills import Skill
 from app.jobs.registry import PermanentJobError
+from app.jobs.vocabulary import JobKind
 from app.models import Document, Job, RecallGrade, ReviewItem
 from app.models._columns import utcnow
-from app.models.enums import ArtifactType, JobKind, RecallKind, ReviewSource
-from app.pipeline.runner import FakeRunner
-from app.pipeline.skills import Skill
-from app.recall import grading
-from app.recall.ideas import key_ideas
-from app.services import recalls
+from app.study.application import recall_grading as grading
+from app.study.application import recalls
+from app.study.application.recall_ideas import key_ideas
+from app.study.domain.vocabulary import RecallKind, ReviewSource
 from tests.api.factories import make_artifact, make_book
 from tests.recall.conftest import grade
 

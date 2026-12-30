@@ -2,8 +2,8 @@
 
 import pytest
 
-from app.models.enums import SectionRole as R
-from app.papers import sections
+from app.papers.domain import sections
+from app.papers.domain.vocabulary import SectionRole as R
 
 
 @pytest.mark.parametrize(

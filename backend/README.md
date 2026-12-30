@@ -52,7 +52,7 @@ uv run python -m app.db.migrate      # apply pending migrations to BOOKSHELF_DAT
 uv run python -m app.jobs.worker                  # poll forever (Ctrl-C stops after running jobs)
 uv run python -m app.jobs.worker --once           # drain what is runnable now, then exit
 uv run python -m app.jobs.worker --kinds parse,summarize --exclude-kinds brief
-uv run python -m app.pipeline.interactive import ../skills/.outbox/*.json   # import interactive results
+uv run python -m app.distillation.application.interactive import ../skills/.outbox/*.json   # import interactive results
 
 uv run fastapi run app/main.py --port 8000        # production server
 ```
@@ -75,14 +75,14 @@ POST /documents {path|url} → parse ─┬─ describe_figure · explain_code �
   `PATCH /documents/{ref}/outline` or accept it with `POST /documents/{ref}/outline/confirm`.
 - **Skills** (model): every skill-backed job selects its inputs, hashes them, skips if a
   live artifact covers the hash, else renders `skills/<name>/SKILL.md` and runs
-  `claude -p` (tier → `haiku`/`sonnet`/`opus`, `app/pipeline/models.py`; override per
+  `claude -p` (tier → `haiku`/`sonnet`/`opus`, `app/distillation/infrastructure/models.py`; override per
   tier with `BOOKSHELF_MODEL_<TIER>`, and set its thinking effort with
   `BOOKSHELF_EFFORT_<TIER>` = `low`…`max`, default `medium`). Outputs pass
   hard gates (schema, anchors; one retry) and soft gates (grounding, compression, …) and
   land as `draft` or `needs_review` artifacts for the review queue.
 - **Run ceiling**: after `max_runs_per_document` CLI runs a document is `paused`
   (`documents.meta.paused`); `POST /documents/{ref}/resume` lifts it.
-- **Orchestrator** (`app/pipeline/orchestrator.py`): three lookup tables decide what
+- **Orchestrator** (`app/distillation/application/orchestrator.py`): three lookup tables decide what
   follows a finished job or a review; status only moves forward.
 
 ## Model runtime: the Claude Code CLI

@@ -2,10 +2,10 @@
 
 from sqlmodel import Session, select
 
-from app.graph import apply, diagram_seeds, mentions
-from app.graph.pipeline import refresh_document
+from app.graph.application import apply, diagram_seeds, mentions
+from app.graph.application.pipeline import refresh_document
+from app.library.domain.vocabulary import NodeKind
 from app.models import Concept, Edge, Node
-from app.models.enums import NodeKind
 from tests.graph.conftest import (
     MakeConcept,
     add_book,

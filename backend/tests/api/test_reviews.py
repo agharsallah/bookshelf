@@ -6,10 +6,11 @@ from datetime import timedelta
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
+from app.distillation.domain.vocabulary import ArtifactType
 from app.models import Document, ReviewItem, ReviewLog
 from app.models._columns import utcnow
-from app.models.enums import ArtifactType, ReviewSource
-from app.services import reviews
+from app.study.application import reviews
+from app.study.domain.vocabulary import ReviewSource
 from tests.api.factories import make_artifact, make_book
 from tests.conftest import AUTH
 

@@ -6,8 +6,8 @@ from typing import Any
 
 from sqlmodel import Field, SQLModel
 
+from app.discovery.domain.vocabulary import ReportProblem
 from app.models._columns import enum_type, jsonb, timestamptz, utcnow
-from app.models.enums import ReportProblem
 
 
 class SavedAnswer(SQLModel, table=True):

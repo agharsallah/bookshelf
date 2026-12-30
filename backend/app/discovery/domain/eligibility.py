@@ -13,7 +13,7 @@ from enum import StrEnum
 from functools import lru_cache
 
 from app.discovery.domain.paper import PaperFacts
-from app.models.enums import DiscoverySource, DiscoveryTrack
+from app.discovery.domain.vocabulary import DiscoverySource, DiscoveryTrack
 
 NEW_DAYS = 14
 FIRST_RUN_DAYS = 30

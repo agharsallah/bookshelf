@@ -5,8 +5,9 @@ from datetime import datetime
 
 from sqlmodel import Field, SQLModel
 
+from app.distillation.domain.vocabulary import ModelRuntime, Tier
+from app.jobs.vocabulary import JobKind
 from app.models._columns import enum_type, timestamptz, utcnow
-from app.models.enums import JobKind, ModelRuntime, Tier
 
 
 class ModelRun(SQLModel, table=True):

@@ -5,8 +5,8 @@ from typing import Any
 
 from sqlmodel import Session
 
-from app.builds.references import FetchedText
-from app.builds.workspace_files import context_files, seed_files
+from app.builds.application.references import FetchedText
+from app.builds.application.workspace_files import context_files, seed_files
 from app.models import Build
 from tests.builds.factories import GOAL, known_paper, valid_plan
 from tests.papers.conftest import make_paper

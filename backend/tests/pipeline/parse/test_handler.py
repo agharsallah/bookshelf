@@ -7,11 +7,12 @@ from sqlmodel import Session, func, select
 
 from app.core.config import get_settings
 from app.jobs import queue
+from app.jobs.handlers.parse import run_parse
 from app.jobs.queue import JobSpec
 from app.jobs.registry import JobContext, PermanentJobError, get_handler
+from app.jobs.vocabulary import JobKind
+from app.library.domain.vocabulary import DocumentKind, DocumentStatus
 from app.models import Document, Job, Node
-from app.models.enums import DocumentKind, DocumentStatus, JobKind
-from app.pipeline.handlers.parse import run_parse
 from tests.pipeline.parse.builders import book_pdf
 from tests.pipeline.parse.epub_builders import book_epub
 

@@ -14,14 +14,14 @@ from collections.abc import Mapping
 
 from app.jobs.background import JOIN_SECONDS, BackgroundWorker
 from app.jobs.registry import Handler
+from app.jobs.vocabulary import JobKind
 from app.jobs.worker import OnDone, SessionFactory, Worker, default_on_done, default_session
-from app.models.enums import JobKind
 
 __all__ = ["JOIN_SECONDS", "EmbedRunner"]
 
 
 def _embed_handlers() -> dict[JobKind, Handler]:
-    from app.pipeline.handlers.embed import run_embed
+    from app.jobs.handlers.embed import run_embed
 
     return {JobKind.EMBED: run_embed}
 

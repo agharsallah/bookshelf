@@ -25,8 +25,8 @@ from sqlmodel import Session
 
 from app.db.session import get_engine
 from app.discovery.domain.paper import GRADES
+from app.discovery.domain.vocabulary import DiscoverySource, DiscoveryStage
 from app.models import DiscoveryRun
-from app.models.enums import DiscoverySource, DiscoveryStage
 
 logger = logging.getLogger(__name__)
 

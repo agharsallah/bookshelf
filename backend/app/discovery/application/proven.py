@@ -18,7 +18,7 @@ from app.discovery.application.profile import get_interests
 from app.discovery.domain.eligibility import NEW_DAYS, Out, Standing, Window, why_out
 from app.discovery.domain.paper import PaperFacts
 from app.discovery.domain.scoring import WEIGHTS, PoolStats, best_first, score
-from app.models.enums import DiscoveryTrack
+from app.discovery.domain.vocabulary import DiscoveryTrack
 
 # An abstract is needed to grade and summarise a paper, not to list it.
 _LISTED = (None, Out.NO_ABSTRACT)

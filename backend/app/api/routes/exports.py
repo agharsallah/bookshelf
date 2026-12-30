@@ -6,11 +6,11 @@ from fastapi import APIRouter, Query, Request, Response
 
 from app.api.deps import SessionDep
 from app.api.routes.documents import DocumentRef
-from app.core.errors import NotFoundError
-from app.reading import edition as editions
-from app.reading import pdf
+from app.library.application import documents, exports
+from app.reading.application import edition as editions
+from app.reading.infrastructure import pdf
 from app.schemas.export import DocumentExport
-from app.services import documents, exports
+from app.shared.errors import NotFoundError
 
 router = APIRouter(prefix="/exports", tags=["exports"])
 

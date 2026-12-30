@@ -14,14 +14,14 @@ from sqlmodel import select
 
 from app.api.deps import SessionDep
 from app.api.encoded import EncodedJson, encode, send
-from app.core.errors import NotFoundError
 from app.core.security import require_api_key
 from app.db.derived import derived
-from app.graph import atlas, curation, views
-from app.graph.neighborhood import MAX_DEPTH, neighborhood
-from app.graph.pipeline import bridge_spec
-from app.graph.refs import RefError, resolve_ref
+from app.graph.application import atlas, curation, views
+from app.graph.application.neighborhood import MAX_DEPTH, neighborhood
+from app.graph.application.pipeline import bridge_spec
+from app.graph.application.refs import RefError, resolve_ref
 from app.jobs.queue import enqueue
+from app.library.application import collections
 from app.models import Document, Edge
 from app.schemas.graph import (
     Atlas,
@@ -32,7 +32,7 @@ from app.schemas.graph import (
     EdgeUpdate,
     Neighborhood,
 )
-from app.services import collections
+from app.shared.errors import NotFoundError
 
 router = APIRouter(tags=["graph"])
 

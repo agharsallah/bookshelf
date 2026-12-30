@@ -10,12 +10,13 @@ from sqlmodel import col, select
 
 from app.api.deps import LimitDep, OffsetDep, SessionDep, SettingsDep
 from app.api.pipeline import SkillsDirDep, pipeline_errors
-from app.core.errors import ConflictError, NotFoundError
 from app.core.security import require_api_key
+from app.distillation.application import job_requests as job_service
+from app.distillation.infrastructure.skills import load_catalogue
 from app.jobs import queue
+from app.jobs.queue_view import public_job, public_jobs, queue_status
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Document, Job, ModelRun
-from app.models.enums import JobKind, JobState
-from app.pipeline.skills import load_catalogue
 from app.schemas.common import Page
 from app.schemas.job import (
     JobAccepted,
@@ -27,10 +28,8 @@ from app.schemas.job import (
     QueueStatus,
     RunLogPage,
 )
-from app.services import app_settings
-from app.services import jobs as job_service
-from app.services.errors import InvalidInputError
-from app.services.queue_view import public_job, public_jobs, queue_status
+from app.settings.application import app_settings
+from app.shared.errors import ConflictError, InvalidInputError, NotFoundError
 from app.telemetry import run_log
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
@@ -110,7 +109,7 @@ def update_queue(body: QueueControlsUpdate, session: SessionDep) -> QueueStatus:
 def _merged_kinds(
     current: Mapping[JobKind, KindMode], given: Mapping[JobKind, KindMode | None]
 ) -> dict[JobKind, KindMode]:
-    from app.pipeline.orchestrator import ON_FAILURE
+    from app.distillation.application.orchestrator import ON_FAILURE
 
     for kind, mode in given.items():
         if mode == "skip" and kind not in ON_FAILURE:
@@ -253,7 +252,7 @@ def _job(session: SessionDep, job_id: uuid.UUID) -> Job:
     ),
 )
 def cancel_job(job_id: uuid.UUID, session: SessionDep) -> JobPublic:
-    from app.pipeline import orchestrator
+    from app.distillation.application import orchestrator
 
     job = queue.cancel(session, job_id)
     if job is None:

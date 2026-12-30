@@ -11,18 +11,20 @@ from jsonschema import Draft202012Validator
 from sqlmodel import Session, select
 
 from app.core.config import REPO_ROOT
+from app.distillation.application.execution import execute_skill_job
+from app.distillation.application.selectors import Selection, SelectorError, select_inputs
+from app.distillation.domain import gates
+from app.distillation.domain.vocabulary import ArtifactType
+from app.distillation.infrastructure.runner import FakeRunner
+from app.distillation.infrastructure.skills import GateConfig, load_skill
 from app.jobs import queue
 from app.jobs.queue import JobSpec
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Artifact, Document
-from app.models.enums import ArtifactType, JobKind, JobState, PillKind
 from app.models.pill import Pill
-from app.pills import checks
-from app.pills.store import sync_document
-from app.pipeline import gates
-from app.pipeline.execution import execute_skill_job
-from app.pipeline.runner import FakeRunner
-from app.pipeline.selectors import Selection, SelectorError, select_inputs
-from app.pipeline.skills import GateConfig, load_skill
+from app.pills.application.store import sync_document
+from app.pills.domain import checks
+from app.pills.domain.vocabulary import PillKind
 from tests.api.factories import make_artifact
 from tests.pills.fixtures import example
 

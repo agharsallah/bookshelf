@@ -5,11 +5,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, status
 
+from app.administration.application.database import DatabaseService
+from app.administration.application.exclusive import process_wide
 from app.core.config import get_settings
 from app.core.security import require_api_key
 from app.schemas.database import DatabaseStatus, SwitchRequest, SyncProgress, SyncRequest
-from app.services.database import DatabaseService
-from app.services.exclusive import process_wide
 
 router = APIRouter(prefix="/database", tags=["database"])
 

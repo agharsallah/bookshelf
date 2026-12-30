@@ -1,8 +1,8 @@
 import json
 from types import SimpleNamespace
 
-from app.builds.prompting import agent_argv, kickoff_prompt, settings_json
-from app.builds.toolchains import allowed_tools
+from app.builds.domain.prompting import agent_argv, kickoff_prompt, settings_json
+from app.builds.domain.toolchains import allowed_tools
 
 PLAN = {
     "summary": "A tiny transformer.",

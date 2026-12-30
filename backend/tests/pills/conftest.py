@@ -5,8 +5,8 @@ from typing import Any
 import pytest
 from sqlmodel import Session
 
+from app.library.domain.vocabulary import NodeKind
 from app.models import Document
-from app.models.enums import NodeKind
 from tests.api.factories import make_document, make_node
 
 

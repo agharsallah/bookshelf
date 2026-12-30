@@ -6,7 +6,7 @@ from uuid import UUID
 
 import pytest
 
-from app.papers.scoring import PARTS, CandidateFacts, Source, Weights, rank, score
+from app.papers.domain.scoring import PARTS, CandidateFacts, Source, Weights, rank, score
 
 A = UUID(int=1)
 B = UUID(int=2)
@@ -89,7 +89,7 @@ def test_unknown_kinds_and_intents_are_refused_rather_than_silently_scored():
 
 
 def test_enum_members_score_like_their_values():
-    from app.models.enums import CandidateSource, CitationIntent
+    from app.papers.domain.vocabulary import CandidateSource, CitationIntent
 
     as_enums = facts(
         sources=(Source(CandidateSource.REFERENCE, A),), intents=(CitationIntent.USES,)

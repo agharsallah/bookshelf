@@ -6,8 +6,8 @@ from typing import Any
 
 from sqlmodel import Field, SQLModel, col
 
+from app.library.domain.vocabulary import DocumentKind, DocumentStatus, Genre, NodeKind
 from app.models._columns import enum_type, jsonb, text_array, timestamptz, utcnow
-from app.models.enums import DocumentKind, DocumentStatus, Genre, NodeKind
 
 
 class Document(SQLModel, table=True):
@@ -33,20 +33,21 @@ class Document(SQLModel, table=True):
         default=None, sa_column=jsonb(nullable=True, server_default=None)
     )
     tags: list[str] = Field(default_factory=list, sa_column=text_array())
-    # HUMAN: the shelf section, over the library card's theme (`app.pipeline.catalogue`).
+    # HUMAN: the shelf section, over the library card's theme (`app.library.application.catalogue`).
     category: str | None = None
-    # Its AI steps wait until a person starts them (`app.pipeline.as_is`).
+    # Its AI steps wait until a person starts them (`app.distillation.application.as_is`).
     as_is: bool = False
     meta: dict[str, Any] = Field(default_factory=dict, sa_column=jsonb())
     created_at: datetime = Field(default_factory=utcnow, sa_column=timestamptz())
     updated_at: datetime = Field(default_factory=utcnow, sa_column=timestamptz())
     archived_at: datetime | None = Field(default=None, sa_column=timestamptz(nullable=True))
-    # HUMAN: read through, whatever the chapter positions say (`app.services.reading`).
+    # HUMAN: read through, whatever the chapter positions say
+    # (`app.study.application.reading_positions`).
     finished_at: datetime | None = Field(default=None, sa_column=timestamptz(nullable=True))
 
 
 def not_archived() -> Any:
-    """`where` clause: the document is not archived (`app.services.archive`)."""
+    """`where` clause: the document is not archived (`app.library.application.archive`)."""
     return col(Document.archived_at).is_(None)
 
 

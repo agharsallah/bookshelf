@@ -28,10 +28,10 @@ from app.discovery.domain.explain import explain
 from app.discovery.domain.interests import Interests
 from app.discovery.domain.paper import PaperFacts
 from app.discovery.domain.scoring import PoolStats, Scored, score
+from app.discovery.domain.vocabulary import DiscoveryStage, DiscoveryTrack
+from app.distillation.infrastructure.runner import ModelRunner
 from app.models import DiscoveryPaper, DiscoveryPick, DiscoveryRun
-from app.models.enums import DiscoveryStage, DiscoveryTrack
-from app.pipeline.runner import ModelRunner
-from app.retrieval.embedding import Embedder
+from app.retrieval.infrastructure.embedding import Embedder
 
 WAITING = "waiting"  # in `counts.rejected`: not compared yet, over the limit of one run
 

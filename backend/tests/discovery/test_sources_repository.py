@@ -5,9 +5,9 @@ from datetime import UTC, date, datetime
 from sqlmodel import select
 
 from app.discovery.domain.paper import FoundPaper, Signals
+from app.discovery.domain.vocabulary import DiscoveryFeedbackKind, DiscoverySource
 from app.discovery.infrastructure import repository
 from app.models import DiscoveryFeedback, DiscoveryPaper, DiscoveryPick, DiscoverySignal
-from app.models.enums import DiscoveryFeedbackKind, DiscoverySource
 from tests.discovery.factories import make_paper, make_pick, make_run, make_signal
 
 TODAY = date(2026, 12, 23)

@@ -7,11 +7,11 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
 from app.core.config import get_settings
-from app.graph import apply, bridges
-from app.graph.pipeline import BRIDGE_MODE, is_bridge_job, refresh_document
+from app.distillation.infrastructure.runner import FakeRunner
+from app.graph.application import apply, bridges
+from app.graph.application.pipeline import BRIDGE_MODE, is_bridge_job, refresh_document
+from app.graph.domain.vocabulary import EdgeStatus, Relation
 from app.models import Document, Edge, Job
-from app.models.enums import EdgeStatus, Relation
-from app.pipeline.runner import FakeRunner
 from tests.conftest import AUTH
 from tests.graph.conftest import TableEmbedder, c, concept, concept_named, edge, links, n, store
 

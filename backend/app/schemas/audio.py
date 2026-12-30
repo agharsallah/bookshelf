@@ -6,7 +6,7 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, Field
 
-from app.models.enums import Origin, Review
+from app.distillation.domain.vocabulary import Origin, Review
 
 
 class VoicePublic(BaseModel):

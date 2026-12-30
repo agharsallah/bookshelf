@@ -5,8 +5,8 @@ from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.enums import NodeKind
-from app.services.tree import TreeItem
+from app.library.application.outline_tree import TreeItem
+from app.library.domain.vocabulary import NodeKind
 
 # Same grammar as the render contract's `anchor` ($defs/anchor).
 ANCHOR_PATTERN = r"^[a-z]+[0-9]+(/[a-z]+[0-9]+)*$"

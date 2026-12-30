@@ -13,13 +13,13 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
+from app.administration.application.snapshots import SnapshotService
 from app.api.routes.snapshots import get_snapshot_service
 from app.core.config import Environment, Settings, get_settings
 from app.db import session as db_session
 from app.db.targets import DatabaseTarget
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Document, Job
-from app.models.enums import JobKind, JobState
-from app.services.snapshots import SnapshotService
 from tests.api.factories import make_document
 from tests.conftest import AUTH
 

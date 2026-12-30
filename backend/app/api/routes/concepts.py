@@ -2,7 +2,7 @@
 
 Reads are open; writes need `X-API-Key` and are recorded as `origin = human`. Merges are
 only ever applied here, by a person (§11); the dedup pass merely proposes them. A write
-that changes which names exist re-scans the shelf for mentions (`app.graph.mentions`).
+that changes which names exist re-scans the shelf for mentions (`app.graph.application.mentions`).
 """
 
 import uuid
@@ -10,11 +10,11 @@ import uuid
 from fastapi import APIRouter, Depends, Query, status
 
 from app.api.deps import LimitDep, OffsetDep, SessionDep
-from app.core.errors import ConflictError, NotFoundError
 from app.core.security import require_api_key
-from app.graph import curation, mentions, merge, views
+from app.graph.application import curation, mentions, merge, views
+from app.graph.domain.vocabulary import ConceptKind
+from app.library.application import collections
 from app.models import Concept
-from app.models.enums import ConceptKind
 from app.schemas.common import Page
 from app.schemas.graph import (
     ConceptCreate,
@@ -25,7 +25,7 @@ from app.schemas.graph import (
     MergeProposal,
     MergeRequest,
 )
-from app.services import collections
+from app.shared.errors import ConflictError, NotFoundError
 
 router = APIRouter(prefix="/concepts", tags=["concepts"])
 

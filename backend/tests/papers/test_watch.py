@@ -5,12 +5,12 @@ from datetime import date, timedelta
 
 from sqlmodel import Session, select
 
+from app.jobs.handlers.paper_external import run_paper_watch
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Job, ReadingCandidate
-from app.models.enums import JobKind, JobState
-from app.papers import watch
-from app.papers.http import http_client
-from app.papers.http import openalex as make_api
-from app.pipeline.handlers.paper_external import run_paper_watch
+from app.papers.application import watch
+from app.papers.infrastructure.http import http_client
+from app.papers.infrastructure.http import openalex as make_api
 from tests.papers.conftest import done_watch_job, job_context, make_paper
 from tests.papers.fake_openalex import FakeOpenAlex
 

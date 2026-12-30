@@ -4,7 +4,7 @@ and the `?collection=` filter on the document list."""
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
-from app.models.enums import Genre
+from app.library.domain.vocabulary import Genre
 from tests.api.factories import make_book, make_document
 from tests.conftest import AUTH
 

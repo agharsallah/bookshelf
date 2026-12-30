@@ -3,9 +3,15 @@
 import json
 from pathlib import Path
 
-from app.models.enums import JobKind, Tier
-from app.pipeline.hashing import input_hash
-from app.pipeline.skills import load_catalogue, load_skill, render_prompt, skill_for_job_kind
+from app.distillation.domain.hashing import input_hash
+from app.distillation.domain.vocabulary import Tier
+from app.distillation.infrastructure.skills import (
+    load_catalogue,
+    load_skill,
+    render_prompt,
+    skill_for_job_kind,
+)
+from app.jobs.vocabulary import JobKind
 from tests.pipeline.runtime.conftest import SKILL_MD, write_skill
 
 

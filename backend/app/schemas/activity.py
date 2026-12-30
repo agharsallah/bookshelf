@@ -5,7 +5,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.enums import Surface
+from app.study.domain.vocabulary import Surface
 
 MAX_ENTRIES = 500
 

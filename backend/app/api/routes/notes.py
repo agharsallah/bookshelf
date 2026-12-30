@@ -11,7 +11,7 @@ from app.schemas.common import Page
 from app.schemas.job import JobPublic
 from app.schemas.node import ANCHOR_PATTERN
 from app.schemas.note import NoteCreate, NoteCreated, NoteDetail, NotePublic, NoteUpdate
-from app.services import notes
+from app.study.application import notes
 
 router = APIRouter(prefix="/notes", tags=["notes"])
 

@@ -8,9 +8,9 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
-from app.models.enums import DocumentKind, Genre
-from app.services.covers import COVER_STEM, COVER_WIDTH
-from app.services.library import display_path
+from app.library.domain.vocabulary import DocumentKind, Genre
+from app.library.infrastructure.covers import COVER_STEM, COVER_WIDTH
+from app.library.infrastructure.library_folder import display_path
 from tests.api.factories import make_document
 from tests.pipeline.parse.builders import book_pdf
 from tests.pipeline.parse.epub_builders import book_epub, opf, page, png, untitled_book, write_epub

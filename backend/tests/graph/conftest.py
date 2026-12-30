@@ -10,16 +10,10 @@ from typing import Any
 import pytest
 from sqlmodel import Session, select
 
+from app.distillation.domain.vocabulary import ArtifactType, Origin, Review
+from app.graph.domain.vocabulary import ConceptKind
+from app.library.domain.vocabulary import DocumentKind, DocumentStatus, NodeKind
 from app.models import Artifact, Concept, Document, Edge, Node
-from app.models.enums import (
-    ArtifactType,
-    ConceptKind,
-    DocumentKind,
-    DocumentStatus,
-    NodeKind,
-    Origin,
-    Review,
-)
 
 # (anchor, kind, heading-or-text). Parents follow from the anchor path.
 QUEUEING = [

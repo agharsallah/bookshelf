@@ -4,11 +4,11 @@ import uuid
 
 from sqlmodel import Session
 
-from app.graph.merge import merge
-from app.graph.neighborhood import neighborhood
-from app.graph.refs import Ref
+from app.graph.application.merge import merge
+from app.graph.application.neighborhood import neighborhood
+from app.graph.application.refs import Ref
+from app.graph.domain.vocabulary import EdgeStatus, EntityKind, Relation
 from app.models import Concept, Document, Edge
-from app.models.enums import EdgeStatus, EntityKind, Relation
 from tests.graph.conftest import MakeConcept
 
 

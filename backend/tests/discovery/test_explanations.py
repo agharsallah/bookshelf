@@ -9,13 +9,13 @@ from sqlmodel import Session, select
 
 from app.discovery.application import explanations
 from app.discovery.domain.explanation import SourceCheck, drawing_problems, numbers
+from app.discovery.domain.vocabulary import ExplanationKind as Kind
 from app.discovery.infrastructure.duplicates import absorb
 from app.discovery.infrastructure.fulltext import FullTextReader
+from app.distillation.infrastructure.runner import FakeRunner
 from app.jobs.registry import PermanentJobError
+from app.jobs.vocabulary import JobKind
 from app.models import DiscoveryExplanation, Job
-from app.models.enums import ExplanationKind as Kind
-from app.models.enums import JobKind
-from app.pipeline.runner import FakeRunner
 from tests.conftest import AUTH, idle_transactions
 from tests.discovery.factories import make_paper, save
 

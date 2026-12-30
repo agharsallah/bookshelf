@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from app.api.deps import SessionDep
 from app.api.encoded import kept
 from app.core.security import require_api_key
+from app.library.application import collections, documents
 from app.models import Collection
 from app.schemas.collections import (
     CollectionCreate,
@@ -25,7 +26,6 @@ from app.schemas.collections import (
     MemberPut,
 )
 from app.schemas.document import DocumentSummary
-from app.services import collections, documents
 
 router = APIRouter(prefix="/collections", tags=["collections"])
 

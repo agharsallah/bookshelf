@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict
 
 from app.discovery.application.activity import ReadingState, Step
 from app.discovery.domain.interests import Interests
-from app.models.enums import (
+from app.discovery.domain.vocabulary import (
     AnswerVerdict,
     DiscoveryFeedbackKind,
     DiscoverySource,

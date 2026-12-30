@@ -5,9 +5,9 @@ import copy
 import pytest
 from pydantic import ValidationError
 
-from app.models.enums import PillKind
-from app.pills.contract import BODY_MODELS, PILL_SCHEMA_ID, PillOut
-from app.pipeline.gates import schema_errors
+from app.distillation.domain.gates import schema_errors
+from app.pills.domain.contract import BODY_MODELS, PILL_SCHEMA_ID, PillOut
+from app.pills.domain.vocabulary import PillKind
 from app.schemas.pills import (
     EventsResult,
     FeedList,

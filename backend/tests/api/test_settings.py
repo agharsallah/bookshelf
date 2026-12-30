@@ -4,10 +4,11 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
 from app.core.config import get_settings
+from app.distillation.application import orchestrator
+from app.distillation.domain.vocabulary import ArtifactType, Review
+from app.jobs.vocabulary import JobKind
 from app.main import create_app
 from app.models import Job
-from app.models.enums import ArtifactType, JobKind, Review
-from app.pipeline import orchestrator
 from tests.conftest import AUTH
 from tests.papers.paper_fixtures import add_paper
 from tests.papers.paper_fixtures import store as store_paper

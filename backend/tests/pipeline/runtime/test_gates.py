@@ -3,9 +3,9 @@ verbatim code, duplication), plus the human bypass."""
 
 import pytest
 
-from app.models.enums import Origin, Review
-from app.pipeline import bodies, gates
-from app.pipeline.skills import GateConfig
+from app.distillation.domain import bodies, gates
+from app.distillation.domain.vocabulary import Origin, Review
+from app.distillation.infrastructure.skills import GateConfig
 from tests.pipeline.runtime.conftest import body, paragraph, span
 
 VALID = {"ch01/p001", "ch01/p002", "ch01/f001"}

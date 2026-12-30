@@ -6,8 +6,8 @@ from app.jobs.build_runner import BuildRunner
 from app.jobs.queue import JobSpec
 from app.jobs.registry import HandlerResult
 from app.jobs.runners import _job_worker
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Job
-from app.models.enums import JobKind, JobState
 
 
 def test_the_build_runner_claims_build_run_only_one_at_a_time(session: Session) -> None:

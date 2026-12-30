@@ -8,24 +8,18 @@ import httpx
 import pytest
 from sqlmodel import Session, col, select
 
+from app.distillation.application import orchestrator
 from app.jobs import queue
+from app.jobs.handlers.paper_structure import run_paper_structure
+from app.jobs.handlers.parse import run_parse
 from app.jobs.queue import JobSpec
 from app.jobs.registry import get_handler
+from app.jobs.vocabulary import JobKind, JobState
+from app.library.domain.vocabulary import DocumentKind, DocumentStatus, Genre
 from app.models import Document, Job, Node, PaperMeta, PaperReference
-from app.models.enums import (
-    CitationIntent,
-    DocumentKind,
-    DocumentStatus,
-    Genre,
-    JobKind,
-    JobState,
-    PaperMetaSource,
-)
-from app.papers.grobid import Grobid, parse_header, parse_references
-from app.papers.structure import run_structure
-from app.pipeline import orchestrator
-from app.pipeline.handlers.paper_structure import run_paper_structure
-from app.pipeline.handlers.parse import run_parse
+from app.papers.application.structure import run_structure
+from app.papers.domain.vocabulary import CitationIntent, PaperMetaSource
+from app.papers.infrastructure.grobid import Grobid, parse_header, parse_references
 from tests.papers.conftest import job_context, make_paper
 from tests.papers.paper_pdf import ARXIV_ID, AUTHORS, TITLE, paper_pdf
 

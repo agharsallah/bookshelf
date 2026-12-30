@@ -157,7 +157,7 @@ _TABLES = (
 
 
 def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
-    from app.retrieval.client import close_client
+    from app.retrieval.infrastructure.client import close_client
 
     close_client()
     engine.dispose()

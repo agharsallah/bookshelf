@@ -1,18 +1,12 @@
-"""Ranking feed candidates (`app.pills.feed.rank`): pure, seeded, deterministic."""
+"""Ranking feed candidates (`app.pills.application.feed.rank`): pure, seeded, deterministic."""
 
 import uuid
 from typing import Any
 
 import pytest
 
-from app.models.enums import PillKind
-from app.pills.feed.rank import (
-    Candidate,
-    KindSignals,
-    affinity,
-    rank,
-    score,
-)
+from app.pills.application.feed.rank import Candidate, KindSignals, affinity, rank, score
+from app.pills.domain.vocabulary import PillKind
 
 DOC = uuid.UUID(int=1)
 

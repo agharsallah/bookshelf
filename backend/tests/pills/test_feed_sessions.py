@@ -1,4 +1,4 @@
-"""Feed sessions (`app.pills.feed.sessions`): seeded pages, cursors, resume, done."""
+"""Feed sessions (`app.pills.application.feed.sessions`): seeded pages, cursors, resume, done."""
 
 import uuid
 
@@ -6,14 +6,14 @@ import pytest
 from sqlmodel import Session
 
 from app.models import Document
-from app.models.enums import PillEventKind, PillKind
 from app.models.pill import Pill, PillSession
-from app.pills import events
-from app.pills.contract import PillOut
-from app.pills.feed import sessions
-from app.pills.feed.config import FeedConfig
+from app.pills.application import events
+from app.pills.application.feed import sessions
+from app.pills.application.feed.config import FeedConfig
+from app.pills.domain.contract import PillOut
+from app.pills.domain.vocabulary import PillEventKind, PillKind
 from app.schemas.pills import EventIn
-from app.services.errors import InvalidInputError
+from app.shared.errors import InvalidInputError
 from tests.pills.feed_factories import NOW, make_pill, make_review_item, read
 
 EXPLORE = FeedConfig.model_validate({"mode": "explore", "length": 20})

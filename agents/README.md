@@ -12,7 +12,7 @@ agents/<name>/
   presets.yaml   starting goals the reader picks from, with default limits
 ```
 
-Loaded by `backend/app/builds/agents.py` into `AgentPackage` and `Preset`.
+Loaded by `backend/app/builds/infrastructure/agents.py` into `AgentPackage` and `Preset`.
 
 ## How it differs from a skill
 
@@ -33,13 +33,13 @@ A plan or verdict that fits JSON in, JSON out stays a skill (`plan-build` plans;
 name: build-from-paper      # == directory name; stored in builds.agent
 version: 1                  # bump on any AGENT.md or presets change
 description: One line for humans.
-tier: reason                # explore | distil | reason (app/pipeline/models.py)
+tier: reason                # explore | distil | reason (app/distillation/infrastructure/models.py)
 base_tools: [Read, Write, Edit, Glob, Grep, TodoWrite]
 ```
 
 `base_tools` are always allowed. The run adds the git patterns (`Bash(git add:*)`,
 `Bash(git commit:*)`, …) and the `Bash(…)` patterns of each toolchain the preset names
-(`app/builds/toolchains.py`), and `WebFetch`/`WebSearch` only when the build's `allow_web`
+(`app/builds/domain/toolchains.py`), and `WebFetch`/`WebSearch` only when the build's `allow_web`
 is on. `git push`, `gh` and anything global are never on the list.
 
 ## AGENT.md
@@ -47,7 +47,7 @@ is on. `git push`, `gh` and anything global are never on the list.
 YAML frontmatter (`name` == directory name, `description`), then the brief, passed as
 `--append-system-prompt` with the frontmatter stripped. It states the role, the work loop,
 the git and boundary rules, how to judge *done when*, and how to end: the final message
-closes with exactly one fenced `json` block that `app/builds/events.py` parses:
+closes with exactly one fenced `json` block that `app/builds/domain/events.py` parses:
 
 ```ts
 BuildReport { status: 'goal_reached' | 'partial' | 'gave_up',
@@ -55,7 +55,7 @@ BuildReport { status: 'goal_reached' | 'partial' | 'gave_up',
 ```
 
 Run-specific facts (the goal, the limits, the reader's *done when*) go in the kickoff prompt
-(`app/builds/prompting.py`), never in AGENT.md: the brief is the same for every run.
+(`app/builds/domain/prompting.py`), never in AGENT.md: the brief is the same for every run.
 
 ## presets.yaml
 
@@ -82,6 +82,6 @@ items the agent can verify with a command, not taste.
 ## Adding an agent
 
 1. Create `agents/<name>/` with the three files above.
-2. Add any new toolchain to `app/builds/toolchains.py`.
+2. Add any new toolchain to `app/builds/domain/toolchains.py`.
 3. A build names its agent in `builds.agent` (default `build-from-paper`); route a new
    kind of build to the new folder there, and document it in docs/BUILDS.md.

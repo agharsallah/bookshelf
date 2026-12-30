@@ -1,6 +1,7 @@
 /**
- * The TS vocabularies are hand-written mirrors of backend/app/models/enums.py (and build.py). This reads
- * the Python files (same repository) and fails when a value is added on one side only.
+ * The TS vocabularies are hand-written mirrors of each context's vocabulary in the backend
+ * (backend/app/<context>/domain/vocabulary.py). This reads the Python files (same repository) and
+ * fails when a value is added on one side only.
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -24,9 +25,9 @@ import {
 } from './papers';
 import { BUILD_STATES, BUILD_VISIBILITIES, STOP_REASONS } from './builds';
 
-const backend = (path: string) => readFileSync(new URL(`../../../../../backend/app/models/${path}`, import.meta.url), 'utf8');
-// Most enums live in enums.py; the build vocabularies sit next to their model (size budget).
-const source = [backend('enums.py'), backend('build.py')].join('\n');
+const backend = (path: string) => readFileSync(new URL(`../../../../../backend/app/${path}`, import.meta.url), 'utf8');
+const CONTEXTS = ['builds', 'discovery', 'distillation', 'graph', 'library', 'papers', 'pills', 'study'];
+const source = [...CONTEXTS.map((context) => backend(`${context}/domain/vocabulary.py`)), backend('jobs/vocabulary.py')].join('\n');
 
 /** `class Name(StrEnum):` → its member values, in declaration order. */
 function pythonEnum(name: string): string[] {

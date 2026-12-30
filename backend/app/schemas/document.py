@@ -13,12 +13,14 @@ from pydantic import (
     model_validator,
 )
 
+from app.distillation.domain.vocabulary import AiStep
+from app.jobs.vocabulary import JobKind, JobState
+from app.library.application.catalogue import MAX_THEME_CHARS
+from app.library.application.documents import DocumentStats
+from app.library.domain.vocabulary import DocumentKind, DocumentStatus, Genre
 from app.models import Document
-from app.models.enums import AiStep, DocumentKind, DocumentStatus, Genre, JobKind, JobState
-from app.pipeline.catalogue import MAX_THEME_CHARS
 from app.schemas.job import JobPublic
 from app.schemas.outline import OverrideChapter, check_chapters
-from app.services.documents import DocumentStats
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 Author = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -181,7 +183,7 @@ class JobBrief(BaseModel):
 
 
 class CatalogueCard(BaseModel):
-    """What `catalogue-document` says the document is (app/pipeline/catalogue.py): the
+    """What `catalogue-document` says the document is (app/library/application/catalogue.py): the
     preferred `catalogue_entry`, `draft` until a human approves it. Unknowns are null."""
 
     theme: Annotated[

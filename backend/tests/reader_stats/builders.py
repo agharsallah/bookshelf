@@ -6,9 +6,8 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from app.models.enums import Surface
-from app.reader_stats.clock import Clock
-from app.reader_stats.facts import (
+from app.reader_stats.domain.clock import Clock
+from app.reader_stats.domain.facts import (
     BookFact,
     CardFact,
     ChapterFact,
@@ -18,6 +17,7 @@ from app.reader_stats.facts import (
     RecallFact,
     ReviewFact,
 )
+from app.study.domain.vocabulary import Surface
 
 T0 = datetime(2026, 9, 1, 9, 0, tzinfo=UTC)  # a Tuesday
 BOOK = uuid.UUID(int=1)

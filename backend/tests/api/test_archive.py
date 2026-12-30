@@ -8,12 +8,13 @@ from sqlmodel import Session, col, select
 
 from app.jobs import queue
 from app.jobs.queue import JobSpec
+from app.jobs.vocabulary import JobKind, JobState
+from app.library.application.archive import HELD
+from app.library.application.documents import PURGE
 from app.models import Document, Job, Note
 from app.models._columns import utcnow
-from app.models.enums import JobKind, JobState, ReviewSource
-from app.services import reviews
-from app.services.archive import HELD
-from app.services.documents import PURGE
+from app.study.application import reviews
+from app.study.domain.vocabulary import ReviewSource
 from tests.api.factories import make_book, make_document, make_note, write_file
 from tests.conftest import AUTH
 

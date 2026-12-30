@@ -7,13 +7,14 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from sqlmodel import Session, select
 
+from app.distillation.application import orchestrator
 from app.jobs import queue
+from app.jobs.handlers import parse as parse_handler
 from app.jobs.queue import JobSpec
 from app.jobs.registry import JobContext
+from app.jobs.vocabulary import JobKind, JobState
+from app.library.domain.vocabulary import DocumentKind, DocumentStatus
 from app.models import Document, Job
-from app.models.enums import DocumentKind, DocumentStatus, JobKind, JobState
-from app.pipeline import orchestrator
-from app.pipeline.handlers import parse as parse_handler
 from app.schemas.outline import OUTLINE_OVERRIDE
 from tests.api.factories import make_book
 from tests.conftest import AUTH

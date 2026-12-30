@@ -10,14 +10,16 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, col, select
 
 from app.db.session import engine
+from app.distillation.application.execution import execute_skill_job
+from app.distillation.domain.vocabulary import ArtifactType, Origin
+from app.distillation.infrastructure.runner import FakeRunner
 from app.jobs import queue
 from app.jobs.queue import JobSpec
 from app.jobs.registry import JobContext
+from app.jobs.vocabulary import JobKind
 from app.jobs.worker import Worker
+from app.library.domain.vocabulary import DocumentStatus
 from app.models import Artifact, Document, Job
-from app.models.enums import ArtifactType, DocumentStatus, JobKind, Origin
-from app.pipeline.execution import execute_skill_job
-from app.pipeline.runner import FakeRunner
 from tests.conftest import AUTH
 from tests.pipeline.runtime.conftest import body, paragraph, reply
 

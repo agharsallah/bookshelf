@@ -9,10 +9,10 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
-from app.audio import store
+from app.audio.infrastructure import store
 from app.core.config import Settings, get_settings
+from app.distillation.domain.vocabulary import Review
 from app.models import Artifact, Document
-from app.models.enums import Review
 from tests.audio.conftest import WAV, add_script
 from tests.conftest import AUTH
 

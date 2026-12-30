@@ -19,7 +19,7 @@ from app.discovery.application.runs import start_run
 from app.discovery.application.shelf import deep_read
 from app.discovery.application.views import detail, paper_public, progress, summaries
 from app.discovery.domain.interests import known_period
-from app.models.enums import DiscoveryFeedbackKind, DiscoveryTrigger
+from app.discovery.domain.vocabulary import DiscoveryFeedbackKind, DiscoveryTrigger
 from app.schemas.common import Page
 from app.schemas.discovery import (
     DiscoveryPaperPublic,

@@ -3,7 +3,7 @@
 import pytest
 from qdrant_client import QdrantClient, models
 
-from app.retrieval.collections import CollectionMismatchError, ensure_collections
+from app.retrieval.infrastructure.collections import CollectionMismatchError, ensure_collections
 
 
 def test_creates_blocks_and_distillations_with_named_dense_and_bm25_vectors(

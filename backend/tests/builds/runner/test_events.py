@@ -1,6 +1,6 @@
 import json
 
-from app.builds.events import (
+from app.builds.domain.events import (
     extract_report,
     final_result,
     parse_lines,

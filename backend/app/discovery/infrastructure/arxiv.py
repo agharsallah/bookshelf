@@ -25,10 +25,10 @@ from lxml import etree
 
 from app.discovery.domain.identity import arxiv_month, last_day_of_month, looks_like_survey
 from app.discovery.domain.paper import FoundPaper
+from app.discovery.domain.vocabulary import DiscoverySource
 from app.discovery.infrastructure.http import SourceError, get
 from app.discovery.infrastructure.tex import author_names
-from app.models.enums import DiscoverySource
-from app.papers.works import arxiv_pdf_url, normalize_arxiv_id, normalize_doi
+from app.papers.domain.works import arxiv_pdf_url, normalize_arxiv_id, normalize_doi
 
 RSS_URL = "https://rss.arxiv.org/rss/"
 API_URL = "https://export.arxiv.org/api/query"

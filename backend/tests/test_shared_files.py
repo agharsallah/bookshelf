@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 
 from app.core.config import Settings, get_settings
-from app.core.errors import ServiceUnavailableError
-from app.services import shared_files
+from app.library.infrastructure import shared_files
+from app.shared.errors import ServiceUnavailableError
 
 
 @pytest.fixture

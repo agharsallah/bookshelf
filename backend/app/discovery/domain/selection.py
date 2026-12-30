@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from uuid import UUID
 
 from app.discovery.domain.scoring import Scored, best_first, cosine
-from app.models.enums import DiscoveryTrack
+from app.discovery.domain.vocabulary import DiscoveryTrack
 
 NEW, PROVEN = DiscoveryTrack.NEW, DiscoveryTrack.PROVEN
 SHORTLIST = 40  # papers graded by triage-papers per run

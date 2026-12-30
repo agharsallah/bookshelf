@@ -12,11 +12,11 @@ from dataclasses import dataclass
 from sqlalchemy import text
 from sqlmodel import Session, col, select
 
+from app.db.sql import WORD_SHARE
 from app.discovery.application.find import MAX_MET, RRF, by_meaning, met_papers
 from app.discovery.application.reports import OVERVIEW, open_reports
 from app.models import DiscoveryExplanation, DiscoveryPaper
-from app.retrieval.embedding import Embedder
-from app.services.sql import WORD_SHARE
+from app.retrieval.infrastructure.embedding import Embedder
 
 ENOUGH_WORDS = 0.6  # of the question's words must be there; meaning finds the rest
 

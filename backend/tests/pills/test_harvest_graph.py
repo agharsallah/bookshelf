@@ -1,11 +1,16 @@
-"""The graph harvester (`app.pills.harvest.graph`): connections across two documents."""
+"""The graph harvester (`app.pills.application.harvest.graph`): connections across two documents."""
 
 import uuid
 
 import pytest
 
-from app.models.enums import PillKind
-from app.pills.harvest.graph import ConnectionLink, LinkSide, harvest_connections, is_prose
+from app.pills.application.harvest.graph import (
+    ConnectionLink,
+    LinkSide,
+    harvest_connections,
+    is_prose,
+)
+from app.pills.domain.vocabulary import PillKind
 from tests.pills.fixtures import DOC_ID, context
 
 

@@ -16,22 +16,18 @@ import pytest
 from sqlmodel import Session
 
 from app.core.config import get_settings
+from app.distillation.application import authoring
+from app.distillation.application.execution import execute_skill_job
+from app.distillation.domain import gates
+from app.distillation.domain.vocabulary import ArtifactType, Tier
+from app.distillation.infrastructure.runner import FakeRunner, OutputError
+from app.distillation.infrastructure.skills import Skill, load_catalogue
 from app.jobs import queue
 from app.jobs.queue import JobSpec
+from app.jobs.vocabulary import JobKind, JobState
+from app.library.domain.vocabulary import Genre
 from app.models import Artifact, Document, Job
-from app.models.enums import (
-    ArtifactType,
-    ClaimKind,
-    ExplainerLevel,
-    Genre,
-    JobKind,
-    JobState,
-    Tier,
-)
-from app.pipeline import authoring, gates
-from app.pipeline.execution import execute_skill_job
-from app.pipeline.runner import FakeRunner, OutputError
-from app.pipeline.skills import Skill, load_catalogue
+from app.papers.domain.vocabulary import ClaimKind, ExplainerLevel
 from tests.papers.paper_fixtures import ATTENTION_LATEX, UNITS, add_paper, store
 from tests.pipeline.runtime.conftest import body, paragraph, span
 

@@ -5,15 +5,15 @@ from pathlib import Path
 
 import pytest
 
-from app.builds.agents import AgentError, load_agent, read_agent
-from app.builds.toolchains import (
+from app.builds.domain.toolchains import (
     BASE_BASH,
     TOOLCHAINS,
     WEB_TOOLS,
     UnknownToolchainError,
     allowed_tools,
 )
-from app.models.enums import Tier
+from app.builds.infrastructure.agents import AgentError, load_agent, read_agent
+from app.distillation.domain.vocabulary import Tier
 
 
 @pytest.fixture(autouse=True)

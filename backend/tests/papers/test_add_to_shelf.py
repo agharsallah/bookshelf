@@ -6,11 +6,13 @@ import httpx
 import pytest
 from sqlmodel import Session, select
 
+from app.jobs.handlers.paper_external import run_paper_fetch
 from app.jobs.queue import JobSpec
 from app.jobs.registry import PermanentJobError
+from app.jobs.vocabulary import JobKind
+from app.library.domain.vocabulary import Genre
 from app.models import Document, Job, PaperMeta, ReadingCandidate
-from app.models.enums import CandidateStatus, Genre, JobKind, PaperMetaSource
-from app.pipeline.handlers.paper_external import run_paper_fetch
+from app.papers.domain.vocabulary import CandidateStatus, PaperMetaSource
 from tests.papers.conftest import job_context
 from tests.papers.fake_openalex import FakeOpenAlex
 

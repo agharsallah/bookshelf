@@ -10,7 +10,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from app.models.enums import ArtifactType
+from app.distillation.domain.vocabulary import ArtifactType
 
 SearchMode = Literal["auto", "addressed", "discovery", "synthesis", "lexical"]
 Intent = Literal["addressed", "discovery", "synthesis", "lexical"]

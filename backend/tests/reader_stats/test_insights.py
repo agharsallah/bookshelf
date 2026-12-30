@@ -3,12 +3,11 @@
 from dataclasses import replace
 from datetime import timedelta
 
-from app.models.enums import Surface
-from app.reader_stats import attention
-from app.reader_stats.insights import Context, insights
-from app.reader_stats.insights.habit import peak_hours, streak, tracking_started
-from app.reader_stats.insights.learning import due_backlog, missed_ideas, unrecalled
-from app.reader_stats.insights.progress import slow_chapters, stalled
+from app.reader_stats.domain import attention
+from app.reader_stats.domain.insights import Context, insights
+from app.reader_stats.domain.insights.habit import peak_hours, streak, tracking_started
+from app.reader_stats.domain.insights.learning import due_backlog, missed_ideas, unrecalled
+from app.reader_stats.domain.insights.progress import slow_chapters, stalled
 from app.schemas.reader_stats import (
     BookRow,
     BookState,
@@ -20,6 +19,7 @@ from app.schemas.reader_stats import (
     Tone,
     Totals,
 )
+from app.study.domain.vocabulary import Surface
 from tests.reader_stats.builders import T0, clock, minutes
 
 

@@ -16,17 +16,18 @@ from sqlmodel import Session, select
 from app.api.routes import job_events
 from app.core.config import get_settings
 from app.db.session import engine
+from app.distillation.application import interactive
+from app.distillation.application.execution import prepare
+from app.distillation.domain.vocabulary import RunMode
+from app.distillation.infrastructure.skills import load_catalogue
 from app.jobs import queue
 from app.jobs.narration import NarrateRunner
 from app.jobs.queue import JobSpec
 from app.jobs.registry import HandlerResult, JobContext, PermanentJobError
 from app.jobs.runners import _job_worker
+from app.jobs.vocabulary import JobKind, JobState
 from app.jobs.worker import Worker, autodiscover, kind_filters, parse_kinds
 from app.models import Artifact, Job
-from app.models.enums import JobKind, JobState, RunMode
-from app.pipeline import interactive
-from app.pipeline.execution import prepare
-from app.pipeline.skills import load_catalogue
 from tests.pipeline.runtime.conftest import body, paragraph
 
 

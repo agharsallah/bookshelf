@@ -16,14 +16,14 @@ from fastapi.responses import FileResponse
 
 from app.api.deps import SessionDep, SettingsDep
 from app.api.pipeline import SkillsDirDep
-from app.audio import episodes, sources, store
-from app.audio import voices as voice_catalogue
-from app.audio.speech import DEFAULT_VOICES, FORMAT_SPEAKERS
-from app.core.errors import NotFoundError
-from app.pipeline.skills import load_catalogue
+from app.audio.application import episodes, sources
+from app.audio.domain.speech import DEFAULT_VOICES, FORMAT_SPEAKERS
+from app.audio.infrastructure import store
+from app.audio.infrastructure import voices as voice_catalogue
+from app.distillation.infrastructure.skills import load_catalogue
+from app.library.application import documents
 from app.schemas.audio import AudioShelf, ChapterAudio, VoiceCatalogue, VoicePublic
-from app.services import documents
-from app.services.errors import UpstreamError
+from app.shared.errors import NotFoundError, UpstreamError
 
 router = APIRouter(tags=["audio"])
 

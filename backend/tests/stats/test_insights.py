@@ -11,7 +11,7 @@ from app.schemas.stats import (
     TimeTotals,
     TokenTotals,
 )
-from app.stats.insights import Context, insights
+from app.stats.domain.insights import Context, insights
 
 HOUR = 3_600_000
 

@@ -5,11 +5,11 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
+from app.distillation.application.execution import execute_skill_job
+from app.distillation.infrastructure.runner import FakeRunner
 from app.jobs import queue
+from app.jobs.vocabulary import JobKind
 from app.models import Document, Job
-from app.models.enums import JobKind
-from app.pipeline.execution import execute_skill_job
-from app.pipeline.runner import FakeRunner
 from app.telemetry.recorder import recorded
 from tests.pipeline.runtime.conftest import body, paragraph, reply
 

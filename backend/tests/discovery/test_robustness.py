@@ -13,12 +13,13 @@ from app.discovery.application import collect, library, pool, runs
 from app.discovery.application.profile import save_interests
 from app.discovery.application.triage import triage
 from app.discovery.domain.interests import DEFAULT_INTERESTS
+from app.discovery.domain.vocabulary import DiscoveryStage, DiscoveryTrigger
 from app.discovery.infrastructure import repository
 from app.discovery.infrastructure.duplicates import absorb
+from app.distillation.infrastructure.runner import FakeRunner, RunnerError
 from app.jobs import discovery_schedule
+from app.jobs.vocabulary import JobState
 from app.models import DiscoveryPaper, DiscoveryPick, DiscoveryRun, Job
-from app.models.enums import DiscoveryStage, DiscoveryTrigger, JobState
-from app.pipeline.runner import FakeRunner, RunnerError
 from tests.discovery.factories import make_paper, make_pick, make_run
 from tests.discovery.test_collect import Web
 from tests.discovery.test_write import GOOD, add_picks, digest, write

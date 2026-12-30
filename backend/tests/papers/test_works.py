@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from app.papers.works import (
+from app.papers.domain.works import (
     normalize_arxiv_id,
     normalize_doi,
     parse_work,

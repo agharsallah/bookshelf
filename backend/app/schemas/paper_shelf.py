@@ -12,15 +12,17 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.enums import ArtifactType, CandidateStatus, DocumentStatus, PaperMetaSource, Review
+from app.distillation.domain.vocabulary import ArtifactType, Review
+from app.library.domain.vocabulary import DocumentStatus
+from app.papers.application.paper_shelf import PaperFacts
+from app.papers.application.records import ReferenceRow
+from app.papers.domain.vocabulary import CandidateStatus, PaperMetaSource
 from app.schemas.papers import (
     PaperMetaPublic,
     PaperPassPublic,
     PaperRatingPublic,
     PaperReferencePublic,
 )
-from app.services.paper_records import ReferenceRow
-from app.services.papers import PaperFacts
 
 
 class PaperSort(StrEnum):

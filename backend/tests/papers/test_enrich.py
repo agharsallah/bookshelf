@@ -4,12 +4,14 @@ to shelf papers both ways, and never overwrites what you set by hand."""
 import httpx
 from sqlmodel import Session, select
 
+from app.jobs.handlers.paper_external import run_paper_enrich
 from app.jobs.queue import JobSpec
+from app.jobs.vocabulary import JobKind
+from app.library.domain.vocabulary import Genre
 from app.models import Job, PaperMeta, PaperReference
-from app.models.enums import CitationIntent, Genre, JobKind, PaperMetaSource
-from app.papers.enrich import queue_enrich
-from app.papers.http import set_http_client_factory
-from app.pipeline.handlers.paper_external import run_paper_enrich
+from app.papers.application.enrich import queue_enrich
+from app.papers.domain.vocabulary import CitationIntent, PaperMetaSource
+from app.papers.infrastructure.http import set_http_client_factory
 from tests.api.factories import make_document
 from tests.papers.conftest import job_context, make_paper
 from tests.papers.fake_openalex import FakeOpenAlex

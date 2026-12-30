@@ -9,8 +9,10 @@ from sqlmodel import Session, select
 from app.discovery.application.profile import get_profile, save_interests
 from app.discovery.application.runs import local_today
 from app.discovery.domain.interests import DEFAULT_INTERESTS
+from app.jobs.vocabulary import JobKind, JobState
+from app.library.domain.vocabulary import Genre
 from app.models import Job, ReadingCandidate
-from app.models.enums import CandidateStatus, Genre, JobKind, JobState
+from app.papers.domain.vocabulary import CandidateStatus
 from tests.api.factories import make_document
 from tests.conftest import AUTH
 from tests.discovery.factories import (

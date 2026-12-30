@@ -9,13 +9,15 @@ from pathlib import Path
 import pytest
 from sqlmodel import Session, select
 
+from app.distillation.application import orchestrator
+from app.distillation.application.execution import prepare
+from app.distillation.domain.vocabulary import ArtifactType, Origin
+from app.distillation.infrastructure.skills import load_catalogue
 from app.jobs import queue
+from app.jobs.vocabulary import JobKind, JobState
+from app.library.application.tree import Tree
+from app.library.domain.vocabulary import NodeKind
 from app.models import Artifact, Document, Job
-from app.models.enums import ArtifactType, JobKind, JobState, NodeKind, Origin
-from app.pipeline import orchestrator
-from app.pipeline.execution import prepare
-from app.pipeline.skills import load_catalogue
-from app.pipeline.tree import Tree
 from tests.pipeline.runtime.conftest import add_document, add_nodes, body, paragraph
 
 INTRO_BOOK = [

@@ -8,8 +8,8 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from app.api.deps import SessionDep
+from app.papers.application import comparison as paper_compare
 from app.schemas.paper_compare import ResultsComparison
-from app.services import paper_compare
 
 router = APIRouter(prefix="/papers", tags=["papers"])
 

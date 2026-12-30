@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from app.glossary.checks import EasyCheck, usable
-from app.glossary.names import Finder, key, spellings
+from app.glossary.domain.checks import EasyCheck, usable
+from app.glossary.domain.names import Finder, key, spellings
 
 CASES = json.loads((Path(__file__).parents[3] / "contracts/glossary-names.cases.json").read_text())
 

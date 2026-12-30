@@ -3,7 +3,7 @@
 `PATCH /documents/{ref}/outline` validates a request with `OutlineUpdate` (in
 `app.schemas.document`, which also allows `[]` to clear the override) and the parser
 re-validates what is stored with `OUTLINE_OVERRIDE`; both use the models and rules here.
-See `app.pipeline.parse.override` for what the parser does with it.
+See `app.library.domain.structure.override` for what the parser does with it.
 
 Rules: titles 1-500 chars; pages 1-based; `page_to >= page_from` when given; sections
 inside their chapter's pages and in page order; chapters in page order, and no chapter

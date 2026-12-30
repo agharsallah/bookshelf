@@ -7,13 +7,16 @@ import pytest
 from sqlmodel import Session, select
 
 from app.core.config import get_settings
+from app.distillation.domain.vocabulary import ArtifactType, Review
+from app.distillation.infrastructure.runner import FakeRunner
+from app.distillation.infrastructure.skills import Skill, load_skill
 from app.jobs.registry import PermanentJobError
+from app.jobs.vocabulary import JobKind
+from app.library.domain.vocabulary import NodeKind
 from app.models import Claim, Document, Job, PaperSet, PaperSynthesis
-from app.models.enums import ArtifactType, ClaimKind, ClaimStrength, JobKind, NodeKind, Review
-from app.papers import synthesis
-from app.papers.selectors.sets import results_matrix, set_input
-from app.pipeline.runner import FakeRunner
-from app.pipeline.skills import Skill, load_skill
+from app.papers.application import synthesis
+from app.papers.application.selectors.sets import results_matrix, set_input
+from app.papers.domain.vocabulary import ClaimKind, ClaimStrength
 from tests.api.factories import make_artifact, make_node
 from tests.papers.conftest import make_paper
 

@@ -7,8 +7,9 @@ from typing import Any
 from sqlmodel import Session
 
 from app.core.config import get_settings
+from app.distillation.domain.vocabulary import ArtifactType, Review
 from app.models import Claim, Document
-from app.models.enums import ArtifactType, ClaimKind, ClaimStrength, Review
+from app.papers.domain.vocabulary import ClaimKind, ClaimStrength
 from tests.api.factories import make_artifact
 from tests.papers.conftest import make_paper
 

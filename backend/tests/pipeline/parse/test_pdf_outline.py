@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from app.models.enums import NodeKind
-from app.pipeline.parse import ParsedDocument, load_override
-from app.pipeline.parse.anchors import ANCHOR_RE, node_hash
-from app.pipeline.parse.pdf import parse_pdf
+from app.library.domain.structure.anchors import ANCHOR_RE, node_hash
+from app.library.domain.vocabulary import NodeKind
+from app.library.infrastructure.parsing import ParsedDocument, load_override
+from app.library.infrastructure.parsing.pdf import parse_pdf
 from tests.pipeline.parse.builders import book_pdf, scanned_pdf
 from tests.pipeline.parse.conftest import of_kind, outline
 

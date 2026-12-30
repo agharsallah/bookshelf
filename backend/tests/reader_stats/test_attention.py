@@ -2,9 +2,9 @@
 
 from datetime import date, timedelta
 
-from app.models.enums import Surface
-from app.reader_stats import attention
-from app.reader_stats.facts import Facts
+from app.reader_stats.domain import attention
+from app.reader_stats.domain.facts import Facts
+from app.study.domain.vocabulary import Surface
 from tests.reader_stats.builders import T0, at, book, clock, minute, minutes, note, position
 
 

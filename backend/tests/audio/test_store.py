@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from app.audio import store
-from app.core.errors import NotFoundError
+from app.audio.infrastructure import store
+from app.shared.errors import NotFoundError
 
 DOC, SCRIPT = uuid.uuid4(), str(uuid.uuid4())
 ENGINE = {"model": "vibevoice-1.5b", "seed": 42}

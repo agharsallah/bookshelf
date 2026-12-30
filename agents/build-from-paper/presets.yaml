@@ -2,7 +2,7 @@
 # `goal` is a starting text the reader edits; no placeholders. `stops` fill the form's
 # defaults (max_minutes 5..720, max_commits 1..200, max_budget_usd 0.5..200, done_when ≤ 10
 # items of ≤ 300 chars). `toolchains` pick the Bash patterns the agent may run
-# (app/builds/toolchains.py): python | node | static.
+# (app/builds/domain/toolchains.py): python | node | static.
 
 - key: minimal-implementation
   label: Minimal implementation

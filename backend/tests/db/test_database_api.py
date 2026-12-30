@@ -8,12 +8,12 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from app.administration.application.database import DatabaseService
 from app.api.routes.database import get_database_service
 from app.core.config import Environment, Settings, get_settings
 from app.db import session as db_session
 from app.db.targets import DatabaseTarget
 from app.main import create_app
-from app.services.database import DatabaseService
 from tests.api.factories import make_document
 from tests.conftest import AUTH
 

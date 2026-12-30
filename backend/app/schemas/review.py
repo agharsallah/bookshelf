@@ -7,8 +7,8 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.enums import ReviewSource
-from app.services.reviews import DueItem
+from app.study.application.reviews import DueItem
+from app.study.domain.vocabulary import ReviewSource
 
 Attempt = Annotated[
     str,

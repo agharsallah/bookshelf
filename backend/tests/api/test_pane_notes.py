@@ -6,8 +6,10 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
+from app.distillation.domain.vocabulary import ArtifactType
+from app.jobs.vocabulary import JobKind
 from app.models import Artifact, Document, Job, Note
-from app.models.enums import ArtifactType, JobKind, NoteTarget
+from app.study.domain.vocabulary import NoteTarget
 from tests.api.factories import make_artifact, make_book, make_note
 from tests.conftest import AUTH
 

@@ -8,9 +8,9 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.api.routes.builds import get_probe
+from app.builds.domain.vocabulary import BuildState
+from app.distillation.domain.vocabulary import Origin, Review
 from app.models import Build
-from app.models.build import BuildState
-from app.models.enums import Origin, Review
 from tests.api.factories import make_document
 from tests.builds.factories import GOAL, FakeProbe, known_paper, valid_plan
 from tests.conftest import AUTH

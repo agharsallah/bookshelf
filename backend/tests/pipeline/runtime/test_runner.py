@@ -13,8 +13,8 @@ from pathlib import Path
 import pytest
 
 from app.core.config import Settings
-from app.models.enums import Tier
-from app.pipeline.runner import (
+from app.distillation.domain.vocabulary import Tier
+from app.distillation.infrastructure.runner import (
     ClaudeCliRunner,
     FakeRunner,
     OutputError,

@@ -5,16 +5,15 @@ from pathlib import Path
 import httpx
 import pytest
 
-from app.core.errors import ConflictError
-from app.papers.fetch_pdf import (
+from app.library.infrastructure.fetch import make_client
+from app.papers.infrastructure.fetch_pdf import (
     NotAPdfError,
     PdfTooLargeError,
     PdfUnavailableError,
     fetch_pdf,
     pdf_is_taken,
 )
-from app.services.errors import InvalidInputError
-from app.services.fetch import make_client
+from app.shared.errors import ConflictError, InvalidInputError
 
 PDF = b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
 

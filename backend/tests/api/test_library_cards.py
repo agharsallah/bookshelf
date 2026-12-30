@@ -5,7 +5,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
-from app.models.enums import ArtifactType, Review
+from app.distillation.domain.vocabulary import ArtifactType, Review
 from tests.api.factories import make_artifact, make_document, write_file
 from tests.conftest import AUTH
 

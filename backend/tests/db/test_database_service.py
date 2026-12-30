@@ -10,13 +10,13 @@ from pathlib import Path
 import pytest
 from sqlmodel import Session, select
 
+from app.administration.application.database import DatabaseService
 from app.core.config import Environment, Settings, get_settings
-from app.core.errors import ConflictError
 from app.db import session as db_session
 from app.db.targets import DatabaseTarget, stored_target
+from app.jobs.vocabulary import JobKind, JobState
 from app.models import Document, Job
-from app.models.enums import JobKind, JobState
-from app.services.database import DatabaseService
+from app.shared.errors import ConflictError
 from tests.api.factories import make_document
 
 LOCAL, REMOTE = DatabaseTarget.LOCAL, DatabaseTarget.REMOTE

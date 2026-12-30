@@ -4,12 +4,12 @@ normalized (old rows stay `kind: new`)."""
 import pytest
 from pydantic import ValidationError
 
-from app.builds.launch import branch_of
-from app.builds.options import merge_options, resolve_options
-from app.builds.toolchains import allowed_tools
+from app.builds.application.launch import branch_of
+from app.builds.application.options import merge_options, resolve_options
+from app.builds.domain.toolchains import allowed_tools
 from app.schemas.build_target import BuildTarget, BuildTargetInput, branch_problem
 from app.schemas.builds import BuildOptions, BuildOptionsInput
-from app.services import app_settings
+from app.settings.application import app_settings
 
 GH = {"kind": "github", "repo": "octo/site", "folder": "papers/attention"}
 LOCAL = {"kind": "local", "path": "/home/ada/site", "folder": "papers/attention"}

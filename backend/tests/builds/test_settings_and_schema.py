@@ -8,10 +8,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlmodel import Session
 
+from app.builds.domain.vocabulary import BuildState, StopReason
 from app.core.config import get_settings
 from app.jobs.steering import own_slot_kinds
-from app.models.build import BuildState, StopReason
-from app.models.enums import JobKind
+from app.jobs.vocabulary import JobKind
 from tests.conftest import AUTH
 
 API = "/api/v1/settings"

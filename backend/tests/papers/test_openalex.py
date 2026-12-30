@@ -8,14 +8,14 @@ from pathlib import Path
 import httpx
 import pytest
 
-from app.papers.openalex import (
+from app.papers.domain.works import parse_work
+from app.papers.infrastructure.openalex import (
     OpenAlex,
     OpenAlexError,
     OpenAlexNotFoundError,
     OpenAlexRateLimitedError,
     OpenAlexUnavailableError,
 )
-from app.papers.works import parse_work
 
 WORK = json.loads((Path(__file__).parent / "fixtures" / "work_transformer.json").read_text())
 

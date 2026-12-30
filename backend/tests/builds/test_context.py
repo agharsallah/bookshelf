@@ -4,7 +4,7 @@ import re
 
 from sqlmodel import Session
 
-from app.builds.context import (
+from app.builds.application.context import (
     SECTIONS,
     PaperBrief,
     clean_text,
@@ -14,7 +14,7 @@ from app.builds.context import (
     render_header,
     render_paper_md,
 )
-from app.models.enums import Review
+from app.distillation.domain.vocabulary import Review
 from app.schemas.build_options import SECTION_KEYS
 from tests.builds.factories import known_paper
 

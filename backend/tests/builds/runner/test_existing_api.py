@@ -10,8 +10,8 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.api.routes.builds import get_github, get_probe
-from app.builds import planning
-from app.builds.github import FakeGitHub, RepoInfo
+from app.builds.application import planning
+from app.builds.infrastructure.github import FakeGitHub, RepoInfo
 from app.models import Build
 from tests.builds.factories import FakeProbe, known_paper
 from tests.builds.runner.conftest import make_user_repo

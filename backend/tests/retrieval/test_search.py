@@ -8,12 +8,13 @@ from qdrant_client import QdrantClient
 from sqlmodel import Session
 
 from app.core.config import get_settings
+from app.distillation.domain.vocabulary import ArtifactType
+from app.library.domain.vocabulary import NodeKind
 from app.models import Document
-from app.models.enums import ArtifactType, NodeKind
-from app.retrieval import search
-from app.retrieval.embedding import FakeEmbedder
-from app.retrieval.indexing import index_document
-from app.retrieval.router import QueryRouter
+from app.retrieval.application import search
+from app.retrieval.application.indexing import index_document
+from app.retrieval.application.router import QueryRouter
+from app.retrieval.infrastructure.embedding import FakeEmbedder
 from app.schemas.search import SearchFilters, SearchRequest, SearchResponse
 from tests.api.factories import make_document, make_node
 from tests.retrieval.conftest import Shelf
@@ -220,7 +221,7 @@ def test_lexical_respects_tag_filters(
 def test_a_deleted_document_never_comes_back_from_vector_search(
     session: Session, indexed: Shelf, embedder: FakeEmbedder
 ) -> None:
-    from app.services.documents import delete_document
+    from app.library.application.documents import delete_document
 
     delete_document(session, indexed.meadows)
     response = _search(session, embedder, "balancing feedback loops stabilize a stock")
@@ -232,7 +233,7 @@ def test_an_archived_document_is_left_out_of_vector_and_lexical_search(
     session: Session, indexed: Shelf, embedder: FakeEmbedder
 ) -> None:
     """Its points stay in the index until the purge job runs; search must not wait for it."""
-    from app.services.archive import archive
+    from app.library.application.archive import archive
 
     archive(session, indexed.meadows)
     vector = _search(session, embedder, "balancing feedback loops stabilize a stock")

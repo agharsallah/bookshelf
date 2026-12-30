@@ -15,11 +15,11 @@ claims, reports results, and cites other papers.
 | # | Decision | Rationale | Consequence |
 |---|---|---|---|
 | P1 | **A paper is a document with `genre = 'paper'`**, not a new system | Every existing capability (reader, notes, recall, search, audio, stats) works on day one | `documents.genre` (`book` \| `paper` \| `article`); `kind` stays the file format |
-| P2 | **Genre selects a pipeline profile** | A paper is 8–30 pages; section → chapter → brief is one rank too many | `app/papers/profile.py` plugs into the orchestrator; books are untouched |
+| P2 | **Genre selects a pipeline profile** | A paper is 8–30 pages; section → chapter → brief is one rank too many | `app/papers/application/profile.py` plugs into the orchestrator; books are untouched |
 | P3 | **Top-level sections are the paper's units** | The reader, recall, salience and flashcards all work per unit (chapter) | Parse keeps IMRaD sections at chapter depth; each gets a `role` |
 | P4 | **The claim is the atom of a paper** | Papers are argued in claims; cross-paper supports/contradicts is only precise at claim grain | `claims` table, claim nodes in the graph, claim ↔ claim edges |
 | P5 | **Skills write artifacts; materializers project them into tables** | Keeps D1 (derived data is rebuildable) and the review queue in charge | `claim_set` → `claims`, `citation_intents` → `paper_references.intent` |
-| P6 | **Recommendation is deterministic; the model only explains** | Scores must be testable and cheap; LLM ranking is neither | `app/papers/scoring.py` is pure; `recommend-next` writes reasons for the top N |
+| P6 | **Recommendation is deterministic; the model only explains** | Scores must be testable and cheap; LLM ranking is neither | `app/papers/domain/scoring.py` is pure; `recommend-next` writes reasons for the top N |
 | P7 | **External metadata is fetched on demand; only Discover reads feeds** ([DISCOVERY.md](DISCOVERY.md)) | Ingest stays deliberate: a feed can suggest a paper, never add it | OpenAlex via `httpx`; candidates are suggestions until you click "add to shelf" |
 | P8 | **Your rating is yours; the assessment is the model's** | Same rule as D11 | `paper_ratings` (human, append-only) is separate from `paper_assessment` (artifact) |
 | P9 | **GROBID is an optional parse adapter** | Best-in-class for scholarly PDFs, but it is a Java service | `BOOKSHELF_GROBID_URL` set → used for header + references; unset → PyMuPDF heuristics |
@@ -220,7 +220,7 @@ frontpage · refparse · citations · grobid · structure`):
   borrow the parsed anchors/ordinals when the counts agree; a GROBID error degrades to the
   parsed structure instead of failing the job.
 
-As built (`app/papers/profile.py`):
+As built (`app/papers/application/profile.py`):
 
 - `orchestrator.rules_for(document)` returns a `Rules(start, after_job, after_approval,
   after_rejection)` per genre; a paper gets `profile.RULES`, which start from the book tables
@@ -246,7 +246,7 @@ As built (`app/papers/profile.py`):
   bibliography entries it cites (`{ordinal, raw}`); the abstract and the outline come as
   anchor-free orientation, so citing them flags `out_of_scope_cites`. Paper inputs carry no
   OpenAlex counts or topics, so enrichment never re-runs a skill.
-- `paper_card` and `paper_explainer` are in `INDEXED_TYPES`; `app/papers/render.py` flattens
+- `paper_card` and `paper_explainer` are in `INDEXED_TYPES`; `app/papers/domain/render.py` flattens
   their fields into blocks for `body_blocks` (exports, search, evidence).
 
 ---

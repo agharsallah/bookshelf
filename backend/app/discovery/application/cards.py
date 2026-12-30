@@ -1,8 +1,9 @@
 """What you chose to remember (docs/DISCOVERY.md §11): one question per card, brought back by the
-same FSRS scheduler as the rest of the shelf (`app.services.reviews`).
+same FSRS scheduler as the rest of the shelf (`app.study.application.reviews`).
 
 Papers in a digest are not documents, so their cards cannot be `review_items`, which belong to
-one; `app.services.review_queue` puts the two in one queue. A card copies its text: replacing an
+one; `app.study.application.review_queue` puts the two in one queue. A card copies its text:
+replacing an
 explanation does not change what you are learning.
 """
 
@@ -16,14 +17,13 @@ from fsrs.card import CardDict
 from sqlalchemy.dialects.postgresql import insert
 from sqlmodel import Session, col, delete, func, select
 
-from app.core.errors import NotFoundError
 from app.discovery.application.explanations import get_explanation
 from app.discovery.application.reports import OVERVIEW
 from app.models import DiscoveryCard, DiscoveryPaper
 from app.models._columns import utcnow
 from app.schemas.discovery import SelfCheck
-from app.services.errors import InvalidInputError
-from app.services.reviews import scheduler, tomorrow
+from app.shared.errors import InvalidInputError, NotFoundError
+from app.study.application.reviews import scheduler, tomorrow
 
 
 def remember(session: Session, paper: DiscoveryPaper, explanation_id: uuid.UUID | None) -> None:

@@ -13,13 +13,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.api.deps import SessionDep
-from app.core.errors import NotFoundError
 from app.core.security import require_api_key
+from app.library.application.documents import get_document
 from app.models.pill import Pill, PillSession
-from app.pills import events, feeds, generate, serialize, supply, triggers
-from app.pills.contract import PillOut
-from app.pills.feed import scope, sessions, summary
-from app.pills.feed.config import FeedConfig, parse_config
+from app.pills.application import events, feeds, generate, serialize, supply, triggers
+from app.pills.application.feed import scope, sessions, summary
+from app.pills.application.feed.config import FeedConfig, parse_config
+from app.pills.domain.contract import PillOut
 from app.schemas.pills import (
     MAX_EVENTS,
     EventsRequest,
@@ -40,8 +40,7 @@ from app.schemas.pills import (
     StartRequest,
     Supply,
 )
-from app.services.documents import get_document
-from app.services.errors import InvalidInputError
+from app.shared.errors import InvalidInputError, NotFoundError
 
 router = APIRouter(prefix="/pills", tags=["pills"])
 

@@ -5,10 +5,11 @@ import json
 from sqlmodel import Session, select
 
 from app.core.config import get_settings
-from app.graph import dedup, diagram_seeds
+from app.distillation.domain.vocabulary import ArtifactType, Review
+from app.distillation.infrastructure.runner import FakeRunner
+from app.graph.application import dedup, diagram_seeds
+from app.graph.domain.vocabulary import EdgeStatus, Relation
 from app.models import Concept, Document, Edge
-from app.models.enums import ArtifactType, EdgeStatus, Relation, Review
-from app.pipeline.runner import FakeRunner
 from tests.graph.conftest import MakeConcept, TableEmbedder, relations, store
 
 DIAGRAM = {

@@ -17,7 +17,7 @@ from app.schemas.review import (
     Revealed,
     RevealRequest,
 )
-from app.services import review_queue, reviews
+from app.study.application import review_queue, reviews
 
 router = APIRouter(prefix="/reviews", tags=["reviews"])
 

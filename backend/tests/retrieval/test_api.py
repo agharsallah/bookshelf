@@ -10,10 +10,10 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.api.routes.search import get_answer_router, get_answer_runner
+from app.distillation.infrastructure.runner import FakeRunner
+from app.graph.domain.vocabulary import ConceptKind
 from app.models import Concept
-from app.models.enums import ConceptKind
-from app.pipeline.runner import FakeRunner
-from app.retrieval.router import QueryRouter
+from app.retrieval.application.router import QueryRouter
 from tests.conftest import AUTH
 from tests.retrieval.conftest import Shelf, para
 

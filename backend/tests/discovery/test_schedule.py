@@ -10,8 +10,8 @@ from app.discovery.application.profile import save_interests, update_interests
 from app.discovery.application.runs import latest_run
 from app.discovery.domain.interests import DEFAULT_INTERESTS
 from app.discovery.domain.schedule import is_due, next_run_at
+from app.discovery.domain.vocabulary import DiscoveryTrigger
 from app.jobs import discovery_schedule
-from app.models.enums import DiscoveryTrigger
 
 TODAY = date(2026, 12, 23)
 AT_SEVEN = DEFAULT_INTERESTS.model_copy(update={"run_at": "07:00"})
